@@ -27,6 +27,8 @@
 | POST /participations/{id}/survey | владелец | `{answers:{"question_id":"option_id"}}` → Participation |
 | GET /organizer/tasks/{id}/participations | организатор | Очередь своего задания |
 | POST /participations/{id}/review | организатор | `{action,reason}`; action: `approve`, `return`, `reject` |
+| GET /leaderboard?period=month\|all | житель | `{period,entries,profile,xp,place?}` |
+| PUT /me/leaderboard | житель | `{enabled}` → согласие и присвоенный псевдоним при публикации |
 | GET /me/points | житель | `{balance}` |
 | GET /me/contribution | житель | `{balance,earned,spent,completed,rewards,time_seconds,xp,categories}` |
 | GET /rewards | житель | Массив `{id,name,price,stock}` |
@@ -285,3 +287,5 @@ CREATE TABLE app_secrets (
 Миграция [00006_moderation_trace.sql](../internal/storage/migrations/00006_moderation_trace.sql) сохраняет фактически выполненные проверки L0, версию политики и проверки, пропущенные после блокирующего правила.
 
 Представление [00007_confirmed_time.sql](../internal/storage/migrations/00007_confirmed_time.sql) суммирует фактические пары QR-входа и выхода подтверждённых участий. Вклад учитывает положительные начисления как XP. Обмен баллов уменьшает баланс, XP сохраняется.
+
+Рейтинг [00008_leaderboard.sql](../internal/storage/migrations/00008_leaderboard.sql) показывает до десяти согласившихся псевдонимов с положительным XP. Порядок при равенстве XP определяется внутренним ID по возрастанию. Месяц начинается в полночь по Казани. Приватная позиция считается среди публичных участников и самого пользователя без раскрытия его профиля.

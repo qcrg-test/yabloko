@@ -15,7 +15,7 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte';
-  let { stats, name, rewards }: { stats: Stats; name: string; rewards: () => void } = $props();
+  let { stats, name, rank, rewards, leaders }: { stats: Stats; name: string; rank?: number; rewards: () => void; leaders: () => void } = $props();
   const numberFormat = new Intl.NumberFormat('ru-RU');
 </script>
 
@@ -43,6 +43,7 @@
     <article class="stat"><strong>{numberFormat.format(stats.earned)}</strong><span>Заработано баллов</span></article>
     <article class="stat"><strong>{numberFormat.format(stats.spent)}</strong><span>Потрачено баллов</span></article>
     <article class="stat"><strong>{formatDuration(stats.time_seconds)}</strong><span>Подтверждённое время по QR</span></article>
+    <article class="stat"><strong>{rank ?? '—'}</strong><span>Место за всё время</span><button onclick={leaders}>Лидеры добрых дел</button></article>
   </div>
 </section>
 <section>

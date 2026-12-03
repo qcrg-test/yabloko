@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import Shell from './Shell.svelte';
   import Contribution, { type Stats } from './Contribution.svelte';
+  import Leaderboard, { type Board, type RankPeriod } from './Leaderboard.svelte';
   import ReviewPanel, { type Decision, type ReviewRun } from './ReviewPanel.svelte';
   import Icon, { type IconName } from './Icon.svelte';
 
@@ -61,7 +62,7 @@
   };
   const pageTitles: Record<string, string> = {
     home: 'Город говорит спасибо', catalog: 'Каталог заданий', participation: 'Моё участие',
-    rewards: 'Магазин наград', contribution: 'Мой вклад', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
+    rewards: 'Магазин наград', contribution: 'Мой вклад', leaderboard: 'Лидеры добрых дел', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
     queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка заявки',
   };
   const pendingStatuses = ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'];
@@ -81,6 +82,8 @@
   let redemptions = $state<Redemption[]>([]);
   let balance = $state(0);
   let contribution = $state<Stats>();
+  let board = $state<Board>();
+  let rankPeriod = $state<RankPeriod>('month');
   let selected = $state<number>();
   let editing = $state<number>();
   let error = $state('');
@@ -136,7 +139,7 @@
     page = next;
     if (next !== 'review') { reviewTask = undefined; reviewRun = undefined; }
     error = '';
-    if (next === 'contribution') void run(async () => {});
+    if (next === 'contribution' || next === 'leaderboard') void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
       void run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); });
     }
@@ -178,7 +181,11 @@
         api<Task[]>('/tasks'), api<Participation[]>('/me/participations'), api<Reward[]>('/rewards'),
         api<Redemption[]>('/me/redemptions'), api<{balance: number}>('/me/points'),
       ]);
-      if (page === 'contribution') contribution = await api('/me/contribution');
+      if (page === 'contribution') {
+        [contribution, board] = await Promise.all([api<Stats>('/me/contribution'), api<Board>('/leaderboard?period=all')]);
+      } else if (page === 'leaderboard') {
+        board = await api(`/leaderboard?period=${rankPeriod}`);
+      }
     } else if (me.role === 'organizer') {
       tasks = await api('/organizer/tasks');
       participations = selected ? await api(`/organizer/tasks/${selected}/participations`) : [];
@@ -227,6 +234,8 @@
       page = initialPage(me.role);
       categoryFilter = catalogQuery = '';
       contribution = undefined;
+      board = undefined;
+      rankPeriod = 'month';
       residentTask = qrLink?.task;
       selected = undefined;
       reviewTask = undefined;
@@ -754,7 +763,15 @@
       </div>
     </section>
     {:else if page === 'contribution'}
-      {#if contribution}<Contribution stats={contribution} name={me.name} rewards={() => navigate('rewards')} />{/if}
+      {#if contribution}
+        <Contribution stats={contribution} name={me.name} rank={board?.place} rewards={() => navigate('rewards')}
+          leaders={() => navigate('leaderboard')} />
+      {/if}
+    {:else if page === 'leaderboard'}
+      <Leaderboard board={board?.period === rankPeriod ? board : undefined} period={rankPeriod} {busy}
+        changePeriod={(next) => { rankPeriod = next; void run(async () => {}); }}
+        setOptIn={(enabled) => run(() => api('/me/leaderboard', 'PUT', { enabled }))} />
+      <p><button onclick={() => navigate('contribution')}>Вернуться к моему вкладу</button></p>
     {:else if page === 'rewards'}
     <section>
       <div class="card-grid">

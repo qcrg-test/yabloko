@@ -133,6 +133,26 @@ func New(store core.Store, demo bool) http.Handler {
 		r.Get("/me/contribution", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			respond(w, values(store.Contribution(r.Context(), a.ID)))
 		}))
+		r.Get("/leaderboard", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			period := r.URL.Query().Get("period")
+			if period == "" {
+				period = "month"
+			}
+			respond(w, values(store.Leaderboard(r.Context(), a.ID, period)))
+		}))
+		r.Put("/me/leaderboard", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			var in struct {
+				Enabled *bool `json:"enabled"`
+			}
+			if !decode(w, r, &in) {
+				return
+			}
+			if in.Enabled == nil {
+				respond(w, reply{err: core.ErrInvalid})
+				return
+			}
+			respond(w, values(store.SetLeaderboardProfile(r.Context(), a.ID, *in.Enabled)))
+		}))
 		r.Get("/me/points", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			balance, err := store.Balance(r.Context(), a.ID)
 			respond(w, reply{map[string]int64{"balance": balance}, err})
