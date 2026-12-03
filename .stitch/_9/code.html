@@ -264,7 +264,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" data-report-id="1" class="report-row w-full text-left px-gutter-lg py-gutter-md border-l-4 border-transparent flex flex-col gap-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="font-label text-label-lg text-light-on-surface">Тимур Галимов</span>
-                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap">Отклонено</span>
               </div>
               <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
               <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
@@ -287,92 +287,160 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </section>
 
-        <!-- Right Column: Report Details (7 cols) -->
-        <section aria-labelledby="detail-participant" class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Right Column: Individual Report Cards (7 cols) -->
+        <section aria-label="Карточки отчётов участников" class="lg:col-span-7 flex flex-col gap-gutter-lg">
 
-          <!-- Header: Participant Name, Status, Submission Date -->
-          <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex flex-wrap items-center gap-gutter-sm">
-                <h2 id="detail-participant" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Айгуль Хайруллина</h2>
-                <span id="detail-status" class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+          <!-- Report Card 1: Pending -->
+          <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="pending">
+            <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Айгуль Хайруллина</h2>
+                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки · +300 баллов</p>
               </div>
-              <p id="detail-task" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
-                Уборка берега Казанки · +300 баллов
-              </p>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Дата отправки</span>
+                <p class="font-mono text-mono-md text-light-on-surface tabular-nums">7 декабря 2026, 11:49</p>
+              </div>
             </div>
-            <div class="text-right">
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Дата отправки</span>
-              <p id="detail-date" class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">7 декабря 2026, 11:49</p>
-            </div>
-          </div>
 
-          <!-- Verification Results -->
-          <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Результаты проверки</span>
-            <div id="detail-checks" class="flex flex-wrap gap-gutter-sm">
+            <div class="flex flex-wrap gap-gutter-sm">
               <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">QR Check-in/out: 94 мин</span>
               <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Геолокация подтверждена</span>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm">Фотоотчёт: 2 из 5</span>
             </div>
-          </div>
 
-          <!-- Text Report -->
-          <div class="flex flex-col gap-gutter-xs">
-            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Текстовый отчёт</h3>
-            <p id="detail-text" class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty" data-design-text-token="body-md">
+            <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
               Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.
             </p>
-          </div>
 
-          <!-- Attached Photographs -->
-          <div class="flex flex-col gap-gutter-sm">
-            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Прикреплённые фотографии</h3>
             <div class="grid grid-cols-2 gap-gutter-md">
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJ8l_uBeq9UdFwV75XLj03Hgzs1VK_DwfaQbVxc2Visj9TFJGHTSn-GmCffaeiWKkfiFRU9EP54oON7zZ212GKp6-4IibSKzo-0PD8130dJbLN1hLZ1ah5th2oJEzb68IWl4Q1GZLt3rBr3n-1LgmsiRYkxKxIH3yx28qYxey-3DVRC6RzYZ268K9hmiXomnDr4a4YnuPY8q2nSqEes9mBl7Tiwg5TFM9HCfpT8UDYzW-P0pXGfAj-eeFg" alt="Фотография результата уборки берега Казанки" class="w-full h-36 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvEiCP0vO9bW-Kqjx9cc1cV-txXZ-T5y_bnMMAZgkLkU11CJlZ0Mu0h8bfETg2I8vJsVKLLPMNJyIJCUHhcI3BPi0W4kHAcjC69ulVGrTrqqWsU78tno-DiRxnRsZ6_mxV3HY7ZQaSus8SJpkeAUc9XKEwOs7YjJupV59QcJ7tYoPWMBCEr0avY1azaId0Kn3o8KTjRcYrcqnZNEngFlMOJtA4iblCjfj9XjTrGVYbMbC5FwnOSGbt6Oz6" alt="Фотография результата уборки берега Казанки" class="w-full h-32 object-cover">
                 <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">До и после · 11:42</figcaption>
               </figure>
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCk4m85N2MYhiu7EAXYF_w_e5urI2HYtr87yI6oMMYEivRB71HIu16mSCXLyF5rbeNHPSgJFgVN3Xpyss6RPUFMrSjB26jIdNEKYcph2CbN2srqDSjoNrOS8hPGyeSC_9G9UT3dDLFmTzdM_2t743uIihvxF5cpfF5r-beLqnXSrnoz4wE-1ct9GN4MvolpkTQiXVvLFn5Gtdv1ISSE499K12pPxJRJn7s3F98SSsT-0Z1aG4pN1IlBrNe4D0U" alt="Собранные мешки раздельного сбора" class="w-full h-36 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCL3dI5nGgszTn09XH_XXnP908opsaDyc87-e2e4beuXwEfxhlsAhUJyD6_SS0YwXI9pGy9PseU5FKBVnA0z9SYy3r-AylL25MCOFd8OeAtTdDRLilDVEU158ur896GsSsnBOxsE_Agg8hfWuDTJJGKXMLJDYB_RGcLBRw0njGVXDNk8Pl7Fw4Z48sJ0XaVC4_uUgFl9N5IqpqTUkoEflomomCmZLrScaGcXcuIzQrz0hno4Y7pIBZ5RiCOkHo" alt="Собранные мешки раздельного сбора" class="w-full h-32 object-cover">
                 <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Раздельный сбор · 11:46</figcaption>
               </figure>
             </div>
-          </div>
 
-          <!-- Comment & Actions -->
-          <form class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
-            <label class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Комментарий</span>
-              <textarea id="report-comment" rows="2" placeholder="Добавьте комментарий при необходимости" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
-            </label>
+            <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface">Комментарий</span>
+                <textarea rows="2" placeholder="Добавьте комментарий при необходимости" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+              </label>
 
-            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-              <div class="flex flex-wrap items-center gap-gutter-sm">
-                <button type="button" id="btn-report-accept" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-success text-on-success hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change">
-                  <span data-design-text-token="label-lg">Принять</span>
-                </button>
-                <button type="button" id="btn-report-reject" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-lg transition-colors duration-state-change">
-                  <span data-design-text-token="label-lg">Отклонить</span>
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <button type="button" class="btn-accept inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-success text-on-success hover:opacity-90 font-label text-label-lg">Принять</button>
+                  <button type="button" class="btn-reject inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-lg">Отклонить</button>
+                </div>
+                <div class="pl-gutter-md border-l border-light-outline-variant">
+                  <button type="button" class="btn-exclude inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-md">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 19h-6"></path></svg>
+                    <span>Исключить участника</span>
+                  </button>
+                </div>
               </div>
+              <span class="card-feedback hidden font-label text-label-md text-success" role="status"></span>
+            </div>
+          </article>
 
-              <!-- Visually Separated Exclusion Action -->
-              <div class="pl-gutter-md border-l border-light-outline-variant">
-                <button type="button" id="btn-open-exclude" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-md transition-colors duration-state-change">
-                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 19h-6"></path></svg>
-                  <span data-design-text-token="label-md">Исключить участника</span>
-                </button>
+          <!-- Report Card 2: Rejected (own comment textarea + actions) -->
+          <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="rejected">
+            <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <h2 class="font-headline text-headline-md text-light-on-surface">Тимур Галимов</h2>
+                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap">Отклонено</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки · +300 баллов</p>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Дата отправки</span>
+                <p class="font-mono text-mono-md text-light-on-surface tabular-nums">7 декабря 2026, 11:18</p>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
-                При отклонении житель сможет отредактировать отчёт и отправить его повторно.
+            <div class="flex flex-wrap gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm">QR 62 мин (&lt; 90 мин)</span>
+            </div>
+
+            <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
+              Помогал с сортировкой пластиковых бутылок и выносом мешков к контейнерам.
+            </p>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvEiCP0vO9bW-Kqjx9cc1cV-txXZ-T5y_bnMMAZgkLkU11CJlZ0Mu0h8bfETg2I8vJsVKLLPMNJyIJCUHhcI3BPi0W4kHAcjC69ulVGrTrqqWsU78tno-DiRxnRsZ6_mxV3HY7ZQaSus8SJpkeAUc9XKEwOs7YjJupV59QcJ7tYoPWMBCEr0avY1azaId0Kn3o8KTjRcYrcqnZNEngFlMOJtA4iblCjfj9XjTrGVYbMbC5FwnOSGbt6Oz6" alt="Фотография участка берега" class="w-full h-32 object-cover">
+                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Участок у дамбы · 11:10</figcaption>
+              </figure>
+            </div>
+
+            <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface">Комментарий</span>
+                <textarea rows="2" placeholder="Добавьте комментарий при необходимости" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">Пожалуйста, добавьте фото собранных мешков на точке сбора.</textarea>
+              </label>
+
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <button type="button" class="btn-accept inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-success text-on-success hover:opacity-90 font-label text-label-lg">Принять</button>
+                  <button type="button" class="btn-reject inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-lg">Отклонить</button>
+                </div>
+                <div class="pl-gutter-md border-l border-light-outline-variant">
+                  <button type="button" class="btn-exclude inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-md">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 19h-6"></path></svg>
+                    <span>Исключить участника</span>
+                  </button>
+                </div>
+              </div>
+              <span class="card-feedback hidden font-label text-label-md text-success" role="status"></span>
+            </div>
+          </article>
+
+          <!-- Report Card 3: Accepted (read-only saved comment if present) -->
+          <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="accepted">
+            <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <h2 class="font-headline text-headline-md text-light-on-surface">Елена Смирнова</h2>
+                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Принято</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant">Субботник в парке Горького · +250 баллов</p>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Дата отправки</span>
+                <p class="font-mono text-mono-md text-light-on-surface tabular-nums">6 декабря 2026, 12:05</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">QR Check-in/out: 110 мин</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Геолокация подтверждена</span>
+            </div>
+
+            <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
+              Убрана центральная аллея и высажены кустарники согласно плану.
+            </p>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCL3dI5nGgszTn09XH_XXnP908opsaDyc87-e2e4beuXwEfxhlsAhUJyD6_SS0YwXI9pGy9PseU5FKBVnA0z9SYy3r-AylL25MCOFd8OeAtTdDRLilDVEU158ur896GsSsnBOxsE_Agg8hfWuDTJJGKXMLJDYB_RGcLBRw0njGVXDNk8Pl7Fw4Z48sJ0XaVC4_uUgFl9N5IqpqTUkoEflomomCmZLrScaGcXcuIzQrz0hno4Y7pIBZ5RiCOkHo" alt="Высадка кустарников в парке Горького" class="w-full h-32 object-cover">
+                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Центральная аллея · 11:58</figcaption>
+              </figure>
+            </div>
+
+            <!-- Read-only Saved Comment -->
+            <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Комментарий организатора</span>
+              <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md">
+                Спасибо за аккуратную высадку саженцев и подробный фотоотчёт!
               </p>
-              <span id="report-feedback" class="hidden font-label text-label-md text-success" role="status"></span>
             </div>
-          </form>
+          </article>
 
         </section>
 
@@ -402,91 +470,72 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
-      const rows = document.querySelectorAll('.report-row');
-      const detailStatus = document.getElementById('detail-status');
-      const feedback = document.getElementById('report-feedback');
       const excludeDialog = document.getElementById('exclude-dialog');
-      let activeIndex = 0;
+      const cards = document.querySelectorAll('.report-card');
+      const rows = document.querySelectorAll('.report-row');
+      let pendingExcludeCard = null;
 
-      const reports = [
-        {
-          name: 'Айгуль Хайруллина',
-          task: 'Уборка берега Казанки · +300 баллов',
-          date: '7 декабря 2026, 11:49',
-          status: 'Ожидает проверки',
-          statusCls: 'bg-warning-container text-on-warning-container',
-          text: 'Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.'
-        },
-        {
-          name: 'Тимур Галимов',
-          task: 'Уборка берега Казанки · +300 баллов',
-          date: '7 декабря 2026, 11:18',
-          status: 'Ожидает проверки',
-          statusCls: 'bg-warning-container text-on-warning-container',
-          text: 'Помогал с сортировкой пластиковых бутылок и выносом мешков к контейнерам.'
-        },
-        {
-          name: 'Елена Смирнова',
-          task: 'Субботник в парке Горького · +250 баллов',
-          date: '6 декабря 2026, 12:05',
-          status: 'Принято',
-          statusCls: 'bg-success-container text-on-success-container',
-          text: 'Убрана центральная аллея и высажены кустарники согласно плану.'
+      cards.forEach((card, idx) => {
+        const statusEl = card.querySelector('.card-status');
+        const feedbackEl = card.querySelector('.card-feedback');
+        const acceptBtn = card.querySelector('.btn-accept');
+        const rejectBtn = card.querySelector('.btn-reject');
+        const excludeBtn = card.querySelector('.btn-exclude');
+
+        function setCardStatus(text, cls, msg) {
+          statusEl.textContent = text;
+          statusEl.className = 'card-status px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + cls;
+          if (rows[idx]) {
+            const rowBadge = rows[idx].querySelector('.row-status');
+            rowBadge.textContent = text;
+            rowBadge.className = 'row-status px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + cls;
+          }
+          if (feedbackEl) {
+            feedbackEl.textContent = msg;
+            feedbackEl.classList.remove('hidden');
+          }
         }
-      ];
 
-      function selectReport(idx) {
-        activeIndex = idx;
-        const r = reports[idx];
-        document.getElementById('detail-participant').textContent = r.name;
-        document.getElementById('detail-task').textContent = r.task;
-        document.getElementById('detail-date').textContent = r.date;
-        document.getElementById('detail-text').textContent = r.text;
-        detailStatus.textContent = r.status;
-        detailStatus.className = 'px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + r.statusCls;
-        feedback.classList.add('hidden');
-        rows.forEach((row, i) => {
-          row.classList.toggle('bg-light-surface-container-low', i === idx);
-          row.classList.toggle('border-light-primary', i === idx);
-          row.classList.toggle('border-transparent', i !== idx);
-        });
-      }
+        if (acceptBtn) {
+          acceptBtn.addEventListener('click', () => {
+            setCardStatus('Принято', 'bg-success-container text-on-success-container', 'Отчёт принят, баллы начислены');
+          });
+        }
+        if (rejectBtn) {
+          rejectBtn.addEventListener('click', () => {
+            setCardStatus('Отклонено', 'bg-light-error-container text-light-on-error-container', 'Отчёт отклонён, житель сможет отправить его повторно');
+          });
+        }
+        if (excludeBtn) {
+          excludeBtn.addEventListener('click', () => {
+            pendingExcludeCard = { setCardStatus };
+            excludeDialog.classList.remove('hidden');
+          });
+        }
+      });
 
       rows.forEach((row, idx) => {
-        row.addEventListener('click', () => selectReport(idx));
-      });
-
-      function updateCurrentStatus(text, cls, msg) {
-        reports[activeIndex].status = text;
-        reports[activeIndex].statusCls = cls;
-        detailStatus.textContent = text;
-        detailStatus.className = 'px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + cls;
-        const rowBadge = rows[activeIndex].querySelector('.row-status');
-        rowBadge.textContent = text;
-        rowBadge.className = 'row-status px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + cls;
-        feedback.textContent = msg;
-        feedback.classList.remove('hidden');
-      }
-
-      document.getElementById('btn-report-accept').addEventListener('click', () => {
-        updateCurrentStatus('Принято', 'bg-success-container text-on-success-container', 'Отчёт принят, баллы начислены');
-      });
-
-      document.getElementById('btn-report-reject').addEventListener('click', () => {
-        updateCurrentStatus('Отклонено', 'bg-light-error-container text-light-on-error-container', 'Отчёт отклонён, житель сможет отправить его повторно');
-      });
-
-      document.getElementById('btn-open-exclude').addEventListener('click', () => {
-        excludeDialog.classList.remove('hidden');
+        row.addEventListener('click', () => {
+          rows.forEach((r, i) => {
+            r.classList.toggle('bg-light-surface-container-low', i === idx);
+            r.classList.toggle('border-light-primary', i === idx);
+            r.classList.toggle('border-transparent', i !== idx);
+          });
+          if (cards[idx]) cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
       });
 
       document.getElementById('btn-exclude-cancel').addEventListener('click', () => {
         excludeDialog.classList.add('hidden');
+        pendingExcludeCard = null;
       });
 
       document.getElementById('btn-exclude-confirm').addEventListener('click', () => {
         excludeDialog.classList.add('hidden');
-        updateCurrentStatus('Исключён', 'bg-light-error-container text-light-on-error-container', 'Участник исключён из мероприятия');
+        if (pendingExcludeCard) {
+          pendingExcludeCard.setCardStatus('Исключён', 'bg-light-error-container text-light-on-error-container', 'Участник исключён из мероприятия');
+          pendingExcludeCard = null;
+        }
       });
     })();
   </script>
