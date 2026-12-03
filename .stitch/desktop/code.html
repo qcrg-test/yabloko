@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Календарь мероприятий — Неделя — Город говорит спасибо</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Моя Казань</p>
+            <p class="font-title text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Город говорит спасибо</p>
+          </div>
+        </div>
+
+        <nav aria-label="Основная навигация" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../resident-home/ResidentHome.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Главная</a>
+          <a href="../resident-catalog/ResidentCatalog.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Задания</a>
+          <a href="./CalendarDesktop.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary font-label text-label-lg" data-design-text-token="label-lg">Календарь</a>
+          <a href="../community-feed/CommunityFeed.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Лента</a>
+          <a href="../resident-rewards/ResidentRewards.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Награды</a>
+          <a href="../resident-profile/ResidentProfile.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Профиль</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../notifications-panel/NotificationsPanel.html" aria-label="Уведомления: 3 непрочитанных" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+          <span class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-tertiary text-light-on-tertiary font-label text-label-sm tabular-nums flex items-center justify-center" data-design-text-token="label-sm">3</span>
+        </a>
+        <a href="../demo-account-selector/DemoAccountSelector.html" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface hover:bg-light-surface-container shrink-0 whitespace-nowrap" data-design-text-token="label-md">
+          Житель: Айгуль Сафина
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-xl max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-md">
+
+      <!-- Calendar Top Toolbar -->
+      <section aria-label="Управление календарём" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md shrink-0 whitespace-nowrap" data-design-text-token="label-md">Сегодня</button>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" aria-label="Предыдущая неделя" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg>
+            </button>
+            <button type="button" aria-label="Следующая неделя" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"></path></svg>
+            </button>
+          </div>
+          <h1 class="font-headline text-headline-md text-light-on-surface ml-gutter-xs whitespace-nowrap" data-design-text-token="headline-md">1 – 7 декабря 2026</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <!-- View Switcher: День / Неделя / Месяц -->
+          <div role="tablist" aria-label="Вид календаря" class="inline-flex rounded bg-light-surface-container-low p-gutter-xs border border-light-outline-variant">
+            <a href="../calendar-mobile/CalendarMobile.html" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md" data-design-text-token="label-md">День</a>
+            <a href="./CalendarDesktop.html" aria-current="page" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md shadow-sm" data-design-text-token="label-md">Неделя</a>
+            <a href="../calendar-monthly/CalendarMonthly.html" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md" data-design-text-token="label-md">Месяц</a>
+          </div>
+
+          <!-- Scope Filter -->
+          <div role="tablist" aria-label="Фильтр участия" class="inline-flex rounded bg-light-surface-container-low p-gutter-xs border border-light-outline-variant">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md shadow-sm whitespace-nowrap" data-design-text-token="label-md">Все мероприятия</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md whitespace-nowrap" data-design-text-token="label-md">Мои мероприятия</button>
+          </div>
+
+          <!-- Category Filter -->
+          <label for="cat-filter" class="sr-only">Категория</label>
+          <select id="cat-filter" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface">
+            <option value="all" selected>Все категории</option>
+            <option value="Экология">Экология</option>
+            <option value="Волонтёрство">Волонтёрство</option>
+            <option value="Опросы">Опросы</option>
+            <option value="Спорт">Спорт</option>
+            <option value="Культура">Культура</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Weekly Time-Grid Container -->
+      <section aria-label="Недельная сетка времени" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-x-auto">
+        <div class="min-w-max flex flex-col">
+
+        <!-- 7 Weekday Column Headers -->
+        <div class="flex border-b border-light-outline-variant bg-light-surface-container-low">
+          <div class="w-20 shrink-0 px-gutter-sm py-gutter-md border-r border-light-outline-variant flex items-center justify-center">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">MSK</span>
+          </div>
+          <div class="w-40 shrink-0 px-gutter-sm py-gutter-sm border-r border-light-outline-variant text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Пн</p>
+            <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">1</p>
+          </div>
+          <div class="w-40 shrink-0 px-gutter-sm py-gutter-sm border-r border-light-outline-variant text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Вт</p>
+            <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">2</p>
+          </div>
+          <!-- Current Day Highlighted: Ср 3 -->
+          <div class="w-44 shrink-0 px-gutter-sm py-gutter-sm border-r border-light-outline-variant bg-info-container text-center">
+            <p class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Ср · Сегодня</p>
+            <p class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">3</p>
+          </div>
+          <div class="w-40 shrink-0 px-gutter-sm py-gutter-sm border-r border-light-outline-variant text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Чт</p>
+            <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">4</p>
+          </div>
+          <div class="w-40 shrink-0 px-gutter-sm py-gutter-sm border-r border-light-outline-variant text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Пт</p>
+            <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">5</p>
+          </div>
+          <div class="w-40 shrink-0 px-gutter-sm py-gutter-sm border-r border-light-outline-variant text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Сб</p>
+            <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">6</p>
+          </div>
+          <div class="w-40 shrink-0 px-gutter-sm py-gutter-sm text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Вс</p>
+            <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">7</p>
+          </div>
+        </div>
+
+        <!-- Separate All-Day Events Row -->
+        <div class="flex border-b border-light-outline-variant bg-light-surface-container-lowest">
+          <div class="w-20 shrink-0 px-gutter-sm py-gutter-sm border-r border-light-outline-variant flex items-center justify-center">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Весь день</span>
+          </div>
+          <div class="w-40 shrink-0 p-gutter-xs border-r border-light-outline-variant"></div>
+          <div class="w-40 shrink-0 p-gutter-xs border-r border-light-outline-variant"></div>
+          <div class="w-44 shrink-0 p-gutter-xs border-r border-light-outline-variant bg-light-surface-container-low">
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="block px-gutter-sm py-gutter-xs rounded bg-light-secondary-container border-l-4 border-light-secondary text-light-on-secondary-container font-label text-label-sm truncate" data-design-text-token="label-sm">
+              Эко-марафон «Чистая Казань»
+            </a>
+          </div>
+          <div class="w-40 shrink-0 p-gutter-xs border-r border-light-outline-variant"></div>
+          <div class="w-40 shrink-0 p-gutter-xs border-r border-light-outline-variant"></div>
+          <div class="w-40 shrink-0 p-gutter-xs border-r border-light-outline-variant">
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="block px-gutter-sm py-gutter-xs rounded bg-info-container border-l-4 border-info text-on-info-container font-label text-label-sm truncate" data-design-text-token="label-sm">
+              Сбор вторсырья
+            </a>
+          </div>
+          <div class="w-40 shrink-0 p-gutter-xs"></div>
+        </div>
+
+        <!-- Hourly Timeline Block 1: 08:00 - 14:00 (6 hours = h-96 = 384px, 1h = 64px) -->
+        <div class="flex border-b border-light-surface-container-high">
+          <!-- Left Time Labels -->
+          <div class="w-20 shrink-0 border-r border-light-outline-variant bg-light-surface-container-lowest flex flex-col">
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">08:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">09:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">10:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">11:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">12:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">13:00</div>
+          </div>
+
+          <!-- Mon 1 -->
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16"></div>
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-16 left-1 right-1 h-32 rounded bg-success-container border-l-4 border-success p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90">
+              <div>
+                <p class="font-label text-label-sm text-on-success-container truncate" data-design-text-token="label-sm">Помощь библиотеке</p>
+                <p class="font-mono text-mono-sm text-on-success-container tabular-nums" data-design-text-token="mono-sm">09:00–11:00</p>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Завершено</span>
+                <span class="font-label text-label-sm text-on-success-container tabular-nums">+150</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Tue 2 -->
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16"></div>
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-32 left-1 right-1 h-32 rounded bg-info-container border-l-4 border-info p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90">
+              <div>
+                <p class="font-label text-label-sm text-on-info-container truncate" data-design-text-token="label-sm">Сортировка пластика</p>
+                <p class="font-mono text-mono-sm text-on-info-container tabular-nums" data-design-text-token="mono-sm">10:00–12:00</p>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-label text-label-sm text-on-info-container" data-design-text-token="label-sm">Вы записаны</span>
+                <span class="font-label text-label-sm text-on-info-container tabular-nums">+200</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Wed 3 (TODAY: Example Schedule with Overlapping Events + Current Time Indicator) -->
+          <div class="w-44 shrink-0 relative h-96 border-r border-light-outline-variant bg-light-surface-container-low">
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16"></div>
+
+            <!-- Overlapping Event A: 09:00–11:00 (top-16, h-32) -->
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-16 left-1 right-1/2 mr-0.5 h-32 rounded bg-light-secondary-container border-l-4 border-light-secondary p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90 z-10">
+              <div>
+                <p class="font-label text-label-sm text-light-on-secondary-container truncate" data-design-text-token="label-sm">Субботник в парке</p>
+                <p class="font-mono text-mono-sm text-light-on-secondary-container tabular-nums" data-design-text-token="mono-sm">09:00–11:00</p>
+              </div>
+              <span class="font-label text-label-sm text-light-on-secondary-container tabular-nums" data-design-text-token="label-sm">+250 б.</span>
+            </a>
+
+            <!-- Overlapping Event B: 10:00–12:30 (top-32, h-40) -->
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-32 left-1/2 right-1 ml-0.5 h-40 rounded bg-info-container border-l-4 border-info p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90 z-10">
+              <div>
+                <p class="font-label text-label-sm text-on-info-container truncate" data-design-text-token="label-sm">Волонтёрская помощь</p>
+                <p class="font-mono text-mono-sm text-on-info-container tabular-nums" data-design-text-token="mono-sm">10:00–12:30</p>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-on-info-container" data-design-text-token="label-sm">Доступно</span>
+                <span class="font-label text-label-sm text-on-info-container tabular-nums">+200 б.</span>
+              </div>
+            </a>
+
+            <!-- Current Time Indicator at 11:30 (top-56) -->
+            <div aria-label="Текущее время 11:30" class="absolute top-56 left-0 right-0 flex items-center z-20 pointer-events-none">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-error -ml-1 shrink-0"></span>
+              <span class="flex-1 h-0.5 bg-light-error"></span>
+            </div>
+
+            <!-- Event C: 13:00–14:00 (top-80, h-16) after 30min free time -->
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-80 left-1 right-1 h-16 rounded bg-success-container border-l-4 border-success p-gutter-xs flex items-center justify-between gap-1 overflow-hidden hover:opacity-90 z-10">
+              <div class="min-w-0">
+                <p class="font-label text-label-sm text-on-success-container truncate" data-design-text-token="label-sm">Городской опрос</p>
+                <p class="font-mono text-mono-sm text-on-success-container tabular-nums" data-design-text-token="mono-sm">13:00–14:00</p>
+              </div>
+              <span class="font-label text-label-sm text-on-success-container tabular-nums shrink-0" data-design-text-token="label-sm">+50</span>
+            </a>
+          </div>
+
+          <!-- Thu 4 -->
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16"></div>
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-48 left-1 right-1 h-32 rounded bg-light-surface-container border-l-4 border-light-primary p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90">
+              <div>
+                <p class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Помощь приюту</p>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">11:00–13:00</p>
+              </div>
+              <span class="font-label text-label-sm text-light-primary tabular-nums">+200 б.</span>
+            </a>
+          </div>
+
+          <!-- Fri 5 -->
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16"></div>
+          </div>
+
+          <!-- Sat 6 -->
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16"></div>
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-32 left-1 right-1 h-48 rounded bg-light-secondary-container border-l-4 border-light-secondary p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90">
+              <div>
+                <p class="font-label text-label-sm text-light-on-secondary-container truncate" data-design-text-token="label-sm">Субботник в парке Горького</p>
+                <p class="font-mono text-mono-sm text-light-on-secondary-container tabular-nums" data-design-text-token="mono-sm">10:00–13:00</p>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-label text-label-sm text-light-on-secondary-container" data-design-text-token="label-sm">Вы записаны</span>
+                <span class="font-label text-label-sm text-light-on-secondary-container tabular-nums">+250</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Sun 7 -->
+          <div class="w-40 shrink-0 relative h-96">
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16"></div>
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-32 left-1 right-1 h-48 rounded bg-info-container border-l-4 border-info p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90">
+              <div>
+                <p class="font-label text-label-sm text-on-info-container truncate" data-design-text-token="label-sm">Уборка берега Казанки</p>
+                <p class="font-mono text-mono-sm text-on-info-container tabular-nums" data-design-text-token="mono-sm">10:00–13:00</p>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-label text-label-sm text-on-info-container" data-design-text-token="label-sm">Вы записаны</span>
+                <span class="font-label text-label-sm text-on-info-container tabular-nums">+300</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hourly Timeline Block 2: 14:00 - 20:00 (6 hours = h-96 = 384px, 1h = 64px) -->
+        <div class="flex">
+          <div class="w-20 shrink-0 border-r border-light-outline-variant bg-light-surface-container-lowest flex flex-col">
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">14:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">15:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">16:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">17:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums border-b border-light-surface-container-high">18:00</div>
+            <div class="h-16 px-gutter-sm pt-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">19:00</div>
+          </div>
+
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16"></div>
+          </div>
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16"></div>
+          </div>
+
+          <!-- Wed 3 (TODAY Afternoon: 15:00–17:00 + 18:00–19:30 Cancelled) -->
+          <div class="w-44 shrink-0 relative h-96 border-r border-light-outline-variant bg-light-surface-container-low">
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16 border-b border-light-surface-container-high"></div>
+            <div class="h-16"></div>
+
+            <!-- Event D: 15:00–17:00 (top-16, h-32) -->
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-16 left-1 right-1 h-32 rounded bg-light-secondary-container border-l-4 border-light-secondary p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90">
+              <div>
+                <p class="font-label text-label-sm text-light-on-secondary-container truncate" data-design-text-token="label-sm">Озеленение территории</p>
+                <p class="font-mono text-mono-sm text-light-on-secondary-container tabular-nums" data-design-text-token="mono-sm">15:00–17:00</p>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-label text-label-sm text-light-on-secondary-container" data-design-text-token="label-sm">Вы записаны</span>
+                <span class="font-label text-label-sm text-light-on-secondary-container tabular-nums">+300</span>
+              </div>
+            </a>
+
+            <!-- Event E: 18:00–19:30 (top-64, h-24) Cancelled -->
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-64 left-1 right-1 h-24 rounded bg-light-error-container border-l-4 border-light-error p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90">
+              <div>
+                <p class="font-label text-label-sm text-light-on-error-container line-through truncate" data-design-text-token="label-sm">Спортивное мероприятие</p>
+                <p class="font-mono text-mono-sm text-light-on-error-container tabular-nums" data-design-text-token="mono-sm">18:00–19:30</p>
+              </div>
+              <span class="font-label text-label-sm text-light-on-error-container" data-design-text-token="label-sm">Отменено</span>
+            </a>
+          </div>
+
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16"></div>
+          </div>
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16"></div>
+            <a href="../calendar-event-popup/CalendarEventPopup.html" class="absolute top-16 left-1 right-1 h-24 rounded bg-warning-container border-l-4 border-warning p-gutter-xs flex flex-col justify-between overflow-hidden hover:opacity-90">
+              <div>
+                <p class="font-label text-label-sm text-on-warning-container truncate" data-design-text-token="label-sm">Подготовка фестиваля</p>
+                <p class="font-mono text-mono-sm text-on-warning-container tabular-nums" data-design-text-token="mono-sm">15:00–16:30</p>
+              </div>
+              <span class="font-label text-label-sm text-on-warning-container tabular-nums">+180 б.</span>
+            </a>
+          </div>
+          <div class="w-40 shrink-0 relative h-96 border-r border-light-outline-variant">
+            <div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16"></div>
+          </div>
+          <div class="w-40 shrink-0 relative h-96">
+            <div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16 border-b border-light-surface-container-high"></div><div class="h-16"></div>
+          </div>
+        </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

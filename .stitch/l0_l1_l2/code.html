@@ -175,24 +175,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <nav aria-label="Навигация модератора">
           <ul class="flex flex-col gap-gutter-xs">
             <li>
-              <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+              <a href="../moderator-dashboard/ModeratorDashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
                 <span data-design-text-token="label-lg">Обзор</span>
               </a>
             </li>
             <li>
-              <a href="#queue" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary font-label text-label-lg">
+              <a href="../moderator-queue/ModeratorQueue.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary font-label text-label-lg">
                 <span class="flex items-center gap-gutter-sm">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"></path></svg>
                   <span data-design-text-token="label-lg">Очередь</span>
                 </span>
-                <span class="px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">14</span>
+                <span class="px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">14</span>
               </a>
             </li>
             <li>
-              <a href="#tasks" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>
-                <span data-design-text-token="label-lg">Все задания</span>
+              <a href="../calendar-desktop/CalendarDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+                <span data-design-text-token="label-lg">Календарь</span>
               </a>
             </li>
             <li>
@@ -202,21 +202,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </a>
             </li>
             <li>
-              <a href="#automation" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+              <a href="../moderator-automation/ModeratorAutomation.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                 <span data-design-text-token="label-lg">Автоматизация</span>
-              </a>
-            </li>
-            <li>
-              <a href="#policies" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg>
-                <span data-design-text-token="label-lg">Политики</span>
-              </a>
-            </li>
-            <li>
-              <a href="#logs" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" x2="20" y1="19" y2="19"></line></svg>
-                <span data-design-text-token="label-lg">Журнал операций</span>
               </a>
             </li>
           </ul>
@@ -238,24 +226,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Top Bar -->
       <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
         <div class="flex items-center gap-gutter-md">
-          <a href="#queue" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+          <a href="../moderator-queue/ModeratorQueue.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
             <span data-design-text-token="label-md">Очередь модерации</span>
           </a>
           <span class="text-light-outline">/</span>
           <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">#KZN-2048</span>
-          <span id="status-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">
-            На ручной модерации
+          <span id="status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-md shrink-0 whitespace-nowrap" data-design-text-token="label-md">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+            <span>Ожидает решения модератора</span>
           </span>
         </div>
 
-        <div class="flex items-center gap-gutter-md">
-          <label for="mod-role-switch" class="sr-only">Переключение аккаунта</label>
-          <select id="mod-role-switch" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface">
-            <option value="moderator" selected>Модератор: И. Сафина</option>
-            <option value="organizer">Организатор</option>
-            <option value="resident">Житель</option>
-          </select>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../notifications-panel/NotificationsPanel.html" aria-label="Уведомления: 4 непрочитанных" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+            <span class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-tertiary text-light-on-tertiary font-label text-label-sm tabular-nums flex items-center justify-center" data-design-text-token="label-sm">4</span>
+          </a>
+          <a href="../demo-account-selector/DemoAccountSelector.html" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface hover:bg-light-surface-container shrink-0 whitespace-nowrap" data-design-text-token="label-md">
+            Модератор: И. Сафина
+          </a>
         </div>
       </header>
 
@@ -264,13 +254,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- LEFT AREA: Original Application (5 columns) -->
         <section aria-labelledby="app-details-heading" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div>
-              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Исходная заявка организатора</span>
-              <h1 id="app-details-heading" class="font-headline text-headline-lg text-light-on-surface mt-gutter-xs text-balance" data-design-text-token="headline-lg">
-                Уборка берега Казанки и сортировка вторсырья
-              </h1>
-            </div>
+          <div>
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Исходная заявка организатора</span>
+            <h1 id="app-details-heading" class="font-headline text-headline-lg text-light-on-surface mt-gutter-xs text-balance" data-design-text-token="headline-lg">
+              Уборка берега Казанки и сортировка вторсырья
+            </h1>
           </div>
 
           <div class="grid grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded p-gutter-md">
@@ -302,33 +290,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-xs">
             <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Критерии выполнения</h2>
             <ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
-              <li>Присутствие на площадке не менее 90 минут.</li>
               <li>Сдача минимум 2 заполненных мешков раздельного сбора.</li>
-              <li>Фотография собранного вторсырья на точке приёма.</li>
+              <li>Фотографии территории до и после уборки (от 1 до 5 фото).</li>
             </ul>
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
             <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Способы подтверждения</h2>
             <div class="flex flex-wrap gap-gutter-sm">
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">QR Check-in</span>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">QR Check-out (мин. 90 мин)</span>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Фотография</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Фотографии</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Текстовый отчёт</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Подтверждение организатором</span>
             </div>
           </div>
         </section>
 
-        <!-- RIGHT AREA: Automated Verification L0 / L1 / L2 + Decision Engine (7 columns) -->
+        <!-- RIGHT AREA: Automated Verification L0 / L1 / L2 + Moderator Decision Form (7 columns) -->
         <section aria-labelledby="verification-heading" class="lg:col-span-7 flex flex-col gap-gutter-lg">
           <h2 id="verification-heading" class="sr-only">Результаты автоматической проверки</h2>
 
-          <!-- Decision Engine Final Verdict + Moderator Actions -->
+          <!-- System Violations & Decision Engine Explanation (Separate from Moderator Comment) -->
           <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
             <div class="flex flex-wrap items-start justify-between gap-gutter-md">
               <div>
                 <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Детерминированный Decision Engine</span>
                 <h3 id="decision-verdict" class="font-headline text-headline-md text-light-on-surface mt-gutter-xs" data-design-text-token="headline-md">
-                  Требуется ручная проверка модератором
+                  Ожидает решения модератора
                 </h3>
               </div>
               <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface-variant" data-design-text-token="mono-sm">
@@ -336,42 +323,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </span>
             </div>
 
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
-              Основание: семантическое сходство <span class="font-mono text-mono-md text-light-on-surface">0.84</span> ниже порога автосогласования (<span class="font-mono text-mono-md text-light-on-surface">0.92</span>), а заявленные баллы (<span class="tabular-nums">300</span>) превышают базовый лимит категории «Экология» (<span class="tabular-nums">250</span>) на 20%.
-            </p>
-
-            <div class="pt-gutter-sm border-t border-light-surface-container-high flex flex-wrap items-center gap-gutter-md">
-              <button type="button" id="btn-approve" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
-                <span data-design-text-token="label-lg">Согласовать</span>
-              </button>
-              <button type="button" id="btn-rework" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
-                <span data-design-text-token="label-lg">Вернуть на доработку</span>
-              </button>
-              <button type="button" id="btn-reject" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-error text-light-on-error hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change">
-                <span data-design-text-token="label-lg">Отклонить</span>
-              </button>
-              <span id="action-feedback" class="font-label text-label-md text-success hidden" role="status"></span>
+            <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Автоматически выявленные основания</span>
+              <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                Семантическое сходство <span class="font-mono text-mono-md">0.84</span> ниже порога автосогласования (<span class="font-mono text-mono-md">0.92</span>), а заявленные баллы (<span class="tabular-nums">300</span>) превышают базовый лимит категории «Экология» (<span class="tabular-nums">250</span>) на 20%.
+              </p>
             </div>
+
+            <!-- Moderator Decision Form -->
+            <form id="moderator-decision-form" class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Комментарий</span>
+                <textarea id="mod-comment" rows="2" placeholder="Добавьте комментарий при необходимости" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+              </label>
+
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <button type="button" id="btn-approve" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Согласовать</span>
+                </button>
+                <button type="button" id="btn-rework" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Вернуть на доработку</span>
+                </button>
+                <button type="button" id="btn-reject" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-error text-light-on-error hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change">
+                  <span data-design-text-token="label-lg">Отклонить</span>
+                </button>
+                <span id="action-feedback" class="font-label text-label-md text-success hidden" role="status"></span>
+              </div>
+            </form>
           </div>
 
           <!-- L0: Deterministic Rules -->
           <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
               <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">L0 — Детерминированные правила</h3>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">1 предупреждение</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-md shrink-0 whitespace-nowrap" data-design-text-token="label-md">1 предупреждение</span>
             </div>
             <ul class="flex flex-col gap-gutter-sm">
               <li class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-light-surface-container-high">
                 <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Статус аккредитации организатора (АНО «Чистая Казань»)</span>
-                <span class="font-label text-label-md text-success" data-design-text-token="label-md">Пройдено</span>
+                <span class="font-label text-label-md text-success shrink-0 whitespace-nowrap" data-design-text-token="label-md">Пройдено</span>
               </li>
               <li class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-light-surface-container-high">
                 <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Валидность координат и временного окна</span>
-                <span class="font-label text-label-md text-success" data-design-text-token="label-md">Пройдено</span>
+                <span class="font-label text-label-md text-success shrink-0 whitespace-nowrap" data-design-text-token="label-md">Пройдено</span>
               </li>
               <li class="flex items-center justify-between gap-gutter-sm py-gutter-xs">
                 <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Лимит баллов для категории «Экология» (макс. 250 б.)</span>
-                <span class="font-label text-label-md text-warning" data-design-text-token="label-md">Превышено (+50 б.)</span>
+                <span class="font-label text-label-md text-warning shrink-0 whitespace-nowrap" data-design-text-token="label-md">Превышено (+50 б.)</span>
               </li>
             </ul>
           </article>
@@ -389,8 +387,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Согласовано ранее</span>
               </div>
               <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
-                <strong>Совпадения:</strong> локация (Кремлёвская дамба), формат раздельного сбора, QR Check-in/out.<br>
-                <strong>Различия:</strong> увеличено минимальное время присутствия (90 мин вместо 60 мин) и баллы (300 вместо 250).
+                <strong>Совпадения:</strong> локация (Кремлёвская дамба), формат раздельного сбора, фотоотчёт.<br>
+                <strong>Различия:</strong> увеличены баллы (300 вместо 250).
               </p>
             </div>
           </article>
@@ -403,7 +401,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-              <!-- Policy Agent -->
               <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
                 <div class="flex items-center justify-between gap-gutter-xs">
                   <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Policy Agent</span>
@@ -414,7 +411,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">tools: policy_lookup, reward_cap_check</p>
               </div>
 
-              <!-- Quality Agent -->
               <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
                 <div class="flex items-center justify-between gap-gutter-xs">
                   <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Quality Agent</span>
@@ -425,30 +421,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">tools: rubric_clarity_check</p>
               </div>
 
-              <!-- Risk Agent -->
               <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
                 <div class="flex items-center justify-between gap-gutter-xs">
                   <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Risk Agent</span>
                   <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Низкий риск</span>
                 </div>
                 <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Индекс оценки: 0.91 · 310 мс</p>
-                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Двойной QR Check-in/out защищает от накрутки присутствия.</p>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Фотоотчёт «до и после» и проверка организатором снижают риск злоупотреблений.</p>
                 <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">tools: fraud_pattern_scan</p>
               </div>
 
-              <!-- Similarity Agent -->
               <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
                 <div class="flex items-center justify-between gap-gutter-xs">
                   <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Similarity Agent</span>
                   <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Аналог найден</span>
                 </div>
                 <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Индекс оценки: 0.84 · 290 мс</p>
-                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Совпадает с #KZN-1412, отличие в длительности и размере награды.</p>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Совпадает с #KZN-1412, отличие в размере награды.</p>
                 <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">tools: vector_search_kzn, diff_compare</p>
               </div>
             </div>
 
-            <!-- Collapsible Agent Trace -->
             <details class="border border-light-outline-variant rounded p-gutter-md bg-light-surface-container-lowest">
               <summary class="cursor-pointer font-label text-label-lg text-light-primary select-none">
                 Показать журнал Agent Trace (4 вызова, 1.40 сек)
@@ -456,7 +449,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <pre class="mt-gutter-md font-mono text-mono-sm text-light-on-surface-variant overflow-x-auto leading-relaxed">[10:42:01.104] L0_RULES: org_verified=true, geo_valid=true, points_cap_exceeded=true (300 &gt; 250)
 [10:42:01.394] L1_VECTOR: top_match=#KZN-1412 cosine=0.84 (threshold=0.92 -&gt; manual_escalation)
 [10:42:01.814] L2_POLICY: reward_cap_check -&gt; 300 pts justified by 180min duration (score=0.78)
-[10:42:02.194] L2_QUALITY: clarity=ok, criteria_count=3 (score=0.94)
+[10:42:02.194] L2_QUALITY: clarity=ok, criteria_count=2 (score=0.94)
 [10:42:02.504] DECISION_ENGINE: route=MANUAL_MODERATION (rule: L1_BELOW_THRESHOLD)</pre>
             </details>
           </article>
@@ -475,7 +468,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function setDecision(badgeText, badgeClasses, verdictText, msg) {
         statusBadge.textContent = badgeText;
-        statusBadge.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded font-label text-label-md ' + badgeClasses;
+        statusBadge.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded font-label text-label-md shrink-0 whitespace-nowrap ' + badgeClasses;
         verdict.textContent = verdictText;
         feedback.textContent = msg;
         feedback.classList.remove('hidden');
@@ -490,7 +483,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       document.getElementById('btn-reject').addEventListener('click', () => {
-        setDecision('Отклонено', 'bg-light-error-container text-light-on-error-container', 'Заявка отклонена модератором', 'Причина отклонения зафиксирована');
+        setDecision('Отклонено модератором', 'bg-light-error-container text-light-on-error-container', 'Заявка отклонена модератором', 'Решение зафиксировано');
       });
     })();
   </script>

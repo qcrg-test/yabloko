@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Календарь мероприятий — Месяц — Город говорит спасибо</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Моя Казань</p>
+            <p class="font-title text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Город говорит спасибо</p>
+          </div>
+        </div>
+        <nav aria-label="Основная навигация" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../resident-home/ResidentHome.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Главная</a>
+          <a href="../resident-catalog/ResidentCatalog.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Задания</a>
+          <a href="../calendar-desktop/CalendarDesktop.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary font-label text-label-lg">Календарь</a>
+          <a href="../community-feed/CommunityFeed.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Лента</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../notifications-panel/NotificationsPanel.html" aria-label="Уведомления" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+          <span class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-tertiary text-light-on-tertiary font-label text-label-sm tabular-nums flex items-center justify-center">3</span>
+        </a>
+        <a href="../demo-account-selector/DemoAccountSelector.html" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface whitespace-nowrap">Житель: Айгуль Сафина</a>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-xl max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-md">
+
+      <!-- Toolbar -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md">Сегодня</button>
+          <button type="button" aria-label="Предыдущий месяц" class="w-8 h-8 rounded border border-light-outline-variant inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg></button>
+          <button type="button" aria-label="Следующий месяц" class="w-8 h-8 rounded border border-light-outline-variant inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"></path></svg></button>
+          <h1 class="font-headline text-headline-md text-light-on-surface ml-gutter-xs" data-design-text-token="headline-md">Декабрь 2026</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div role="tablist" class="inline-flex rounded bg-light-surface-container-low p-gutter-xs border border-light-outline-variant">
+            <a href="../calendar-mobile/CalendarMobile.html" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md">День</a>
+            <a href="../calendar-desktop/CalendarDesktop.html" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md">Неделя</a>
+            <a href="./CalendarMonthly.html" aria-current="page" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md shadow-sm">Месяц</a>
+          </div>
+          <div role="tablist" class="inline-flex rounded bg-light-surface-container-low p-gutter-xs border border-light-outline-variant">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md shadow-sm">Все мероприятия</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md">Мои мероприятия</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monthly Overview Grid -->
+      <section aria-label="Обзор месяца" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-x-auto">
+        <div class="min-w-max">
+        <div class="grid grid-cols-7 border-b border-light-outline-variant bg-light-surface-container-low text-center">
+          <div class="w-40 py-gutter-sm font-label text-label-sm text-light-on-surface-variant border-r border-light-outline-variant">Пн</div>
+          <div class="w-40 py-gutter-sm font-label text-label-sm text-light-on-surface-variant border-r border-light-outline-variant">Вт</div>
+          <div class="w-40 py-gutter-sm font-label text-label-sm text-light-on-surface-variant border-r border-light-outline-variant">Ср</div>
+          <div class="w-40 py-gutter-sm font-label text-label-sm text-light-on-surface-variant border-r border-light-outline-variant">Чт</div>
+          <div class="w-40 py-gutter-sm font-label text-label-sm text-light-on-surface-variant border-r border-light-outline-variant">Пт</div>
+          <div class="w-40 py-gutter-sm font-label text-label-sm text-light-on-surface-variant border-r border-light-outline-variant">Сб</div>
+          <div class="w-40 py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Вс</div>
+        </div>
+
+        <div class="grid grid-cols-7">
+          <!-- Week 1: 1–7 декабря -->
+          <a href="../calendar-desktop/CalendarDesktop.html" class="w-40 h-32 p-gutter-sm border-r border-b border-light-outline-variant flex flex-col gap-1 hover:bg-light-surface-container-low">
+            <span class="font-label text-label-md tabular-nums">1</span>
+            <span class="px-1.5 py-0.5 rounded bg-success-container border-l-2 border-success font-label text-label-sm text-on-success-container truncate">09:00 Библиотека</span>
+          </a>
+          <a href="../calendar-desktop/CalendarDesktop.html" class="w-40 h-32 p-gutter-sm border-r border-b border-light-outline-variant flex flex-col gap-1 hover:bg-light-surface-container-low">
+            <span class="font-label text-label-md tabular-nums">2</span>
+            <span class="px-1.5 py-0.5 rounded bg-info-container border-l-2 border-info font-label text-label-sm text-on-info-container truncate">10:00 Пластик</span>
+          </a>
+          <!-- Current Day: Ср 3 -->
+          <a href="../calendar-desktop/CalendarDesktop.html" class="w-40 h-32 p-gutter-sm border-r border-b border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1 hover:bg-light-surface-container">
+            <div class="flex items-center justify-between gap-1">
+              <span class="w-6 h-6 shrink-0 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm flex items-center justify-center tabular-nums">3</span>
+              <span class="font-label text-label-sm text-light-primary whitespace-nowrap">5 событий</span>
+            </div>
+            <span class="px-1.5 py-0.5 rounded bg-light-secondary-container border-l-2 border-light-secondary font-label text-label-sm text-light-on-secondary-container truncate">09:00 Субботник</span>
+            <span class="px-1.5 py-0.5 rounded bg-info-container border-l-2 border-info font-label text-label-sm text-on-info-container truncate">10:00 Волонтёры</span>
+            <span class="font-label text-label-sm text-light-primary">+ ещё 3</span>
+          </a>
+          <a href="../calendar-desktop/CalendarDesktop.html" class="w-40 h-32 p-gutter-sm border-r border-b border-light-outline-variant flex flex-col gap-1 hover:bg-light-surface-container-low">
+            <span class="font-label text-label-md tabular-nums">4</span>
+            <span class="px-1.5 py-0.5 rounded bg-light-surface-container border-l-2 border-light-primary font-label text-label-sm text-light-on-surface truncate">11:00 Приют</span>
+          </a>
+          <a href="../calendar-desktop/CalendarDesktop.html" class="w-40 h-32 p-gutter-sm border-r border-b border-light-outline-variant flex flex-col gap-1 hover:bg-light-surface-container-low">
+            <span class="font-label text-label-md tabular-nums">5</span>
+            <span class="px-1.5 py-0.5 rounded bg-warning-container border-l-2 border-warning font-label text-label-sm text-on-warning-container truncate">15:00 Фестиваль</span>
+          </a>
+          <a href="../calendar-desktop/CalendarDesktop.html" class="w-40 h-32 p-gutter-sm border-r border-b border-light-outline-variant flex flex-col gap-1 hover:bg-light-surface-container-low">
+            <span class="font-label text-label-md tabular-nums">6</span>
+            <span class="px-1.5 py-0.5 rounded bg-light-secondary-container border-l-2 border-light-secondary font-label text-label-sm text-light-on-secondary-container truncate">10:00 Парк Горького</span>
+          </a>
+          <a href="../calendar-desktop/CalendarDesktop.html" class="w-40 h-32 p-gutter-sm border-b border-light-outline-variant flex flex-col gap-1 hover:bg-light-surface-container-low">
+            <span class="font-label text-label-md tabular-nums">7</span>
+            <span class="px-1.5 py-0.5 rounded bg-info-container border-l-2 border-info font-label text-label-sm text-on-info-container truncate">10:00 Берег Казанки</span>
+          </a>
+
+          <!-- Week 2: 8–14 декабря -->
+          <div class="w-40 h-28 p-gutter-sm border-r border-b border-light-outline-variant"><span class="font-label text-label-md tabular-nums">8</span></div>
+          <div class="w-40 h-28 p-gutter-sm border-r border-b border-light-outline-variant"><span class="font-label text-label-md tabular-nums">9</span></div>
+          <div class="w-40 h-28 p-gutter-sm border-r border-b border-light-outline-variant"><span class="font-label text-label-md tabular-nums">10</span></div>
+          <div class="w-40 h-28 p-gutter-sm border-r border-b border-light-outline-variant"><span class="font-label text-label-md tabular-nums">11</span></div>
+          <div class="w-40 h-28 p-gutter-sm border-r border-b border-light-outline-variant flex flex-col gap-1">
+            <span class="font-label text-label-md tabular-nums">12</span>
+            <span class="px-1.5 py-0.5 rounded bg-light-secondary-container border-l-2 border-light-secondary font-label text-label-sm text-light-on-secondary-container truncate">10:00 Эко-акция</span>
+          </div>
+          <div class="w-40 h-28 p-gutter-sm border-r border-b border-light-outline-variant"><span class="font-label text-label-md tabular-nums">13</span></div>
+          <div class="w-40 h-28 p-gutter-sm border-b border-light-outline-variant flex flex-col gap-1">
+            <span class="font-label text-label-md tabular-nums">14</span>
+            <span class="px-1.5 py-0.5 rounded bg-light-secondary-container border-l-2 border-light-secondary font-label text-label-sm text-light-on-secondary-container truncate">10:00 Лебяжье</span>
+          </div>
+        </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

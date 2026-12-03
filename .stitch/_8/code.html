@@ -159,7 +159,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Compact Desktop Sidebar (Shell parity) -->
+    <!-- Compact Desktop Sidebar (Shell parity, no QR) -->
     <aside class="min-h-[1024px] w-60 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
       <div class="flex flex-col gap-gutter-xl">
         <div class="flex items-center gap-gutter-sm">
@@ -181,9 +181,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </a>
             </li>
             <li>
-              <a href="#my-tasks" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>
-                <span data-design-text-token="label-lg">Мои задания</span>
+              <a href="../calendar-desktop/CalendarDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+                <span data-design-text-token="label-lg">Календарь</span>
               </a>
             </li>
             <li>
@@ -200,17 +200,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </li>
             <li>
               <a href="../organizer-reports/OrganizerReports.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
-                <span class="flex items-center gap-gutter-sm">
+                <span class="flex items-center gap-gutter-sm min-w-0">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                  <span data-design-text-token="label-lg">Проверка отчётов</span>
+                  <span class="truncate" data-design-text-token="label-lg">Проверка отчётов</span>
                 </span>
-                <span class="px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">7</span>
-              </a>
-            </li>
-            <li>
-              <a href="../organizer-qr/OrganizerQR.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path></svg>
-                <span data-design-text-token="label-lg">QR-регистрация</span>
+                <span class="px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">7</span>
               </a>
             </li>
           </ul>
@@ -228,14 +222,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Top Bar -->
       <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
-        <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Конструктор задания</h1>
         <div class="flex items-center gap-gutter-md">
-          <label for="org-role-switch" class="sr-only">Переключение аккаунта</label>
-          <select id="org-role-switch" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface">
-            <option value="organizer" selected>Организатор: АНО «Чистая Казань»</option>
-            <option value="resident">Житель</option>
-            <option value="moderator">Модератор</option>
-          </select>
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Конструктор задания</h1>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Ожидает проверки
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../notifications-panel/NotificationsPanel.html" aria-label="Уведомления: 2 непрочитанных" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+            <span class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-tertiary text-light-on-tertiary font-label text-label-sm tabular-nums flex items-center justify-center" data-design-text-token="label-sm">2</span>
+          </a>
+          <a href="../demo-account-selector/DemoAccountSelector.html" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface hover:bg-light-surface-container shrink-0 whitespace-nowrap" data-design-text-token="label-md">
+            Организатор: АНО «Чистая Казань»
+          </a>
         </div>
       </header>
 
@@ -276,11 +278,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <!-- 2. Date, Time, Location & Conditions -->
           <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
-            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">2. Дата, место и условия участия</h2>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">2. Дата, место и условия участия</h2>
+              <label class="inline-flex items-center gap-gutter-xs cursor-pointer">
+                <input id="chk-all-day" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Весь день</span>
+              </label>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
               <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Дата и время</span>
-                <input id="input-datetime" type="text" value="14 декабря, 10:00–13:00" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Дата и время начала</span>
+                <input id="input-start-dt" type="datetime-local" value="2026-12-14T10:00" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Дата и время окончания</span>
+                <input id="input-end-dt" type="datetime-local" value="2026-12-14T13:00" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface">
+              </label>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Дедлайн подачи отчёта</span>
+                <input id="input-deadline" type="datetime-local" value="2026-12-16T23:59" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface">
               </label>
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Место проведения</span>
@@ -293,44 +311,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </label>
           </section>
 
-          <!-- 3. Verification Blocks -->
+          <!-- 3. Composable Verification Constructor (No QR) -->
           <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
-            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">3. Способы подтверждения</h2>
+            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">3. Конструктор подтверждения</h2>
             <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
-              Выберите блоки подтверждения, которые увидит участник в пошаговом сценарии.
+              Выберите способы подтверждения выполнения задания для участников.
             </p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-              <label class="bg-light-surface-container-low rounded p-gutter-md flex items-center gap-gutter-sm cursor-pointer">
-                <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <label class="bg-light-surface-container-low rounded p-gutter-md flex items-start gap-gutter-sm cursor-pointer">
+                <input type="checkbox" checked class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
                 <div>
-                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">QR Check-in</p>
-                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Фиксация прибытия на площадку.</p>
+                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Текстовый отчёт</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Краткое описание выполненной работы от жителя.</p>
                 </div>
               </label>
 
-              <label class="bg-light-surface-container-low rounded p-gutter-md flex items-center gap-gutter-sm cursor-pointer">
-                <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
-                <div class="flex-1">
-                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">QR Check-out</p>
-                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Минимальное время: 90 минут.</p>
-                </div>
-              </label>
-
-              <label class="bg-light-surface-container-low rounded p-gutter-md flex items-center gap-gutter-sm cursor-pointer">
-                <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <label class="bg-light-surface-container-low rounded p-gutter-md flex items-start gap-gutter-sm cursor-pointer border border-light-primary">
+                <input id="chk-photo" type="checkbox" checked class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
                 <div>
-                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Фотография</p>
+                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Фотографии</p>
                   <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Фотоотчёт результата выполнения.</p>
                 </div>
               </label>
 
-              <label class="bg-light-surface-container-low rounded p-gutter-md flex items-center gap-gutter-sm cursor-pointer">
-                <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <label class="bg-light-surface-container-low rounded p-gutter-md flex items-start gap-gutter-sm cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
                 <div>
-                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Ручная проверка</p>
-                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Подтверждение отчёта организатором.</p>
+                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Встроенный опрос</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Короткая форма обратной связи после участия.</p>
                 </div>
+              </label>
+
+              <label class="bg-light-surface-container-low rounded p-gutter-md flex items-start gap-gutter-sm cursor-pointer">
+                <input type="checkbox" checked class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Подтверждение организатором</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Финальная проверка отчётов и начисление баллов.</p>
+                </div>
+              </label>
+            </div>
+
+            <!-- Photo Verification Parameters -->
+            <div id="photo-settings-panel" class="bg-light-surface-container-low rounded-md p-gutter-lg flex flex-col gap-gutter-md border border-light-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Параметры фотоотчёта</h3>
+                <label class="inline-flex items-center gap-gutter-xs cursor-pointer">
+                  <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Обязательное фото</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Минимум фотографий</span>
+                  <input type="number" value="1" min="1" max="5" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Максимум фотографий</span>
+                  <input type="number" value="5" min="1" max="5" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+              </div>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Требования к фотографиям</span>
+                <textarea rows="2" placeholder="Добавьте фотографии территории до и после уборки" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  До 5 фотографий. JPEG или PNG. Не более 10 МБ на файл
+                </span>
               </label>
             </div>
           </section>
@@ -341,7 +389,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span data-design-text-token="label-lg">Сохранить черновик</span>
             </button>
             <button type="submit" class="px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
-              <span data-design-text-token="label-lg">Отправить на проверку</span>
+              <span data-design-text-token="label-lg">Отправить на модерацию</span>
             </button>
           </div>
           <p id="builder-status" class="hidden font-label text-label-md text-success" role="status"></p>
@@ -351,11 +399,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <aside aria-label="Предварительный просмотр" class="lg:col-span-4 flex flex-col gap-gutter-md">
           <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Предварительный просмотр</h2>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAoL_Zu9CpYc4FEqLhP7KfpY9s-AQ0ZcNFbB6BuA6o3xocgRfx8FnkiFRzU6qdVBr7u_nky_eBbWLk9ieEuli3TJH7Ae7_ep_SGW67YZ5ABpAOGCXlsYze_CIuurTbJoli2bTkDzohctCcYxPNrQ9byrT5FuYbNGCBLLNH615GCUotfT3nxf39g83wUA62WKOPwqTtA5fx6b8PLn5fLaS6VLFgSym99XR6PKW-Wo0yyrrTlH7WlDXcORr90Hbs" alt="Превью задания" class="w-full h-36 object-cover">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCad87D3G1mh2nKcy3gJ791zPN_RTyu3XLPOX0AOmFXJy0aKnyTmx98H1NyJ3Y7TV1joQ-N1V0bF8CEOYouoFRu7zjaHidEEYn3GTOlQfcLmcjpX4-s8TxbbC5ZSN5tFeJuPfXGR7bq6IMbO3xDOa3_TTlEdhm98QY3MgeRMH-JehgQCWmVT-y2Nw8NQabOUxB_AiE7OLH9GanvSaeY-6tqjIf5eIGgH860GxXJsaEjgqxEgx0iDTNIAI4v6AE" alt="Превью задания" class="w-full h-36 object-cover">
             <div class="p-gutter-lg flex flex-col gap-gutter-sm">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <span id="prev-cat" class="px-gutter-sm py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Экология</span>
-                <span id="prev-pts" class="font-label text-label-md text-light-primary tabular-nums" data-design-text-token="label-md">+250 баллов</span>
+                <span id="prev-cat" class="px-gutter-sm py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Экология</span>
+                <span id="prev-pts" class="font-label text-label-md text-light-primary tabular-nums shrink-0 whitespace-nowrap" data-design-text-token="label-md">+250 баллов</span>
               </div>
               <h3 id="prev-title" class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Высадка деревьев у озера Лебяжье</h3>
               <p id="prev-desc" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
@@ -376,6 +424,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     (function () {
       const form = document.getElementById('task-builder-form');
       const status = document.getElementById('builder-status');
+      const chkPhoto = document.getElementById('chk-photo');
+      const photoPanel = document.getElementById('photo-settings-panel');
+
+      chkPhoto.addEventListener('change', () => {
+        photoPanel.classList.toggle('hidden', !chkPhoto.checked);
+      });
+
       document.getElementById('input-title').addEventListener('input', (e) => {
         document.getElementById('prev-title').textContent = e.target.value || 'Название задания';
       });
@@ -391,7 +446,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
-        status.textContent = 'Заявка отправлена на автоматическую проверку (L0/L1/L2).';
+        status.textContent = 'Заявка отправлена. Статус: Проверка по правилам.';
         status.classList.remove('hidden');
       });
       document.getElementById('btn-save-draft').addEventListener('click', () => {

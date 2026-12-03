@@ -159,7 +159,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Compact Desktop Sidebar (Shell parity with ModeratorReview) -->
+    <!-- Compact Desktop Sidebar -->
     <aside class="min-h-[1024px] w-60 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
       <div class="flex flex-col gap-gutter-xl">
         <div class="flex items-center gap-gutter-sm">
@@ -186,13 +186,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"></path></svg>
                   <span data-design-text-token="label-lg">Очередь</span>
                 </span>
-                <span class="px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">14</span>
+                <span class="px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">14</span>
               </a>
             </li>
             <li>
-              <a href="#tasks" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>
-                <span data-design-text-token="label-lg">Все задания</span>
+              <a href="../calendar-desktop/CalendarDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+                <span data-design-text-token="label-lg">Календарь</span>
               </a>
             </li>
             <li>
@@ -211,12 +211,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <a href="#policies" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg>
                 <span data-design-text-token="label-lg">Политики</span>
-              </a>
-            </li>
-            <li>
-              <a href="#logs" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" x2="20" y1="19" y2="19"></line></svg>
-                <span data-design-text-token="label-lg">Журнал операций</span>
               </a>
             </li>
           </ul>
@@ -238,13 +232,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Top Bar -->
       <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
         <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Очередь модерации заявок</h1>
-        <div class="flex items-center gap-gutter-md">
-          <label for="mod-role-switch" class="sr-only">Переключение аккаунта</label>
-          <select id="mod-role-switch" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface">
-            <option value="moderator" selected>Модератор: И. Сафина</option>
-            <option value="organizer">Организатор</option>
-            <option value="resident">Житель</option>
-          </select>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../notifications-panel/NotificationsPanel.html" aria-label="Уведомления: 4 непрочитанных" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+            <span class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-tertiary text-light-on-tertiary font-label text-label-sm tabular-nums flex items-center justify-center" data-design-text-token="label-sm">4</span>
+          </a>
+          <a href="../demo-account-selector/DemoAccountSelector.html" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface hover:bg-light-surface-container shrink-0 whitespace-nowrap" data-design-text-token="label-md">
+            Модератор: И. Сафина
+          </a>
         </div>
       </header>
 
@@ -263,10 +258,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </select>
           </label>
           <label class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Статус</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Статус проверки</span>
             <select id="q-status" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface">
               <option value="all" selected>Все статусы</option>
-              <option value="На ручной модерации">На ручной модерации</option>
+              <option value="Ожидает решения модератора">Ожидает решения модератора</option>
               <option value="Согласовано автоматически">Согласовано автоматически</option>
               <option value="Требуется доработка">Требуется доработка</option>
             </select>
@@ -282,7 +277,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </label>
         </section>
 
-        <!-- Queue Table -->
+        <!-- Queue Table with Dynamic Verification Statuses -->
         <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -291,71 +286,162 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Задание</th>
                   <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Организатор</th>
                   <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Категория</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Подача</th>
                   <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Сходство (L1)</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Результат AI (L2)</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Риски</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Статус</th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Динамический статус проверки</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-light-surface-container-high">
-                <tr data-cat="Экология" data-status="На ручной модерации" data-risk="Средний" class="q-row hover:bg-light-surface-container-low">
-                  <td class="px-gutter-lg py-gutter-md">
-                    <a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Уборка берега Казанки</a>
-                  </td>
+                <!-- 1. Ожидает решения модератора (clickable) -->
+                <tr data-cat="Экология" data-status="Ожидает решения модератора" data-risk="Средний" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Уборка берега Казанки</a></td>
                   <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">АНО «Чистая Казань»</td>
                   <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Экология</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3 дек, 10:42</td>
                   <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums">0.84</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-warning">Лимит баллов +50</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface">Средний</td>
                   <td class="px-gutter-lg py-gutter-md">
-                    <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">На ручной модерации</span>
+                    <a href="../moderator-review/ModeratorReview.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+                      <span>Ожидает решения модератора</span>
+                    </a>
                   </td>
                 </tr>
 
-                <tr data-cat="Спорт" data-status="На ручной модерации" data-risk="Высокий" class="q-row hover:bg-light-surface-container-low">
-                  <td class="px-gutter-lg py-gutter-md">
-                    <a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Участие в городском забеге</a>
-                  </td>
+                <!-- 2. Ожидает проверки -->
+                <tr data-cat="Спорт" data-status="Ожидает проверки" data-risk="Низкий" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Утренняя зарядка в парке</span></td>
                   <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Спорткомитет Казани</td>
                   <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Спорт</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3 дек, 09:15</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums">0.61</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-error">Нет QR Check-out</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-error">Высокий</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface-variant tabular-nums">—</td>
                   <td class="px-gutter-lg py-gutter-md">
-                    <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">На ручной модерации</span>
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      <span>Ожидает проверки</span>
+                    </span>
                   </td>
                 </tr>
 
-                <tr data-cat="Волонтёрство" data-status="Согласовано автоматически" data-risk="Низкий" class="q-row hover:bg-light-surface-container-low">
+                <!-- 3. Проверка по правилам (processing spinner) -->
+                <tr data-cat="Экология" data-status="Проверка по правилам" data-risk="Низкий" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Сбор макулатуры в школе №18</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Эко-движение «Будет чисто»</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Экология</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface-variant tabular-nums">—</td>
                   <td class="px-gutter-lg py-gutter-md">
-                    <a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Помощь приюту для животных</a>
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                      <span>Проверка по правилам</span>
+                    </span>
                   </td>
+                </tr>
+
+                <!-- 4. Поиск аналогичных заданий (processing spinner) -->
+                <tr data-cat="Волонтёрство" data-status="Поиск аналогичных заданий" data-risk="Низкий" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Доставка продуктов ветеранам</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Добро.Казань</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Волонтёрство</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface-variant tabular-nums">0.89…</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                      <span>Поиск аналогичных заданий</span>
+                    </span>
+                  </td>
+                </tr>
+
+                <!-- 5. Верификация (processing spinner) -->
+                <tr data-cat="Культура" data-status="Верификация" data-risk="Низкий" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Помощь на книжной ярмарке</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Нац. библиотека РТ</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Культура</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums">0.81</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                      <span>Верификация</span>
+                    </span>
+                  </td>
+                </tr>
+
+                <!-- 6. Согласовано автоматически (clickable) -->
+                <tr data-cat="Волонтёрство" data-status="Согласовано автоматически" data-risk="Низкий" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Помощь приюту для животных</a></td>
                   <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Фонд «Добрый друг»</td>
                   <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Волонтёрство</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 дек, 16:30</td>
                   <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-success tabular-nums">0.95</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-success">Согласовать (0.94)</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-success">Низкий</td>
                   <td class="px-gutter-lg py-gutter-md">
-                    <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Согласовано автоматически</span>
+                    <a href="../moderator-review/ModeratorReview.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span>Согласовано автоматически</span>
+                    </a>
                   </td>
                 </tr>
 
-                <tr data-cat="Культура" data-status="Требуется доработка" data-risk="Средний" class="q-row hover:bg-light-surface-container-low">
+                <!-- 7. Согласовано модератором (clickable) -->
+                <tr data-cat="Экология" data-status="Согласовано модератором" data-risk="Низкий" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Высадка деревьев у Лебяжьего</a></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">АНО «Чистая Казань»</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Экология</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums">0.88</td>
                   <td class="px-gutter-lg py-gutter-md">
-                    <a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Волонтёрство на городском фестивале</a>
+                    <a href="../moderator-review/ModeratorReview.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                      <span>Согласовано модератором</span>
+                    </a>
                   </td>
+                </tr>
+
+                <!-- 8. Требуется доработка (clickable) -->
+                <tr data-cat="Культура" data-status="Требуется доработка" data-risk="Средний" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Волонтёрство на городском фестивале</a></td>
                   <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Дирекция парков</td>
                   <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Культура</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 дек, 14:10</td>
                   <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums">0.78</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-warning">Не указан адрес</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface">Средний</td>
                   <td class="px-gutter-lg py-gutter-md">
-                    <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap">Требуется доработка</span>
+                    <a href="../moderator-review/ModeratorReview.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                      <span>Требуется доработка</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- 9. Отклонено автоматически (clickable) -->
+                <tr data-cat="Спорт" data-status="Отклонено автоматически" data-risk="Высокий" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Коммерческий промо-забег</a></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">ООО «ПромоСпорт»</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Спорт</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-error tabular-nums">0.32</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="../moderator-review/ModeratorReview.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>
+                      <span>Отклонено автоматически</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- 10. Отклонено модератором (clickable) -->
+                <tr data-cat="Спорт" data-status="Отклонено модератором" data-risk="Высокий" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><a href="../moderator-review/ModeratorReview.html" class="font-label text-label-lg text-light-primary hover:underline">Ночной велопробег без согласования</a></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Клуб «ВелоКазань»</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Спорт</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-error tabular-nums">0.54</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="../moderator-review/ModeratorReview.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" x2="19.07" y1="4.93" y2="19.07"></line></svg>
+                      <span>Отклонено модератором</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- 11. Проверка недоступна -->
+                <tr data-cat="Экология" data-status="Проверка недоступна" data-risk="Средний" class="q-row hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-lg text-light-on-surface">Очистка родника в Дербышках</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">ТОС «Дербышки»</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Экология</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface-variant tabular-nums">—</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" x2="12" y1="9" y2="13"></line><line x1="12" x2="12.01" y1="17" y2="17"></line></svg>
+                      <span>Проверка недоступна</span>
+                    </span>
                   </td>
                 </tr>
               </tbody>

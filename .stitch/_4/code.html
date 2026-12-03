@@ -168,14 +168,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Задание</h1>
       </div>
 
-      <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-md shrink-0 whitespace-nowrap" data-design-text-token="label-md">
-        Вы участвуете
-      </span>
+      <div class="flex items-center gap-gutter-xs shrink-0">
+        <a href="../notifications-page/NotificationsPage.html" aria-label="Уведомления: 3 непрочитанных" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+          <span class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-tertiary text-light-on-tertiary font-label text-label-sm tabular-nums flex items-center justify-center" data-design-text-token="label-sm">3</span>
+        </a>
+        <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-md shrink-0 whitespace-nowrap" data-design-text-token="label-md">
+          Вы участвуете
+        </span>
+      </div>
     </header>
 
     <main class="flex-1 flex flex-col gap-gutter-lg">
       <!-- Hero Image -->
-      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCYa4CJK_NlAC0E9mC0cqhVciu8sziQOC9QmtrhGxZyTo4aDmeybF7SdT2N8MsNQTlHZdjQFAaUIN04SnWVkSTsR8BIPDAjcgjN87VA0Ld2pIzh2fyCCRnipV7nabE4aKOQasTqu3mXEjlet-B3MDJsW1pXpQ-I2zpmWvBKTgE_-AG7diNUBTbg6whJ6aWLfjbpd5IbvrBrKYaV3tw55fAZ8u6ptXZf7VvlUWjz6hm-BeW6Z7XdzOiBkkSC" alt="Уборка берега Казанки" class="w-full h-48 object-cover">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrASEx-yFSioQQthxgV4mXLTTu7nZtuozt2J6xeb4qaUDZ0M_xEfK4e4ANRl3k3i5hw0wOEA9cIsf2UneS8ys4-JSJcqjoGW0TrbvrMCecMzmXcN_vrJHW76qXRRQL4bfVDsQgtEx7IG7XCXPPVYuTuwntj1lWkpCd-2FjymvGYsrqhP11jmWfOnmql5eL3StrX3zLaTsi61tK7dNvL-6qeeCgG9QftfJEwBTEVwmIDoz8ICDEmi4zIvHyEi" alt="Уборка берега Казанки" class="w-full h-44 object-cover">
 
       <div class="px-gutter-lg flex flex-col gap-gutter-lg">
         <!-- Title & Reward -->
@@ -209,32 +215,105 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Кремлёвская набережная, точка сбора у опоры №4</p>
           </div>
           <div class="border-t border-light-surface-container-high pt-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Условия участия</span>
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Возраст от 14 лет, удобная обувь. Присутствие не менее 90 минут.</p>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Способы подтверждения</span>
+            <div class="flex flex-wrap gap-gutter-xs mt-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Фотографии</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Текстовый отчёт</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Подтверждение организатором</span>
+            </div>
           </div>
         </section>
 
-        <!-- Criteria & Verification Methods -->
-        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Критерии и подтверждение</h3>
-          <ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
-            <li>Собрать минимум 2 мешка раздельного вторсырья.</li>
-            <li>Сделать фото собранных мешков у точки приёма.</li>
-          </ul>
-          <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
-            <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">QR Check-in</span>
-            <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Фотография</span>
-            <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">QR Check-out</span>
-            <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Подтверждение организатором</span>
+        <!-- Task Completion & Photo Upload Area -->
+        <section aria-labelledby="upload-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h3 id="upload-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Фотографии результата</h3>
+            <span id="photo-counter" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">2 из 5</span>
           </div>
+
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Добавьте фотографии территории до и после уборки.
+          </p>
+
+          <!-- Upload Actions (Mobile Camera or Gallery + Standard Upload) -->
+          <div class="border border-dashed border-light-outline-variant rounded-md bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" id="btn-camera" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+                <span data-design-text-token="label-md">Камера</span>
+              </button>
+              <button type="button" id="btn-gallery" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+                <span data-design-text-token="label-md">Галерея</span>
+              </button>
+            </div>
+            <p class="font-label text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">
+              До 5 фотографий, JPEG или PNG, до 10 МБ каждая
+            </p>
+          </div>
+
+          <!-- Uploaded Photo Thumbnails Grid + Uploading Progress -->
+          <div id="photo-grid" class="grid grid-cols-3 gap-gutter-sm">
+            <!-- Thumbnail 1 -->
+            <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCad87D3G1mh2nKcy3gJ791zPN_RTyu3XLPOX0AOmFXJy0aKnyTmx98H1NyJ3Y7TV1joQ-N1V0bF8CEOYouoFRu7zjaHidEEYn3GTOlQfcLmcjpX4-s8TxbbC5ZSN5tFeJuPfXGR7bq6IMbO3xDOa3_TTlEdhm98QY3MgeRMH-JehgQCWmVT-y2Nw8NQabOUxB_AiE7OLH9GanvSaeY-6tqjIf5eIGgH860GxXJsaEjgqxEgx0iDTNIAI4v6AE" alt="Загруженное фото 1" class="w-full h-20 object-cover">
+              <button type="button" aria-label="Удалить фотографию 1" class="btn-remove-photo absolute top-1 right-1 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center hover:opacity-90">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+              <span class="px-gutter-xs py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums truncate" data-design-text-token="mono-sm">2.4 МБ</span>
+            </div>
+
+            <!-- Thumbnail 2 -->
+            <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrASEx-yFSioQQthxgV4mXLTTu7nZtuozt2J6xeb4qaUDZ0M_xEfK4e4ANRl3k3i5hw0wOEA9cIsf2UneS8ys4-JSJcqjoGW0TrbvrMCecMzmXcN_vrJHW76qXRRQL4bfVDsQgtEx7IG7XCXPPVYuTuwntj1lWkpCd-2FjymvGYsrqhP11jmWfOnmql5eL3StrX3zLaTsi61tK7dNvL-6qeeCgG9QftfJEwBTEVwmIDoz8ICDEmi4zIvHyEi" alt="Загруженное фото 2" class="w-full h-20 object-cover">
+              <button type="button" aria-label="Удалить фотографию 2" class="btn-remove-photo absolute top-1 right-1 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center hover:opacity-90">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+              <span class="px-gutter-xs py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums truncate" data-design-text-token="mono-sm">1.8 МБ</span>
+            </div>
+
+            <!-- Uploading Progress Tile -->
+            <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-sm flex flex-col justify-between h-full">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Загрузка…</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">68%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-light-primary rounded-full w-2/3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Validation Error Message -->
+          <div id="photo-error" role="alert" class="rounded bg-light-error-container text-light-on-error-container p-gutter-sm flex items-start gap-gutter-sm">
+            <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+              <p id="photo-error-text" class="font-label text-label-md" data-design-text-token="label-md">Файл превышает допустимый размер (12.4 МБ &gt; 10 МБ).</p>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <button type="button" data-err="Файл превышает допустимый размер" class="err-chip font-label text-label-sm underline">Размер</button>
+                <button type="button" data-err="Неподдерживаемый формат фотографии" class="err-chip font-label text-label-sm underline">Формат</button>
+                <button type="button" data-err="Можно добавить не более 5 фотографий" class="err-chip font-label text-label-sm underline">Лимит</button>
+                <button type="button" data-err="Добавьте необходимое количество фотографий" class="err-chip font-label text-label-sm underline">Минимум</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Text Report Field -->
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Текстовый отчёт</span>
+            <textarea rows="2" placeholder="Коротко опишите выполненную работу" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">Собрано 3 мешка пластика и стекла у опоры №4.</textarea>
+          </label>
+
+          <button type="button" id="btn-submit-report" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Отправить отчёт организатору</span>
+          </button>
         </section>
 
-        <!-- Step-by-step Execution Flow -->
+        <!-- Step-by-step Execution Flow (No QR) -->
         <section aria-labelledby="steps-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <h3 id="steps-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Шаги выполнения</h3>
 
           <ol class="flex flex-col gap-gutter-md">
-            <!-- Step 1: Done -->
             <li class="flex items-start gap-gutter-md">
               <span class="w-6 h-6 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0" aria-hidden="true">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -245,48 +324,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </li>
 
-            <!-- Step 2: Done -->
             <li class="flex items-start gap-gutter-md">
-              <span class="w-6 h-6 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0" aria-hidden="true">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </span>
+              <span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0">2</span>
               <div class="flex-1 min-w-0">
-                <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">2. QR Check-in на площадке</p>
-                <p class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">Выполнен в 10:15</p>
+                <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">2. Фотографии и текстовый отчёт</p>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Загрузите фото и отправьте отчёт</p>
               </div>
             </li>
 
-            <!-- Step 3: Current Action -->
             <li class="flex items-start gap-gutter-md">
-              <span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0">3</span>
-              <div class="flex-1 min-w-0 flex flex-col gap-gutter-sm">
-                <div>
-                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">3. Фотография результата</p>
-                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Загрузите фото собранного вторсырья перед уходом.</p>
-                </div>
-                <button type="button" id="btn-upload-photo" class="self-start inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
-                  <span data-design-text-token="label-lg">Прикрепить фото</span>
-                </button>
-              </div>
-            </li>
-
-            <!-- Step 4: Pending -->
-            <li class="flex items-start gap-gutter-md">
-              <span class="w-6 h-6 rounded-full bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center font-label text-label-sm shrink-0">4</span>
-              <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-                <p class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">4. QR Check-out</p>
-                <p class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">Откроется через 42 мин (мин. 90 мин)</p>
-                <a href="../resident-qr/ResidentQR.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Открыть экран QR-регистрации</a>
-              </div>
-            </li>
-
-            <!-- Step 5: Pending -->
-            <li class="flex items-start gap-gutter-md">
-              <span class="w-6 h-6 rounded-full bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center font-label text-label-sm shrink-0">5</span>
+              <span class="w-6 h-6 rounded-full bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center font-label text-label-sm shrink-0">3</span>
               <div class="flex-1 min-w-0">
-                <p class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">5. Начисление +300 баллов</p>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">После подтверждения организатором</p>
+                <p class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">3. Подтверждение и +300 баллов</p>
+                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">После проверки организатором</p>
               </div>
             </li>
           </ol>
@@ -294,7 +344,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </main>
 
-    <!-- Bottom Mobile Navigation (Shell parity) -->
+    <!-- Bottom Mobile Navigation (5 tabs, no QR) -->
     <nav aria-label="Нижняя навигация жителя" class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm py-gutter-sm">
       <ul class="grid grid-cols-5 items-center">
         <li>
@@ -310,9 +360,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </a>
         </li>
         <li>
-          <a href="../resident-qr/ResidentQR.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
-            <span class="font-label text-label-sm" data-design-text-token="label-sm">Участие</span>
+          <a href="../community-feed/CommunityFeed.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Лента</span>
           </a>
         </li>
         <li>
@@ -333,10 +383,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    document.getElementById('btn-upload-photo').addEventListener('click', function () {
-      this.textContent = 'Фото загружено (отчёт_казанка.jpg)';
-      this.className = 'self-start inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-success-container text-on-success-container font-label text-label-lg';
-    });
+    (function () {
+      const errText = document.getElementById('photo-error-text');
+      document.querySelectorAll('.err-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          errText.textContent = btn.getAttribute('data-err');
+        });
+      });
+      document.querySelectorAll('.btn-remove-photo').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.parentElement.remove();
+        });
+      });
+    })();
   </script>
 
 
