@@ -13,5 +13,6 @@ func residentParticipation(p core.Participation, err error) (core.Participation,
 		}
 	}
 	p.ReviewHistory = nil
+	p.VerificationStatus, p.VerificationOutcome, p.VerificationReason = "", "", ""
 	return p, err
 }

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/qcrg-test/yabloko/internal/api"
 	"github.com/qcrg-test/yabloko/internal/core"
 	"github.com/qcrg-test/yabloko/internal/moderation"
+	"github.com/qcrg-test/yabloko/internal/reportverify"
 	"github.com/qcrg-test/yabloko/internal/semantic"
 	"github.com/qcrg-test/yabloko/internal/storage"
 	"github.com/qcrg-test/yabloko/web"
@@ -58,7 +60,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	store := core.Store{DB: db, Now: time.Now, Policy: policy, QRSecret: secret, UploadDir: env("UPLOAD_DIR", "uploads")}
+	store := core.Store{DB: db, Now: time.Now, Policy: policy, QRSecret: secret, UploadDir: env("UPLOAD_DIR", "uploads"),
+		ReportPolicy: reportverify.Policy{AllowApprove: env("REPORT_AUTO_APPROVE", "true") == "true",
+			AllowReject: os.Getenv("REPORT_AUTO_REJECT") == "true"}}
 	if demo {
 		photo, err := web.DemoImpactPhoto("park")
 		if err == nil {
@@ -93,14 +97,25 @@ func run() error {
 	defer func() { stop(); <-remindersDone }()
 	workerDone := make(chan struct{})
 	var reviewer moderation.Reviewer
+	var reportReviewer reportverify.Reviewer
 	var embedder *semantic.Ollama
 	if os.Getenv("LLM_ENABLED") == "true" {
-		configured, err := agent.New(ctx, env("LLM_BASE_URL", "http://127.0.0.1:11434/v1"),
-			env("LLM_MODEL", "qwen3:0.6b"), os.Getenv("LLM_API_KEY"))
+		base := env("LLM_BASE_URL", "http://127.0.0.1:11434/v1")
+		model := env("LLM_MODEL", "qwen3:0.6b")
+		configured, err := agent.New(ctx, base, model, os.Getenv("LLM_API_KEY"))
 		if err != nil {
 			slog.Warn("local moderation unavailable", "error", err)
 		} else {
 			reviewer = configured
+			vision := env("REPORT_VISION", "auto")
+			ollama := strings.TrimRight(env("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), "/")
+			if strings.TrimSuffix(strings.TrimRight(base, "/"), "/v1") == ollama {
+				configured.SetReportVision(vision != "false" && agent.DetectOllamaVision(ctx, ollama, model))
+			} else {
+				configured.SetReportVision(vision == "true")
+			}
+			reportReviewer = configured
+			slog.Info("report verification configured", "model", model, "vision", configured.SupportsReportImages())
 		}
 	}
 	if os.Getenv("EMBEDDING_ENABLED") == "true" {
@@ -116,6 +131,9 @@ func run() error {
 	} else if err := store.ReleasePendingReviews(ctx); err != nil {
 		return err
 	}
+	reportWorkerDone := make(chan struct{})
+	go func() { defer close(reportWorkerDone); store.RunReportWorker(ctx, reportReviewer) }()
+	defer func() { stop(); <-reportWorkerDone }()
 	address := env("HTTP_ADDR", "127.0.0.1:8080")
 	server := &http.Server{Addr: address, Handler: web.Serve(api.New(store, demo)),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 20 * time.Second}

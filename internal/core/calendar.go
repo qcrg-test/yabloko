@@ -93,15 +93,8 @@ func validSchedule(start, end int64, schedule string, reportDue int64) bool {
 }
 
 func (s Store) ResidentTask(ctx context.Context, resident, id int64) (Task, error) {
-	task, err := scanTask(s.DB.QueryRowContext(ctx, taskQuery+` WHERE t.id=? AND (t.status='PUBLISHED'
+	return scanPublicTask(s.DB.QueryRowContext(ctx, taskQuery+` WHERE t.id=? AND (t.status='PUBLISHED'
 		OR EXISTS (SELECT 1 FROM participations p WHERE p.task_id=t.id AND p.resident_id=?))`, id, resident))
-	if err != nil {
-		return task, err
-	}
-	task.Decision, task.ReferenceTrusted = nil, false
-	task.ReviewStatus, task.ReviewStage, task.RiskVerdict = "", "", ""
-	task.Similarity = nil
-	return task, nil
 }
 
 func taskChangeText(old, next Task) string {

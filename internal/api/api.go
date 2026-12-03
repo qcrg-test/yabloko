@@ -156,6 +156,9 @@ func New(store core.Store, demo bool) http.Handler {
 			}
 			respond(w, values(items, err))
 		}))
+		r.Get("/organizer/reports/{id}/verification", s.require("organizer", withID(func(r *http.Request, a core.Account, id int64) (core.ReportAudit, error) {
+			return store.OrganizerReportAudit(r.Context(), a.ID, id)
+		})))
 		r.Get("/organizer/participations", s.require("organizer", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			respond(w, values(store.Participations(r.Context(), a, 0)))
 		}))

@@ -5,14 +5,16 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/qcrg-test/yabloko/internal/moderation"
+	"github.com/qcrg-test/yabloko/internal/reportverify"
 )
 
 const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.title, v.description,
-	v.category, v.points, v.starts_at, v.ends_at, v.schedule, COALESCE(v.report_due_at,0), v.location, COALESCE(v.district_code,''), v.verification_json,v.capacity,v.customer,v.expected_minutes,` + occupiedSeats + `,` + workTypeJSON + `,
+	v.category, v.points, v.starts_at, v.ends_at, v.schedule, COALESCE(v.report_due_at,0), v.location, COALESCE(v.district_code,''), v.verification_json,v.capacity,v.customer,v.expected_minutes,v.report_verification_json,` + occupiedSeats + `,` + workTypeJSON + `,
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
  i.id IS NOT NULL, COALESCE(i.id,0), COALESCE(i.created_at,0), COALESCE(j.status,''),
@@ -28,12 +30,12 @@ const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.ti
 
 func scanTask(row scanner) (Task, error) {
 	var task Task
-	var raw, workJSON string
+	var raw, workJSON, reportSettings string
 	var outcome, source, reason sql.NullString
 	var auditPending bool
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
-		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw, &task.Capacity, &task.Customer, &task.ExpectedMinutes, &task.Occupied, &workJSON,
+		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw, &task.Capacity, &task.Customer, &task.ExpectedMinutes, &reportSettings, &task.Occupied, &workJSON,
 		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ResultPostID, &task.ResultsPublishedAt,
 		&task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.OrganizerPerson, &task.OrganizerOrganization, &task.Similarity, &task.RiskVerdict)
 	if err != nil {
@@ -44,6 +46,13 @@ func scanTask(row scanner) (Task, error) {
 	}
 	for _, work := range task.WorkTypes {
 		task.WorkTypeIDs = append(task.WorkTypeIDs, work.ID)
+	}
+	if reportSettings != "{}" {
+		var settings reportverify.Settings
+		if err := json.Unmarshal([]byte(reportSettings), &settings); err != nil {
+			return task, err
+		}
+		task.ReportVerification = &settings
 	}
 	task.updateFree()
 	task.Steps, err = parseSteps(raw)
@@ -64,6 +73,7 @@ func (task *Task) updateFree() {
 func scanPublicTask(row scanner) (Task, error) {
 	task, err := scanTask(row)
 	task.Decision, task.Similarity, task.ReferenceTrusted = nil, nil, false
+	task.ReportVerification = nil
 	task.ReviewStatus, task.ReviewStage, task.RiskVerdict = "", "", ""
 	return task, err
 }
@@ -90,6 +100,7 @@ func (s Store) Tasks(ctx context.Context, actor Account) ([]Task, error) {
 	if actor.Role == "resident" {
 		for i := range tasks {
 			tasks[i].Decision = nil
+			tasks[i].ReportVerification = nil
 			tasks[i].ReferenceTrusted = false
 			tasks[i].ReviewStatus, tasks[i].ReviewStage, tasks[i].RiskVerdict = "", "", ""
 			tasks[i].Similarity = nil
@@ -99,12 +110,7 @@ func (s Store) Tasks(ctx context.Context, actor Account) ([]Task, error) {
 }
 
 func (s Store) PublishedTask(ctx context.Context, id int64) (Task, error) {
-	task, err := scanTask(s.DB.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.status='PUBLISHED'", id))
-	task.Decision = nil
-	task.ReferenceTrusted = false
-	task.ReviewStatus, task.ReviewStage, task.RiskVerdict = "", "", ""
-	task.Similarity = nil
-	return task, err
+	return scanPublicTask(s.DB.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.status='PUBLISHED'", id))
 }
 
 func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input TaskInput) (task Task, err error) {
@@ -112,6 +118,21 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		input.Schedule = "timed"
 	}
 	input.Customer = strings.TrimSpace(input.Customer)
+	reportSettings := "{}"
+	if input.ReportVerification != nil {
+		settings := *input.ReportVerification
+		settings.Criteria = slices.Clone(settings.Criteria)
+		if !settings.Normalize() || settings.Enabled && !slices.ContainsFunc(input.Steps, func(step Step) bool {
+			return step.Type == "report" || step.Type == "photo" || step.Type == "manual"
+		}) {
+			return task, ErrInvalid
+		}
+		raw, err := json.Marshal(settings)
+		if err != nil {
+			return task, err
+		}
+		reportSettings = string(raw)
+	}
 	if !validateTask(input) || (id == 0 && len(input.WorkTypeIDs) == 0) {
 		return task, ErrInvalid
 	}
@@ -174,9 +195,9 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		}
 		var version int64
 		err = tx.QueryRowContext(ctx, `INSERT INTO task_versions
-			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at,capacity,customer,expected_minutes)
-			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,''),?,NULLIF(?,0),?,?,?) RETURNING id`, id, revision, input.Title, input.Description,
-			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District, input.Schedule, input.ReportDueAt, input.Capacity, input.Customer, input.ExpectedMinutes).Scan(&version)
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at,capacity,customer,expected_minutes,report_verification_json)
+			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,''),?,NULLIF(?,0),?,?,?,?) RETURNING id`, id, revision, input.Title, input.Description,
+			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District, input.Schedule, input.ReportDueAt, input.Capacity, input.Customer, input.ExpectedMinutes, reportSettings).Scan(&version)
 		if err != nil {
 			return err
 		}

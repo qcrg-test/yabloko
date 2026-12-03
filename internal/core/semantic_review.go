@@ -18,19 +18,19 @@ type referenceSnapshot struct {
 	version                                                            int64
 	title, description, category, location, verification, organization string
 	points, start, end, reportDue                                      int64
-	schedule, workTypeIDs, customer                                    string
+	schedule, workTypeIDs, customer, reportVerification                string
 	capacity, expectedMinutes                                          int64
 	workTypes                                                          []string
 }
 
-const snapshotColumns = "v.id,v.title,v.description,v.category,v.location,v.verification_json," + OrganizationNameSQL + ",v.points,v.starts_at,v.ends_at,v.schedule,COALESCE(v.report_due_at,v.ends_at),v.capacity,v.customer,v.expected_minutes,(SELECT json_group_array(work_type_id) FROM (SELECT work_type_id FROM task_work_types WHERE version_id=v.id ORDER BY work_type_id))," + workTypeJSON
+const snapshotColumns = "v.id,v.title,v.description,v.category,v.location,v.verification_json," + OrganizationNameSQL + ",v.points,v.starts_at,v.ends_at,v.schedule,COALESCE(v.report_due_at,v.ends_at),v.capacity,v.customer,v.expected_minutes,CASE WHEN json_extract(v.report_verification_json,'$.enabled') THEN v.report_verification_json ELSE '' END,(SELECT json_group_array(work_type_id) FROM (SELECT work_type_id FROM task_work_types WHERE version_id=v.id ORDER BY work_type_id))," + workTypeJSON
 const snapshotTables = "task_versions v JOIN tasks t ON t.id=v.task_id JOIN users u ON u.id=t.organizer_id"
 
 func scanSnapshot(row scanner) (referenceSnapshot, error) {
 	var r referenceSnapshot
 	var workJSON string
 	err := row.Scan(&r.version, &r.title, &r.description, &r.category, &r.location, &r.verification, &r.organization,
-		&r.points, &r.start, &r.end, &r.schedule, &r.reportDue, &r.capacity, &r.customer, &r.expectedMinutes, &r.workTypeIDs, &workJSON)
+		&r.points, &r.start, &r.end, &r.schedule, &r.reportDue, &r.capacity, &r.customer, &r.expectedMinutes, &r.reportVerification, &r.workTypeIDs, &workJSON)
 	if err != nil {
 		return r, err
 	}
@@ -63,6 +63,7 @@ func differences(current, anchor referenceSnapshot) []string {
 		{"verification", current.verification != anchor.verification},
 		{"organization", current.organization == "" || current.organization != anchor.organization},
 		{"customer", current.customer != anchor.customer},
+		{"report_verification", current.reportVerification != anchor.reportVerification},
 		{"expected_minutes", current.expectedMinutes != anchor.expectedMinutes},
 		{"points", current.points != anchor.points},
 		{"duration", current.end-current.start != anchor.end-anchor.start},

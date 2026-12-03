@@ -1,8 +1,9 @@
 <script lang="ts">
-  let { label, value, step = 0.001, percent = false, disabled = false, onvalue }: {
+  let { label, value, min = 0, step = 0.001, percent = false, disabled = false, onvalue }: {
     label: string;
     value: number;
     step?: number;
+    min?: number;
     percent?: boolean;
     disabled?: boolean;
     onvalue: (value: number) => void;
@@ -15,7 +16,7 @@
 
 <label class="slider">
   <span class="caption"><span>{label}</span><span class="badge" aria-hidden="true">{formatted}</span></span>
-  <input type="range" min="0" max="1" {step} {value} {disabled} aria-valuetext={formatted}
+  <input type="range" {min} max="1" {step} {value} {disabled} aria-valuetext={formatted}
     oninput={(e) => onvalue(e.currentTarget.valueAsNumber)} />
 </label>
 

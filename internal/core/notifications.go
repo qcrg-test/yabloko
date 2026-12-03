@@ -60,15 +60,21 @@ func (s Store) taskDecisionNotification(ctx context.Context, tx *sql.Tx, version
 	return err
 }
 
-func (s Store) reviewNotification(ctx context.Context, tx *sql.Tx, p Participation, eventID int64, event, reason string) error {
+func (s Store) reviewNotification(ctx context.Context, tx *sql.Tx, p Participation, eventID int64, event, reason string, automatic bool) error {
 	kind, title := "", ""
 	switch event {
 	case "APPROVED":
 		kind, title = "REPORT_APPROVED", "Организатор подтвердил выполнение"
+		if automatic {
+			title = "Отчёт принят автоматически"
+		}
 	case "CHANGES_REQUESTED":
 		kind, title = "REPORT_RETURNED", "Отчёт возвращён на доработку"
 	case "REJECTED":
 		kind, title = "REPORT_REJECTED", "Отчёт отклонён. Его можно исправить"
+		if automatic {
+			title = "Отчёт отклонён автоматически. Его можно исправить"
+		}
 	}
 	if kind == "" {
 		return nil

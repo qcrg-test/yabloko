@@ -36,6 +36,7 @@
 | POST /participations/{id}/survey | владелец | `{answers:{"question_id":"option_id"}}` → Participation |
 | GET /organizer/participations | организатор | Участия по всем своим заданиям для кабинета и очереди отчётов. |
 | GET /organizer/tasks/{id}/participations | организатор | Очередь своего задания |
+| GET /organizer/reports/{id}/verification | владелец задания | ID события отправки `report_id`. Возвращает `{status,latest,attempts}` со структурированными заключениями, вызовами и длительностью. Чужой отчёт или отсутствующая проверка возвращает 404. |
 | POST /participations/{id}/review | организатор | `{action,reason?,report_id?}`. Действия `approve` и `reject`. `return` поддерживается для прежних клиентов. |
 | GET /leaderboard?period=month\|all | житель | `{period,entries,profile,xp,place?}` |
 | PUT /me/leaderboard | житель | `{enabled}` → согласие и присвоенный псевдоним при публикации |
@@ -326,3 +327,9 @@ CREATE TABLE app_secrets (
 [00010_districts.sql](../internal/storage/migrations/00010_districts.sql) добавляет справочник районов и необязательный район редакции задания. Район места задания указывает организатор. Район проживания жителя не собирается. [Справочник портала «Моя Казань»](https://my.kzn.ru/)
 
 Миграции 00011–00013 добавляют этап активной проверки, персистентные уведомления и список новых демо-аккаунтов. Время в API остаётся Unix UTC, календарь и формы показывают время Казани. Сводка вклада скрывает потраченные баллы. Журнал списаний хранится для расчёта баланса.
+
+### Проверка отчётов
+
+`TaskInput.report_verification` задаёт `enabled`, `mode` (`recommend` или `automatic`), `criteria`, `approve_threshold`, `allow_reject` и `reject_threshold`. Критерий содержит `kind` (`text`, `exact_text` или `visual`), `text` до 300 символов и для `exact_text` поле `value` с обязательной фразой до 120 символов. При включении допускается от 1 до 8 критериев. Минимальные пороги и значения по умолчанию равны 0,90 и 0,95. Политика развёртывания имеет приоритет над настройками задания. Техническая конфигурация отсутствует в API жителя.
+
+В списке отчётов владельца есть `report_verification_status` (`QUEUED`, `RUNNING`, `DONE`, `FAILED`, `CANCELLED`), `report_verification_outcome` и `report_verification_reason`. История владельца связывает решение с `report_id` и отмечает `automatic`. Ручное решение остаётся доступным в состоянии `PENDING_REVIEW`. Результат автоматизации аудируется отдельно, а поздняя попытка не меняет решение человека.

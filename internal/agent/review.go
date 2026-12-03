@@ -20,8 +20,11 @@ import (
 )
 
 type Reviewer struct {
-	chat  *openai.ChatModel
-	model string
+	chat         *openai.ChatModel
+	reportChat   *openai.ChatModel
+	model        string
+	gate         chan struct{}
+	reportVision bool
 }
 
 func New(ctx context.Context, base, model, key string) (*Reviewer, error) {
@@ -32,7 +35,18 @@ func New(ctx context.Context, base, model, key string) (*Reviewer, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Reviewer{chat: chat, model: model}, nil
+	maxTokens := 448
+	reportConfig := &openai.ChatModelConfig{
+		BaseURL: base, Model: model, APIKey: key, Timeout: 60 * time.Second, Temperature: &temperature, MaxTokens: &maxTokens,
+	}
+	if strings.HasPrefix(model, "qwen3:") {
+		reportConfig.ReasoningEffort = "none"
+	}
+	reportChat, err := openai.NewChatModel(ctx, reportConfig)
+	if err != nil {
+		return nil, err
+	}
+	return &Reviewer{chat: chat, reportChat: reportChat, model: model, gate: make(chan struct{}, 1)}, nil
 }
 
 type reviewRequest struct {
@@ -57,6 +71,10 @@ type specialist struct {
 
 func (r *Reviewer) Review(ctx context.Context, input moderation.ReviewInput) (moderation.ReviewResult, error) {
 	result := moderation.ReviewResult{Model: r.model, Agents: make([]moderation.SpecialistResult, 2)}
+	if err := r.acquire(ctx); err != nil {
+		return result, err
+	}
+	defer r.release()
 	roles := []specialist{
 		{name: "policy", toolName: "read_policy_snapshot", evidenceID: fmt.Sprintf("policy:%d#points", input.VersionID),
 			scope: "Compare the requested points with the policy cap and check the verification method.",

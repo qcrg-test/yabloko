@@ -24,7 +24,9 @@
   import Achievements from './Achievements.svelte';
   import Contribution, { formatDuration, type Stats } from './Contribution.svelte';
   import ImpactFeed, { type Feed, type ImpactPost, type ImpactReaction } from './ImpactFeed.svelte';
-  import ImpactBadge from './ImpactBadge.svelte';
+  import CompletionBadges from './CompletionBadges.svelte';
+  import ReportVerification, { reportVerificationLabel, type ReportAudit } from './ReportVerification.svelte';
+  import ReportVerificationSettings, { defaultReportSettings, type ReportSettings } from './ReportVerificationSettings.svelte';
   import ImpactComposer from './ImpactComposer.svelte';
   import Leaderboard, { type Board, type RankPeriod } from './Leaderboard.svelte';
   import ReviewPanel, { type Decision, type ReviewRun } from './ReviewPanel.svelte';
@@ -43,7 +45,7 @@
   function isMethod(kind: StepType): kind is Method { return kind !== 'code' && kind !== 'attendance'; }
   type TaskInput = {
     title: string; description: string; location: string; category: string; district?: string;
-    customer?: string; expected_minutes?: number;
+    customer?: string; expected_minutes?: number; report_verification?: ReportSettings;
     points: number; starts_at: number; ends_at: number; schedule: Schedule; report_due_at?: number; capacity: number; work_type_ids?: number[]; steps: Step[];
   };
   type Task = TaskInput & {
@@ -51,8 +53,9 @@
     result_post_id?: number; decision?: Decision; organizer_person?: string; organizer_organization?: string; occupied: number; free?: number; work_types?: WorkType[];
   };
   type Participation = { id: number; resident_id: number; task_id: number; status: string; report?: string; review_reason?: string; review_result?: string; awarded_points?: number; resident_name?: string; task_title?: string; report_at?: number;
+    report_verification_status?: string; report_verification_outcome?: string; report_verification_reason?: string;
     completed_steps: string[]; attachment_ids: number[]; report_id?: number;
-    review_history?: { id: number; action: string; comment?: string; created_at: number }[] };
+    review_history?: { id: number; action: string; comment?: string; created_at: number; automatic?: boolean; report_id?: number }[] };
   type OrganizerDetail = { task: Task; confirmed_participants: number; history: { revision: number; outcome: string; reason?: string; created_at: number }[] };
   type Settings = { semantic_auto_enabled: boolean; semantic_approve_threshold: number;
     semantic_top_k: number; post_approval_audit_rate: number;
@@ -187,6 +190,7 @@
   let customer = $state('');
   let customerRequired = $state(true);
   let expectedMinutes = $state<number>();
+  let reportSettings = $state<ReportSettings>(defaultReportSettings());
   let location = $state('');
   let district = $state('');
   let category = $state('Городские инициативы');
@@ -442,6 +446,10 @@
     window.location.hash = `task/${id}`;
   }
 
+  function loadReportAudit(id: number, signal: AbortSignal) {
+    return api<ReportAudit>(`/organizer/reports/${id}/verification`, 'GET', undefined, signal);
+  }
+
   function reviewReport(item: Participation, action: 'approve' | 'reject') {
     const key = item.report_id ?? item.id;
     void run(async () => {
@@ -660,7 +668,7 @@
   $effect(() => {
     const role = me?.role, screen = page;
     const queue = role === 'moderator' && ['overview', 'queue', 'review'].includes(screen);
-    const organizerTasks = role === 'organizer' && ['overview', 'tasks', 'organizer-task'].includes(screen);
+    const organizerTasks = role === 'organizer' && ['overview', 'tasks', 'organizer-task', 'reports'].includes(screen);
     if (!queue && !organizerTasks) return;
     let pending = false;
     let disposed = false;
@@ -671,15 +679,17 @@
       const id = reviewTask;
       const requestVersion = refreshVersion;
       try {
-        const [nextTasks, stats, details] = await Promise.all([
+        const [nextTasks, stats, details, nextReports] = await Promise.all([
           api<Task[]>(queue ? '/moderation/tasks' : '/organizer/tasks'),
           queue ? api<ReviewStats>('/moderation/stats') : undefined,
           queue && id !== undefined && tasks.some((task) => task.id === id)
             ? api<ReviewRun>(`/moderation/tasks/${id}/runs`) : undefined,
+          screen === 'reports' ? api<Participation[]>('/organizer/participations') : undefined,
         ]);
         if (!disposed && !busy && owner === me?.id && requestVersion === refreshVersion) {
           tasks = nextTasks;
           if (stats) reviewStats = stats;
+          if (nextReports) participations = nextReports;
           if (id === reviewTask && details) reviewRun = details;
           if (screen === 'organizer-task' && detailID && organizerDetail) {
             const updated = nextTasks.find((task) => task.id === detailID);
@@ -806,6 +816,8 @@
     customer = task.customer ?? '';
     customerRequired = Boolean(task.customer);
     expectedMinutes = task.expected_minutes;
+    const settings = task.report_verification;
+    reportSettings = settings ? { ...settings, criteria: (settings.criteria ?? []).map((criterion) => ({...criterion})) } : defaultReportSettings();
     district = task.district ?? '';
     capacity = task.capacity;
     formWorkTypes = [...(task.work_type_ids ?? [])];
@@ -851,10 +863,17 @@
       survey.questions = [{ id: initial?.id ?? 'question', text: question, options: variants }, ...previousQuestions.slice(1)];
     }
     if (!formWorkTypes.length) throw new Error('Выберите хотя бы один тип предполагаемых работ.');
+    const criteria = reportSettings.criteria.filter((criterion) => criterion.text.trim() &&
+      (criterion.kind !== 'exact_text' || criterion.value?.trim()));
+    if (reportSettings.enabled && (!criteria.length || criteria.length !== reportSettings.criteria.length ||
+      !steps.some((step) => step.type !== 'survey'))) {
+      throw new Error('Включите способ подтверждения отчётом и заполните каждый критерий.');
+    }
     const customerValue = customer.trim();
     const form: TaskInput = { title, description, location, category, district, points, capacity,
       customer: !editing && customerValue === me?.organization?.trim() ? undefined : customerValue,
       expected_minutes: schedule === 'untimed' ? expectedMinutes : undefined, work_type_ids: formWorkTypes,
+      report_verification: reportSettings.enabled || criteria.length ? { ...reportSettings, criteria } : undefined,
       ...scheduleValues(start, end, deadline, schedule), steps };
     await api(editing ? `/tasks/${editing}` : '/tasks', editing ? 'PATCH' : 'POST', form);
     if (editing && returnPositions.create?.page === 'organizer-task') await goBack();
@@ -878,6 +897,7 @@
     customer = me?.role === 'organizer' ? me.organization ?? '' : '';
     customerRequired = true;
     expectedMinutes = undefined;
+    reportSettings = defaultReportSettings();
     method = 'report';
     additionalMethods = [];
     previousQuestions = [];
@@ -923,6 +943,11 @@
   }
 </script>
 
+{#snippet taskStatus(task: Task)}
+  {#if task.status === 'COMPLETED'}<CompletionBadges published={task.impact_published} />
+  {:else}<span class="badge">{verificationStatus(task)}</span>{/if}
+{/snippet}
+
 {#snippet taskWorkAndSeats(task: Task)}
   {#if task.work_types?.length}
     <ul class="task-work-types" aria-label="Типы предполагаемых работ">
@@ -939,9 +964,12 @@
       <ul>
         {#each item.review_history as entry (entry.id)}
           <li>
-            <strong>{entry.action === 'APPROVED' ? 'Принято' : entry.action === 'REJECTED' ? 'Отклонено' : 'Запрошено исправление'}</strong>
+            <strong>{entry.action === 'APPROVED' ? 'Принято' : entry.action === 'REJECTED' ? 'Отклонено' : 'Запрошено исправление'}{entry.automatic ? ' автоматически' : ''}</strong>
             <small class="subtle">{dateFormat.format(entry.created_at * 1000)}</small>
             {#if entry.comment}<p>{entry.comment}</p>{/if}
+            {#if entry.automatic && entry.report_id && entry.report_id !== item.report_id}
+              <ReportVerification reportID={entry.report_id} status="DONE" load={loadReportAudit} />
+            {/if}
           </li>
         {/each}
       </ul>
@@ -1117,6 +1145,7 @@
           <label><span>Варианты ответа, по одному на строку <RequiredMark /></span> <textarea bind:value={options} required aria-required="true"></textarea></label>
         {/if}
         </fieldset>
+        <ReportVerificationSettings bind:settings={reportSettings} />
         <aside class="inset builder-preview" aria-label="Предварительный просмотр">
           <h2>Предварительный просмотр</h2>
           <h3>{title || 'Название задания'}</h3>
@@ -1144,8 +1173,8 @@
               <div><dt>Дата проведения</dt><dd>{eventPeriod(task)}</dd></div>
               <div><dt>Подтверждённые участники</dt><dd>{organizerDetail.confirmed_participants}</dd></div>
             </dl>
+            <div class="actions"><CompletionBadges published={task.impact_published} /></div>
             {#if task.impact_published}
-              <div><ImpactBadge /></div>
               {#if resultPost}<ImpactFeed feed={{ posts: [resultPost] }} {busy} react={reactToImpact} loadNext={moreImpact} />
               {:else}<p class="subtle" role="status">Загружаем публикацию…</p>{/if}
             {:else}
@@ -1167,8 +1196,7 @@
               <div class="card-top">
                 <span class="badge teal">{task.category}</span>
                 <div class="actions">
-                  <span class="badge">{verificationStatus(task)}</span>
-                  {#if task.status === 'COMPLETED' && task.impact_published}<ImpactBadge />{/if}
+                  {@render taskStatus(task)}
                 </div>
               </div>
               <p><strong>Заказчик:</strong> {task.customer || 'Не указан'}</p>
@@ -1244,8 +1272,7 @@
             <div class="card-top">
               <h3>{task.title}</h3>
               <div class="actions">
-                <span class="badge">{verificationStatus(task)}</span>
-                {#if task.status === 'COMPLETED' && task.impact_published}<ImpactBadge />{/if}
+                {@render taskStatus(task)}
               </div>
             </div>
             <p class="metadata"><Icon name="pin" size={16} />{task.location} · {task.points} баллов</p>
@@ -1305,6 +1332,19 @@
             {/if}
             {#if item.report_at}<p class="subtle">{dateFormat.format(item.report_at * 1000)}</p>{/if}
             {#if item.review_reason}<p class="inset">{item.review_reason}</p>{/if}
+            {#if item.report_id && item.report_verification_status}
+              {@const status = reportVerificationLabel(item.report_verification_status, item.report_verification_outcome)}
+              {#if status && (item.status === 'PENDING_REVIEW' ||
+                ['APPROVED', 'REJECTED'].includes(item.report_verification_outcome ?? ''))}
+                <p><span class="badge info">{status}</span></p>
+              {/if}
+              {#if item.report_verification_reason && item.report_verification_reason !== item.review_reason && item.report_verification_status !== 'CANCELLED'}
+                <p class="subtle">{item.report_verification_reason}</p>
+              {/if}
+              {#key item.report_id}
+                <ReportVerification reportID={item.report_id} status={item.report_verification_status} load={loadReportAudit} />
+              {/key}
+            {/if}
             {@render reportHistory(item)}
             {#if item.status === 'PENDING_REVIEW' && task?.status !== 'CANCELLED'}
               <label>Комментарий
@@ -1421,8 +1461,7 @@
               <div class="actions">
                 <span class="badge">{task.category}</span>
                 {#if task.status === 'COMPLETED'}
-                  <span class="badge">{labels[task.status]}</span>
-                  {#if task.impact_published}<ImpactBadge />{/if}
+                  <CompletionBadges published={task.impact_published} />
                 {/if}
               </div>
               <h2>{task.title}</h2>
@@ -1437,6 +1476,11 @@
                 </p>
               {/if}
               <p class="metadata"><strong>Заказчик:</strong> {task.customer || 'Не указан'}</p>
+              {#if task.report_verification?.enabled}
+                <h3>Автоматическая проверка отчётов</h3>
+                <p class="subtle">{task.report_verification.mode === 'recommend' ? 'Рекомендации организатору' : 'Автоматическое принятие при выполнении условий'}</p>
+                <ul>{#each task.report_verification.criteria as criterion}<li>{criterion.text}{criterion.value ? ` · ${criterion.value}` : ''}</li>{/each}</ul>
+              {/if}
               <p>{task.description}</p>
               <p class="metadata"><Icon name="pin" size={16} />{task.location}</p>
               <p>{eventPeriod(task)}</p>
@@ -1535,8 +1579,7 @@
               <span class="queue-score">{task.similarity === undefined ? '—' : task.similarity.toFixed(3)}</span>
             {/if}
             <div class="actions">
-              <span class="badge">{verificationStatus(task)}</span>
-              {#if task.status === 'COMPLETED' && task.impact_published}<ImpactBadge />{/if}
+              {@render taskStatus(task)}
             </div>
           </TaskLink>
         {:else}
@@ -1583,8 +1626,7 @@
           <div class="actions">
             <span class="badge teal">{task.category}</span>
             {#if task.status === 'COMPLETED'}
-              <span class="badge">{labels[task.status]}</span>
-              {#if task.impact_published}<ImpactBadge />{/if}
+              <CompletionBadges published={task.impact_published} />
             {/if}
           </div>
           <dl class="task-parties">
@@ -1703,8 +1745,7 @@
             {#if task.status === 'CANCELLED'}
               <span class="badge danger">Мероприятие отменено</span>
             {:else if task.status === 'COMPLETED'}
-              <span class="badge">{labels[task.status]}</span>
-              {#if task.impact_published}<ImpactBadge />{/if}
+              <CompletionBadges published={task.impact_published} />
             {:else if participation}
               <span class="badge {participation.status === 'REWARDED' ? 'success' : ''}">{labels[participation.status] ?? participation.status}</span>
             {:else if task.ends_at <= nowSeconds || !isCurrentTask(task)}

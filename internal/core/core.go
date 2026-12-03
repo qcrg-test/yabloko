@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/qcrg-test/yabloko/internal/moderation"
+	"github.com/qcrg-test/yabloko/internal/reportverify"
 )
 
 var (
@@ -23,6 +24,7 @@ type Store struct {
 	Now           func() time.Time
 	Policy        moderation.Policy
 	ReviewEnabled bool
+	ReportPolicy  reportverify.Policy
 	UploadDir     string
 	QRSecret      []byte
 }
@@ -61,21 +63,22 @@ type Step struct {
 }
 
 type TaskInput struct {
-	Customer        string  `json:"customer,omitempty"`
-	ExpectedMinutes int64   `json:"expected_minutes,omitempty"`
-	Title           string  `json:"title"`
-	Description     string  `json:"description"`
-	Category        string  `json:"category"`
-	Points          int64   `json:"points"`
-	Capacity        int64   `json:"capacity"`
-	WorkTypeIDs     []int64 `json:"work_type_ids,omitempty"`
-	StartsAt        int64   `json:"starts_at"`
-	EndsAt          int64   `json:"ends_at"`
-	Schedule        string  `json:"schedule"`
-	ReportDueAt     int64   `json:"report_due_at,omitempty"`
-	Location        string  `json:"location"`
-	District        string  `json:"district,omitempty"`
-	Steps           []Step  `json:"steps"`
+	ReportVerification *reportverify.Settings `json:"report_verification,omitempty"`
+	Customer           string                 `json:"customer,omitempty"`
+	ExpectedMinutes    int64                  `json:"expected_minutes,omitempty"`
+	Title              string                 `json:"title"`
+	Description        string                 `json:"description"`
+	Category           string                 `json:"category"`
+	Points             int64                  `json:"points"`
+	Capacity           int64                  `json:"capacity"`
+	WorkTypeIDs        []int64                `json:"work_type_ids,omitempty"`
+	StartsAt           int64                  `json:"starts_at"`
+	EndsAt             int64                  `json:"ends_at"`
+	Schedule           string                 `json:"schedule"`
+	ReportDueAt        int64                  `json:"report_due_at,omitempty"`
+	Location           string                 `json:"location"`
+	District           string                 `json:"district,omitempty"`
+	Steps              []Step                 `json:"steps"`
 }
 
 type Decision struct {
