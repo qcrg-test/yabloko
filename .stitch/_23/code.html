@@ -249,31 +249,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </a>
 
           <div class="flex items-center gap-gutter-sm">
-            <a href="../organizer-create-task/OrganizerCreateTask.html" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors">
-              Редактировать
+            <a href="../organizer-reports/OrganizerReports.html" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors">
+              Отчёты участников
             </a>
-            <a href="../organizer-reports/OrganizerReports.html" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors">
-              Проверить отчёты (7)
+            <a href="../organizer-event-results/OrganizerEventResults.html" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors">
+              Опубликовать итоги
             </a>
             <div class="relative">
               <button type="button" id="org-menu-btn" aria-label="Действия с заданием" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
               </button>
               <div id="org-menu-dropdown" role="menu" aria-labelledby="org-menu-btn" class="hidden absolute right-0 mt-gutter-xs w-56 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-md py-gutter-xs z-30">
-                <a href="../organizer-create-task/OrganizerCreateTask.html" role="menuitem" class="block px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Изменить параметры</a>
+                <a href="../organizer-create-task/OrganizerCreateTask.html" role="menuitem" class="block px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Редактировать</a>
                 <a href="../organizer-qr/OrganizerQR.html" role="menuitem" class="block px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Открыть QR-экран</a>
-                <button type="button" role="menuitem" class="w-full text-left px-gutter-md py-gutter-sm font-label text-label-md text-light-error hover:bg-light-error-container/30">Снять с публикации</button>
+                <button type="button" role="menuitem" class="w-full text-left px-gutter-md py-gutter-sm font-label text-label-md text-light-error hover:bg-light-error-container/30">Архивировать</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Title & Publication Status -->
+        <!-- Title & Completed Status -->
         <div class="flex flex-wrap items-start justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Уборка берега Казанки</h1>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Опубликовано</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">Завершено</span>
               <span class="px-gutter-sm py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Экология</span>
             </div>
             <p class="font-body text-body-md text-light-on-surface-variant">
@@ -302,8 +302,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <dd class="font-label text-label-sm text-light-on-surface-variant">Центр городских инициатив</dd>
                 </div>
                 <div>
-                  <dt class="font-label text-label-sm text-light-on-surface-variant">Статус публикации</dt>
-                  <dd class="font-label text-label-lg text-success">Активно в каталоге</dd>
+                  <dt class="font-label text-label-sm text-light-on-surface-variant">Статус мероприятия</dt>
+                  <dd class="font-label text-label-lg text-light-on-surface">Завершено</dd>
                 </div>
                 <div>
                   <dt class="font-label text-label-sm text-light-on-surface-variant">Дедлайн отчётов</dt>
