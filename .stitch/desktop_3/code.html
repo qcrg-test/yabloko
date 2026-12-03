@@ -226,7 +226,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </section>
 
-          <!-- Customer & Organizer (Visually Separate) -->
+          <!-- Customer & Organizer (No duplicate org name) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <section aria-labelledby="customer-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex items-start gap-gutter-md">
               <span class="w-10 h-10 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0" aria-hidden="true">
@@ -234,8 +234,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </span>
               <div class="min-w-0 flex flex-col gap-gutter-xs">
                 <h2 id="customer-heading" class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-sm">Заказчик</h2>
-                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Комитет по благоустройству Казани</p>
-                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Муниципальный заказчик</p>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Центр городских инициатив</p>
               </div>
             </section>
 
@@ -246,7 +245,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="min-w-0 flex flex-col gap-gutter-xs">
                 <h2 id="organizer-heading" class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-sm">Организатор</h2>
                 <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Марат Ахметов</p>
-                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">АНО «Чистая Казань»</p>
               </div>
             </section>
           </div>
@@ -301,6 +299,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </section>
 
+          <!-- Latest Report Review Result & Organizer Comment (No internal moderation history) -->
+          <section aria-labelledby="report-result-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h2 id="report-result-heading" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Результат проверки отчёта</h2>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Требуется доработка</span>
+            </div>
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Комментарий организатора (Марат Ахметов)</span>
+              <p class="font-body text-body-md text-light-on-surface">
+                Пожалуйста, добавьте фотографию собранных мешков у опоры №4 — после этого начислим 25 баллов.
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span class="font-label text-label-md text-light-on-surface-variant">К начислению после проверки: <strong class="text-light-primary tabular-nums">25 баллов</strong></span>
+              <a href="#upload-heading" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors">Исправить отчёт</a>
+            </div>
+          </section>
+
           <!-- Photo Evidence Upload & Text Report -->
           <section aria-labelledby="upload-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
@@ -321,11 +337,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
               <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrATIiGyvScxk5Ju8_wFufX7mnnv4ItXfLx2EnLytkrdWPHgnyIq-uIX9QFllcMMClF7fvJwhbuPJzuDa-ptXTTN2jDkHYSPxNswREH-ADBH-w55zAXaECbASKq4X9MwOI3S8t5EZBLVqI4Z11aMZmMT3DuMRyurHFYHW4HfItDLTZzcUYK36Aw2J-dRh1t0nF2jNt6wdG1vq2AX5EEEehtzmzcSeF8QEbiJUXqNmy07b4bC7gA31LeGNZFt5EQ" alt="Фотоотчёт 1" class="w-full h-24 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFsHhKPogKVT1OW8MdGZ7HxdE-d_f6rHR0CYmIlFuXEiAwhASu_nJIX_RqcDaV-h9Iz8EJhqg31WW5bKHCU8wIs-WqvDqsm7tCfHScyFMSqK__yWVdV7vCQhLeFqzPTnfiTESUGwGoeirPfK0f0r0ETuQxNtPz2n45z1-YpfNYXXUSwUCNPk2oQ1Uu6D0Xx6hBj_rKcJhE4p8ADF3oRRwjldyoDfDrW0cN-m5s-a80u6vzXik3TeEbCmNqkHU" alt="Фотоотчёт 1" class="w-full h-24 object-cover">
                 <span class="px-gutter-xs py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums truncate">2.4 МБ</span>
               </div>
               <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCh1C279wCteff_18MeMYL3-Vtay6BHDIgZCPPfeYzQ6XGmoYgzFUsG6T8uF6ro_lOSqvp8QOdsuARDVVaIpbTWUXnrI1PRcjLVJ7rRr-OGyOZYy77CwXCUeknhU-5v-boWH8QYrVlY8kwefJK1TGihzspbwQBGN6lHCF27v5EYtx3XZE5iWtdB9Y3a3t4w2s2jG9fpg58JuQT-eCcXNpdwm4gRIBDZ6ZotCw4dnYlhMESWQ0VtH2wjt7fF" alt="Фотоотчёт 2" class="w-full h-24 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDUpDLjBxRfvfXZYxJUTDgU6dZXGvX87TkK06u_Uhlx99ZEWpaXvs1H4Yrmuh32uiVbgfK2HVU0v1ymMxD-nF7zqHAW_E9Ul--qDLDRHO2OfHuOmdkOlDH0f-5PWloEz4xxZgzIwzs4LTgxwp2g6i3ns1G8r4gQey6XmgtzJtp78Tplb3nuGWypq1t5W8zaI9s0ncKRXeSUsObJLvLI-6IVZywLT7Fq2-uoq_PfOUww6j4e2-juf1at2MCn" alt="Фотоотчёт 2" class="w-full h-24 object-cover">
                 <span class="px-gutter-xs py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums truncate">1.8 МБ</span>
               </div>
             </div>

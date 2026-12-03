@@ -289,7 +289,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <div class="bg-light-surface-container-low rounded p-gutter-lg flex flex-col gap-gutter-sm">
             <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Высадка деревьев у озера Лебяжье (#KZN-2019)</h3>
+              <a href="../organizer-task-detail/OrganizerTaskDetail.html" class="font-title text-title-md text-light-on-surface hover:text-light-primary transition-colors" data-design-text-token="title-md">Высадка деревьев у озера Лебяжье (#KZN-2019)</a>
               <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Экология · 350 баллов</span>
             </div>
             <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
@@ -298,10 +298,80 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
               <strong>Рекомендация:</strong> Добавьте минимальное время присутствия (например, 90 минут) в блок QR Check-out или снизьте награду до 250 баллов для автоматического согласования.
             </p>
-            <div class="pt-gutter-xs">
+            <div class="pt-gutter-xs flex flex-wrap items-center gap-gutter-sm">
               <a href="../organizer-create-task/OrganizerCreateTask.html" class="inline-flex items-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
                 <span data-design-text-token="label-lg">Исправить заявку</span>
               </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Clickable Organizer Task Cards -->
+        <section id="my-tasks" aria-labelledby="my-tasks-heading" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 id="my-tasks-heading" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Мои задания</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">3 активных</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <!-- Org Card 1 -->
+            <div class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change">
+              <a href="../organizer-task-detail/OrganizerTaskDetail.html" class="p-gutter-lg flex flex-col gap-gutter-sm flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-t-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Опубликовано</span>
+                  <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+                </div>
+                <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Уборка берега Казанки</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">7 декабря, 10:00 · +300 баллов</p>
+                <div class="flex items-center justify-between gap-gutter-xs font-label text-label-sm pt-gutter-xs">
+                  <span class="text-light-on-surface tabular-nums">24 из 30 участников</span>
+                  <span class="text-light-primary tabular-nums">4 отчёта на проверке</span>
+                </div>
+              </a>
+              <div class="px-gutter-lg py-gutter-sm border-t border-light-surface-container-high flex items-center justify-between gap-gutter-sm">
+                <a href="../organizer-reports/OrganizerReports.html" class="font-label text-label-sm text-light-primary hover:underline">Проверить отчёты</a>
+                <a href="../organizer-qr/OrganizerQR.html" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface">QR-код</a>
+              </div>
+            </div>
+
+            <!-- Org Card 2 -->
+            <div class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change">
+              <a href="../organizer-task-detail/OrganizerTaskDetail.html" class="p-gutter-lg flex flex-col gap-gutter-sm flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-t-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Опубликовано</span>
+                  <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+                </div>
+                <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Субботник в парке Горького</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">6 декабря, 10:00 · +250 баллов</p>
+                <div class="flex items-center justify-between gap-gutter-xs font-label text-label-sm pt-gutter-xs">
+                  <span class="text-light-on-surface tabular-nums">18 из 30 участников</span>
+                  <span class="text-light-secondary tabular-nums">3 отчёта на проверке</span>
+                </div>
+              </a>
+              <div class="px-gutter-lg py-gutter-sm border-t border-light-surface-container-high flex items-center justify-between gap-gutter-sm">
+                <a href="../organizer-reports/OrganizerReports.html" class="font-label text-label-sm text-light-primary hover:underline">Проверить отчёты</a>
+                <a href="../organizer-qr/OrganizerQR.html" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface">QR-код</a>
+              </div>
+            </div>
+
+            <!-- Org Card 3 -->
+            <div class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change">
+              <a href="../organizer-task-detail/OrganizerTaskDetail.html" class="p-gutter-lg flex flex-col gap-gutter-sm flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-t-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm">На модерации</span>
+                  <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+                </div>
+                <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Опрос о благоустройстве двора</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">До 20 декабря · +50 баллов</p>
+                <div class="flex items-center justify-between gap-gutter-xs font-label text-label-sm pt-gutter-xs">
+                  <span class="text-light-on-surface-variant tabular-nums">0 участников</span>
+                  <span class="text-info">Проверка L1</span>
+                </div>
+              </a>
+              <div class="px-gutter-lg py-gutter-sm border-t border-light-surface-container-high flex items-center justify-between gap-gutter-sm">
+                <a href="../organizer-create-task/OrganizerCreateTask.html" class="font-label text-label-sm text-light-primary hover:underline">Редактировать</a>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Ожидает решения</span>
+              </div>
             </div>
           </div>
         </section>

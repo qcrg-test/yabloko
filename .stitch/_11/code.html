@@ -313,21 +313,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Recently Completed Activities -->
       <section aria-labelledby="recent-heading" class="flex flex-col gap-gutter-sm">
         <h3 id="recent-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Недавно завершённые дела</h3>
-        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-surface-container-high">
-          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-surface-container-high overflow-hidden">
+          <a href="../resident-task-detail/ResidentTaskDetail.html" class="group p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary transition-colors duration-state-change">
             <div class="min-w-0">
-              <p class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Субботник в парке Горького</p>
+              <p class="font-label text-label-lg text-light-on-surface group-hover:text-light-primary transition-colors truncate" data-design-text-token="label-lg">Субботник в парке Горького</p>
               <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Экология · 2 дек · 2 ч</p>
             </div>
-            <span class="font-label text-label-md text-success tabular-nums shrink-0" data-design-text-token="label-md">+250 XP</span>
-          </div>
-          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+250 XP</span>
+              <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </div>
+          </a>
+          <a href="../resident-task-detail/ResidentTaskDetail.html" class="group p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary transition-colors duration-state-change">
             <div class="min-w-0">
-              <p class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Опрос о благоустройстве двора</p>
+              <p class="font-label text-label-lg text-light-on-surface group-hover:text-light-primary transition-colors truncate" data-design-text-token="label-lg">Опрос о благоустройстве двора</p>
               <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Опросы · 28 ноя</p>
             </div>
-            <span class="font-label text-label-md text-success tabular-nums shrink-0" data-design-text-token="label-md">+50 XP</span>
-          </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+50 XP</span>
+              <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </div>
+          </a>
         </div>
       </section>
 

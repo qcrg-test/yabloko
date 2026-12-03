@@ -252,7 +252,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <!-- 1. Basic Info & Category -->
           <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
-            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">1. Основная информация и категория</h2>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-surface-container-high pb-gutter-sm">
+              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">1. Основная информация и категория</h2>
+              <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ваша организация:</span>
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Центр городских инициатив</span>
+              </div>
+            </div>
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Название мероприятия <span class="text-light-error" aria-hidden="true">*</span></span>
               <input id="input-title" type="text" required value="Высадка деревьев у озера Лебяжье" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
@@ -260,7 +266,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </label>
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Заказчик <span class="text-light-error" aria-hidden="true">*</span></span>
-              <input id="input-customer" type="text" required value="Комитет по благоустройству Казани" placeholder="Например: Комитет по благоустройству Казани" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <input id="input-customer" type="text" required value="Центр городских инициатив" placeholder="Укажите организацию-заказчика" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">По умолчанию указана ваша организация</span>
               <span class="field-error hidden font-label text-label-sm text-light-error">Укажите заказчика</span>
             </label>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
@@ -452,7 +459,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
               <h3 id="prev-title" class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Высадка деревьев у озера Лебяжье</h3>
               <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
-                Заказчик: <span id="prev-customer" class="text-light-on-surface">Комитет по благоустройству Казани</span>
+                Заказчик: <span id="prev-customer" class="text-light-on-surface">Центр городских инициатив</span>
               </p>
               <div id="prev-work-types" class="flex flex-wrap items-center gap-gutter-xs">
                 <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Посадка растений</span>

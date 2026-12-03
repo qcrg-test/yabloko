@@ -212,22 +212,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </p>
         </section>
 
-        <!-- Key Attributes (Customer & Organizer separate) -->
+        <!-- Key Attributes (Customer & Organizer without duplicate org name) -->
         <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Заказчик</span>
-            <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Комитет по благоустройству Казани</p>
-          </div>
-          <div class="border-t border-light-surface-container-high pt-gutter-sm grid grid-cols-2 gap-gutter-md">
+          <div class="grid grid-cols-1 gap-gutter-sm">
             <div>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Заказчик</span>
+              <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Центр городских инициатив</p>
+            </div>
+            <div class="border-t border-light-surface-container-high pt-gutter-sm">
               <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Организатор</span>
               <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Марат Ахметов</p>
-              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">АНО «Чистая Казань»</p>
             </div>
-            <div>
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Дата и время</span>
-              <p class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">7 дек, 10:00–13:00</p>
-            </div>
+          </div>
+          <div class="border-t border-light-surface-container-high pt-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Дата и время</span>
+            <p class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">7 дек, 10:00–13:00</p>
           </div>
           <div class="border-t border-light-surface-container-high pt-gutter-sm">
             <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Место проведения</span>
@@ -320,7 +319,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div id="photo-grid" class="grid grid-cols-3 gap-gutter-sm">
             <!-- Thumbnail 1 -->
             <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrATIiGyvScxk5Ju8_wFufX7mnnv4ItXfLx2EnLytkrdWPHgnyIq-uIX9QFllcMMClF7fvJwhbuPJzuDa-ptXTTN2jDkHYSPxNswREH-ADBH-w55zAXaECbASKq4X9MwOI3S8t5EZBLVqI4Z11aMZmMT3DuMRyurHFYHW4HfItDLTZzcUYK36Aw2J-dRh1t0nF2jNt6wdG1vq2AX5EEEehtzmzcSeF8QEbiJUXqNmy07b4bC7gA31LeGNZFt5EQ" alt="Загруженное фото 1" class="w-full h-20 object-cover">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFsHhKPogKVT1OW8MdGZ7HxdE-d_f6rHR0CYmIlFuXEiAwhASu_nJIX_RqcDaV-h9Iz8EJhqg31WW5bKHCU8wIs-WqvDqsm7tCfHScyFMSqK__yWVdV7vCQhLeFqzPTnfiTESUGwGoeirPfK0f0r0ETuQxNtPz2n45z1-YpfNYXXUSwUCNPk2oQ1Uu6D0Xx6hBj_rKcJhE4p8ADF3oRRwjldyoDfDrW0cN-m5s-a80u6vzXik3TeEbCmNqkHU" alt="Загруженное фото 1" class="w-full h-20 object-cover">
               <button type="button" aria-label="Удалить фотографию 1" class="btn-remove-photo absolute top-1 right-1 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center hover:opacity-90">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
               </button>
@@ -329,7 +328,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <!-- Thumbnail 2 -->
             <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCh1C279wCteff_18MeMYL3-Vtay6BHDIgZCPPfeYzQ6XGmoYgzFUsG6T8uF6ro_lOSqvp8QOdsuARDVVaIpbTWUXnrI1PRcjLVJ7rRr-OGyOZYy77CwXCUeknhU-5v-boWH8QYrVlY8kwefJK1TGihzspbwQBGN6lHCF27v5EYtx3XZE5iWtdB9Y3a3t4w2s2jG9fpg58JuQT-eCcXNpdwm4gRIBDZ6ZotCw4dnYlhMESWQ0VtH2wjt7fF" alt="Загруженное фото 2" class="w-full h-20 object-cover">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDUpDLjBxRfvfXZYxJUTDgU6dZXGvX87TkK06u_Uhlx99ZEWpaXvs1H4Yrmuh32uiVbgfK2HVU0v1ymMxD-nF7zqHAW_E9Ul--qDLDRHO2OfHuOmdkOlDH0f-5PWloEz4xxZgzIwzs4LTgxwp2g6i3ns1G8r4gQey6XmgtzJtp78Tplb3nuGWypq1t5W8zaI9s0ncKRXeSUsObJLvLI-6IVZywLT7Fq2-uoq_PfOUww6j4e2-juf1at2MCn" alt="Загруженное фото 2" class="w-full h-20 object-cover">
               <button type="button" aria-label="Удалить фотографию 2" class="btn-remove-photo absolute top-1 right-1 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center hover:opacity-90">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
               </button>
