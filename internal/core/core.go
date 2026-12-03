@@ -60,6 +60,7 @@ type TaskInput struct {
 	StartsAt    int64  `json:"starts_at"`
 	EndsAt      int64  `json:"ends_at"`
 	Location    string `json:"location"`
+	District    string `json:"district,omitempty"`
 	Steps       []Step `json:"steps"`
 }
 

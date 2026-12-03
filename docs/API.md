@@ -34,13 +34,14 @@
 | GET /impact?before={id} | сессия | `{posts,next_before?}`, свежие итоги с системными `participants,time_seconds` и отдельными показателями организатора. |
 | GET /impact/photos/{id} | сессия | Фото, отдельно загруженное в опубликованные итоги. |
 | PUT /impact/{id}/thanks, DELETE /impact/{id}/thanks | сессия | Установить или убрать «Спасибо». Повторы идемпотентны, ответ `{thanks,thanked}`. |
+| GET /districts | сессия | Районы по убыванию XP. Каждый результат содержит код, название, XP, число подтверждений, уникальных участников и время по QR. |
 | GET /me/points | житель | `{balance}` |
-| GET /me/contribution | житель | `{balance,earned,spent,completed,rewards,time_seconds,xp,categories}` |
+| GET /me/contribution | житель | `{balance,earned,spent,completed,rewards,time_seconds,xp,categories,months,level,achievements}` |
 | GET /rewards | житель | Массив `{id,name,price,stock}` |
 | POST /rewards/{id}/redeem | житель | `{idempotency_key}` → Redemption. Ключ привязан к жителю, повтор с другой наградой даёт 409. |
 | GET /me/redemptions | житель | Массив Redemption |
 
-`TaskInput` содержит `title,description,category,points,starts_at,ends_at,location,steps`. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список объектов `{id,type,questions?,photo_required?,minimum_seconds?}`. Задание содержит от одного до четырёх упорядоченных шагов `report`, `survey`, `code` и `attendance`, по одному шагу каждого типа. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
+`TaskInput` содержит `title,description,category,points,starts_at,ends_at,location,district?,steps`. Необязательный код `district` маркирует район задания для статистики. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список объектов `{id,type,questions?,photo_required?,minimum_seconds?}`. Задание содержит от одного до четырёх упорядоченных шагов `report`, `survey`, `code` и `attendance`, по одному шагу каждого типа. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
 
 `Participation` содержит `id,task_id,version_id,resident_id,status,report?,review_reason?`. `Redemption` содержит `id,reward_id,price,code,created_at`.
 
@@ -296,3 +297,5 @@ CREATE TABLE app_secrets (
 Рейтинг [00008_leaderboard.sql](../internal/storage/migrations/00008_leaderboard.sql) показывает до десяти согласившихся псевдонимов с положительным XP. Порядок при равенстве XP определяется внутренним ID по возрастанию. Месяц начинается в полночь по Казани. Приватная позиция считается среди публичных участников и самого пользователя без раскрытия его профиля.
 
 Миграция [00009_impact.sql](../internal/storage/migrations/00009_impact.sql) добавляет отдельные таблицы итогов, фотографий и реакций. У задания одна публикация. Фото хранятся в существующем томе и проходят проверку формата. Частные отчёты и их вложения недоступны через ленту.
+
+[00010_districts.sql](../internal/storage/migrations/00010_districts.sql) добавляет справочник районов и необязательный район редакции задания. Район места задания указывает организатор. Район проживания жителя не собирается. [Справочник портала «Моя Казань»](https://my.kzn.ru/)

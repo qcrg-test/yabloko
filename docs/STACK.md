@@ -9,8 +9,7 @@
 - SQLite + modernc.org/sqlite + database/sql with sqlite-vec and exact Go cosine over SQLite vectors as fallback
 - Goose SQL migrations
 - Svelte 5 + TypeScript + Vite
-- Tailwind CSS 4 + shadcn-svelte
-- Lucide Svelte
+- Локальные CSS-токены и иконки Google Stitch
 - REST/JSON with polling and optional SSE
 - Go embed
 - Docker multi-stage build + Docker Compose

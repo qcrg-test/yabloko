@@ -11,7 +11,7 @@ import (
 )
 
 const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.title, v.description,
-	v.category, v.points, v.starts_at, v.ends_at, v.location, v.verification_json,
+	v.category, v.points, v.starts_at, v.ends_at, v.location, COALESCE(v.district_code,''), v.verification_json,
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
  EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id) FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
@@ -25,7 +25,7 @@ func scanTask(row scanner) (Task, error) {
 	var auditPending bool
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
-		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Location, &raw,
+		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Location, &task.District, &raw,
 		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished)
 	if err != nil {
 		return task, missing(err)
@@ -81,6 +81,15 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		return task, err
 	}
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		if input.District != "" {
+			var exists bool
+			if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM city_districts WHERE code=?)", input.District).Scan(&exists); err != nil {
+				return err
+			}
+			if !exists {
+				return ErrInvalid
+			}
+		}
 		revision := 1
 		if id == 0 {
 			row := tx.QueryRowContext(ctx, "INSERT INTO tasks(organizer_id,status,current_version_id) VALUES (?,'DRAFT',0) RETURNING id", actor.ID)
@@ -101,9 +110,9 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		}
 		var version int64
 		err := tx.QueryRowContext(ctx, `INSERT INTO task_versions
-			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json)
-			VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id`, id, revision, input.Title, input.Description,
-			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps)).Scan(&version)
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code)
+			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,'')) RETURNING id`, id, revision, input.Title, input.Description,
+			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District).Scan(&version)
 		if err != nil {
 			return err
 		}

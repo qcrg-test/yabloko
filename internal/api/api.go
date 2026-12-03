@@ -134,6 +134,9 @@ func New(store core.Store, demo bool) http.Handler {
 		r.Get("/me/contribution", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			respond(w, values(store.Contribution(r.Context(), a.ID)))
 		}))
+		r.Get("/districts", s.require("", func(w http.ResponseWriter, r *http.Request, _ core.Account) {
+			respond(w, values(store.Districts(r.Context())))
+		}))
 		r.Get("/leaderboard", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			period := r.URL.Query().Get("period")
 			if period == "" {

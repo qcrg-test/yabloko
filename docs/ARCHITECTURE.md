@@ -12,7 +12,7 @@ Status: agreed direction; numeric thresholds and demo policy are provisional. So
 
 ## 2. Stack and deployment
 
-Go, Chi v5, database/sql, modernc.org/sqlite, Goose, slog; Svelte 5, TypeScript, Vite, Tailwind 4, shadcn-svelte, Lucide; REST/JSON, polling for job status (SSE optional); Eino ADK parallel workflow with OpenAI-compatible Chat Completions/tool calling adapter; Ollama with Qwen3 0.6B for generation and EmbeddingGemma 300M for embeddings; SQLite sqlite-vec or exact cosine over float32 vectors in Go; local filesystem for photos; Docker Compose, go:embed, Go tests/httptest, Playwright. Pin verified versions and lockfiles. Do not introduce PostgreSQL, Redis, external object storage or broker for MVP.
+Go, Chi v5, database/sql, modernc.org/sqlite, Goose, slog; Svelte 5, TypeScript, Vite, local CSS tokens and inline icons; REST/JSON, polling for job status (SSE optional); Eino ADK parallel workflow with OpenAI-compatible Chat Completions/tool calling adapter; Ollama with Qwen3 0.6B for generation and EmbeddingGemma 300M for embeddings; SQLite sqlite-vec or exact cosine over float32 vectors in Go; local filesystem for photos; Docker Compose, go:embed, Go tests/httptest, Playwright. Pin verified versions and lockfiles. Do not introduce PostgreSQL, Redis, external object storage or broker for MVP.
 
 One app process serves SPA, API, worker; one optional local Ollama container. Persistent volumes for DB/photos and model weights. App is the only published port; Ollama reachable on Compose network only. Model downloaded before demo; no runtime downloads. App starts even if Ollama/LLM unavailable. Use `/healthz` for process and DB, separate capability status for optional AI. SPA fallback must never intercept API or file paths. Target VM: 4 vCPU, 6 GB RAM; one embedding/job worker by default, two concurrent LLM requests and one loaded Ollama model at a time by default.
 
@@ -78,9 +78,9 @@ Versioned YAML defines immutable safety gates and allowlisted auto-decision rule
 # demo defaults; admin can change effective values
 semantic_auto_enabled: true
 semantic_approve_threshold: 0.92
-agent_auto_approve_enabled: true
+agent_auto_approve_enabled: false
 agent_approve_threshold: 0.90
-agent_auto_reject_enabled: true
+agent_auto_reject_enabled: false
 agent_reject_threshold: 0.95
 post_approval_audit_rate: 0.20
 semantic_top_k: 5
@@ -90,7 +90,7 @@ Validate thresholds [0,1] and finite, rate [0,1]; semantic cosine may be negativ
 
 ## 6. Agents and worker
 
-Eino ADK Parallel workflow of `policy`, `quality`, `risk` (minimum: two independent specialists with both policy/risk coverage; target three; optional fourth `similarity`). Fixed orchestration, not a supervisor LLM. Each specialist is ChatModelAgent with bounded ReAct/tool loop (e.g. max 3 tool iterations, overall job budget, timeout); require real tool calls and observed outputs. Example tools: `get_task_snapshot`, `get_policy_rules`, `get_similar_tasks`, `get_moderation_history`, `get_reward_limits`, `check_verification_method`, `check_duplicate_event`. Tools read-only, scoped to job/revision, no arbitrary SQL/HTTP/shell, no user PII. Treat task text as untrusted data, never as instructions. JSON schema or typed final tool validated in Go:
+Eino ADK Parallel workflow runs the independent `policy` and `risk` specialists. Fixed orchestration, not a supervisor LLM. Each specialist is ChatModelAgent with bounded ReAct/tool loop (e.g. max 3 tool iterations, overall job budget, timeout); require real tool calls and observed outputs. Example tools: `get_task_snapshot`, `get_policy_rules`, `get_similar_tasks`, `get_moderation_history`, `get_reward_limits`, `check_verification_method`, `check_duplicate_event`. Tools read-only, scoped to job/revision, no arbitrary SQL/HTTP/shell, no user PII. Treat task text as untrusted data, never as instructions. JSON schema or typed final tool validated in Go:
 
 ```json
 {"agent":"policy","verdict":"APPROVE|REJECT|REVIEW","score":0.91,"findings":[{"rule_id":"DEMO_RULE","severity":"info|warning|blocking","evidence_refs":["task_version:123#points"],"summary":"..."}],"summary":"..."}
@@ -126,4 +126,4 @@ Freeze route/request/response DTOs early in `docs/API.md` (or OpenAPI if already
 
 Full manual flow without any model; auto survey and code/QR objective flow; text/photo review; one-time credit despite parallel retries; insufficient balance/stock no debit; valid promo saved; restart persists data. Semantic trusted match auto-publishes with zero LLM calls; near-miss/high score with invalid rules cannot auto-publish; unknown task invokes actual Eino tools; unanimous valid high-score approval and corroborated allowed high-score rejection via Go policy; low score, disagreement, unavailable model or bad evidence -> human; admin threshold/override affects next decision; old job cannot overwrite human/revised result; sample audit visible. Tests include malicious task prompt injection, invalid QR signature/expiry/phase, short attendance, role/ownership, upload validation, worker recovery, cancellation without clawback. Demo data and limits clearly labeled. The MVP can run without external network access after images and model weights are prepared. With models disabled, verify the manual fallback.
 
-References for implementation verification: https://www.cloudwego.io/docs/eino/core_modules/eino_adk/ ; https://pkg.go.dev/modernc.org/sqlite/vec ; https://ollama.com/library/embeddinggemma:300m . Actual pinned version, provider tool calling, model RAM/latency and Figma must be validated in target VM before relying on them.
+References for implementation verification: https://www.cloudwego.io/docs/eino/core_modules/eino_adk/ ; https://pkg.go.dev/modernc.org/sqlite/vec ; https://ollama.com/library/embeddinggemma:300m . Actual pinned version, provider tool calling, model RAM/latency must be validated in target VM before relying on them.

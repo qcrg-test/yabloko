@@ -100,11 +100,11 @@ func (f *communityTest) client(id int64, role string) *http.Client {
 	return client
 }
 
-func (f *communityTest) publish(organizer, moderator *http.Client, title string, points int64) (task core.Task) {
+func (f *communityTest) publish(organizer, moderator *http.Client, title string, points int64, district string) (task core.Task) {
 	f.t.Helper()
 	now := f.store.Now()
 	f.call(organizer, "POST", "/tasks", core.TaskInput{Title: title, Description: "Открытое городское задание",
-		Category: "Экология", Points: points, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
+		Category: "Экология", District: district, Points: points, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
 		Location: "Казань", Steps: []core.Step{{ID: "survey", Type: "survey", Questions: []core.Question{
 			{ID: "visit", Text: "Участвовали?", Options: []core.Option{{ID: "yes", Text: "Да"}, {ID: "no", Text: "Нет"}}},
 		}}}}, 200, &task)
@@ -132,11 +132,11 @@ func TestLeaderboard(t *testing.T) {
 	f.call(resident, "GET", "/leaderboard?period=day", nil, 400, nil)
 	f.call(resident, "PUT", "/me/leaderboard", map[string]bool{}, 400, nil)
 
-	older := f.publish(organizer, moderator, "Вклад в ноябре", 25)
+	older := f.publish(organizer, moderator, "Вклад в ноябре", 25, "")
 	f.earn(resident, older)
 	f.call(resident, "POST", "/rewards/1/redeem", map[string]string{"idempotency_key": "reward"}, 200, nil)
 	f.clock.Add(60)
-	newer := f.publish(organizer, moderator, "Вклад в декабре", 10)
+	newer := f.publish(organizer, moderator, "Вклад в декабре", 10, "kirovsky")
 	f.earn(resident, newer)
 
 	var board core.Leaderboard
@@ -144,6 +144,15 @@ func TestLeaderboard(t *testing.T) {
 	if board.XP != 10 || board.Place == nil || *board.Place != 1 || board.Profile.Enabled || len(board.Entries) != 0 {
 		t.Fatalf("private position and month boundary: %+v", board)
 	}
+	var contribution core.Contribution
+	f.call(resident, "GET", "/me/contribution", nil, 200, &contribution)
+	if contribution.XP != 35 || contribution.Level.Number != 2 || !contribution.Achievements[0].Earned ||
+		contribution.Achievements[1].Earned || len(contribution.Months) != 6 ||
+		contribution.Months[4] != (core.MonthlyContribution{Month: "2026-11", Completed: 1, XP: 25}) ||
+		contribution.Months[5] != (core.MonthlyContribution{Month: "2026-12", Completed: 1, XP: 10}) {
+		t.Fatalf("progression from confirmed monthly activity: %+v", contribution)
+	}
+
 	optIn := func(client *http.Client, enabled bool) (profile core.LeaderboardProfile) {
 		f.call(client, "PUT", "/me/leaderboard", map[string]bool{"enabled": enabled}, 200, &profile)
 		return profile
@@ -170,6 +179,16 @@ func TestLeaderboard(t *testing.T) {
 	if board.XP != 35 || board.Entries[0].XP != 35 {
 		t.Fatalf("redemption reduced XP: %+v", board)
 	}
+	var districts []core.DistrictContribution
+	f.call(resident, "GET", "/districts", nil, 200, &districts)
+	if len(districts) != 7 || districts[0].Code != "kirovsky" ||
+		districts[0].XP != 120 || districts[0].Participants != 12 || districts[0].Completed != 12 || districts[1].XP != 0 {
+		t.Fatalf("district totals only consider tagged credited tasks: %+v", districts)
+	}
+	badDistrict := newer.TaskInput
+	badDistrict.District = "unknown"
+	f.call(organizer, "POST", "/tasks", badDistrict, 400, nil)
+
 	optIn(resident, false)
 	board = core.Leaderboard{}
 	f.call(resident, "GET", monthly, nil, 200, &board)

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Shell from './Shell.svelte';
+  import Districts, { type District } from './Districts.svelte';
+  import Achievements from './Achievements.svelte';
   import Contribution, { type Stats } from './Contribution.svelte';
   import ImpactFeed, { type Feed, type ImpactPost, type ImpactReaction } from './ImpactFeed.svelte';
   import ImpactComposer from './ImpactComposer.svelte';
@@ -18,7 +20,7 @@
   const methodTypes = Object.keys(methodNames) as StepType[];
   type ActivityToken = { token: string; expires_at: number; qr_image?: string };
   type TaskInput = {
-    title: string; description: string; location: string; category: string;
+    title: string; description: string; location: string; category: string; district?: string;
     points: number; starts_at: number; ends_at: number; steps: Step[];
   };
   type Task = TaskInput & {
@@ -67,7 +69,7 @@
   };
   const pageTitles: Record<string, string> = {
     home: 'Город говорит спасибо', catalog: 'Каталог заданий', participation: 'Моё участие',
-    rewards: 'Магазин наград', contribution: 'Мой вклад', leaderboard: 'Лидеры добрых дел', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
+    rewards: 'Магазин наград', contribution: 'Мой вклад', achievements: 'Мои достижения', leaderboard: 'Лидеры добрых дел', districts: 'Рейтинг районов', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
     queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка заявки', impact: 'Город меняется',
   };
   const pendingStatuses = ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'];
@@ -75,6 +77,7 @@
     day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow',
   });
   let page = $state('home');
+  let nowSeconds = $state(Math.floor(Date.now() / 1000));
   let categoryFilter = $state('');
   let catalogQuery = $state('');
   let residentTask = $state<number>();
@@ -92,6 +95,7 @@
   let feed = $state<Feed>();
   let composerOpen = $state(false);
   let impactTask = $state<number>();
+  let districts = $state<District[]>([]);
   let selected = $state<number>();
   let editing = $state<number>();
   let error = $state('');
@@ -111,6 +115,7 @@
   let title = $state('');
   let description = $state('');
   let location = $state('');
+  let district = $state('');
   let category = $state('Городские инициативы');
   let points = $state(25);
   let start = $state(localInput(new Date()));
@@ -146,9 +151,10 @@
 
   function navigate(next: string) {
     page = next;
+    nowSeconds = Math.floor(Date.now() / 1000);
     if (next !== 'review') { reviewTask = undefined; reviewRun = undefined; }
     error = '';
-    if (next === 'contribution' || next === 'leaderboard' || next === 'impact') void run(async () => {});
+    if (['contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
       void run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); });
     }
@@ -204,6 +210,7 @@
       if (reviewTask !== undefined) reviewRun = await api(`/moderation/tasks/${reviewTask}/runs`);
     }
     if (page === 'impact') feed = await api('/impact');
+    if (page === 'districts' || (page === 'create' && !districts.length)) districts = await api('/districts');
   }
 
   async function run(action: () => Promise<unknown>, refreshAfter = true) {
@@ -260,6 +267,8 @@
       page = initialPage(me?.role);
       if (qrLink) residentTask = qrLink.task;
     });
+    const timer = setInterval(() => { nowSeconds = Math.floor(Date.now() / 1000); }, 5000);
+    return () => clearInterval(timer);
   });
 
   $effect(() => {
@@ -285,6 +294,7 @@
       feed = undefined;
       composerOpen = false;
       impactTask = undefined;
+      district = '';
       residentTask = qrLink?.task;
       selected = undefined;
       reviewTask = undefined;
@@ -349,6 +359,7 @@
     editing = task.id;
     navigate('create');
     ({ title, description, location, category, points } = task);
+    district = task.district ?? '';
     start = localInput(new Date(task.starts_at * 1000));
     end = localInput(new Date(task.ends_at * 1000));
     method = task.steps[0].type;
@@ -380,11 +391,11 @@
       });
       survey.questions = [{ id: initial?.id ?? 'question', text: question, options: variants }, ...previousQuestions.slice(1)];
     }
-    const form: TaskInput = { title, description, location, category, points,
+    const form: TaskInput = { title, description, location, category, district, points,
       starts_at: Date.parse(start) / 1000, ends_at: Date.parse(end) / 1000, steps };
     await api(editing ? `/tasks/${editing}` : '/tasks', editing ? 'PATCH' : 'POST', form);
     editing = undefined;
-    title = description = location = question = options = '';
+    title = description = location = question = options = district = '';
     additionalMethods = [];
     previousQuestions = [];
     photoRequired = false;
@@ -439,7 +450,7 @@
   {/if}
 {/snippet}
 
-<Shell role={me?.role} page={page === 'review' ? 'queue' : page === 'leaderboard' ? 'contribution' : page} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
+<Shell role={me?.role} page={page === 'review' ? 'queue' : ['leaderboard', 'achievements', 'districts'].includes(page) ? 'contribution' : page} {busy} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if !me}
     <section class="hero">
@@ -493,6 +504,14 @@
         <label>Название <input bind:value={title} required /></label>
         <label>Условия <textarea bind:value={description} required></textarea></label>
         <label>Место <input bind:value={location} required /></label>
+        <label>Район задания
+          <select bind:value={district}>
+            <option value="">Не указан</option>
+            {#each [...districts].sort((a, b) => a.name.localeCompare(b.name, 'ru')) as item (item.code)}
+              <option value={item.code}>{item.name}</option>
+            {/each}
+          </select>
+        </label>
         <label>Категория <input bind:value={category} required /></label>
         <label>Баллы <input type="number" min="1" max="10000" bind:value={points} required /></label>
         <label>Начало <input type="datetime-local" bind:value={start} required /></label>
@@ -544,7 +563,7 @@
             <button onclick={() => run(() => api(`/tasks/${task.id}/submit`, 'POST', { version_id: task.version_id }))} disabled={busy}>Отправить на модерацию</button>
           {:else if task.status === 'PUBLISHED'}
             <button onclick={() => run(async () => { selected = task.id; reason = ''; navigate('reports'); })} disabled={busy}>Открыть отчёты</button>
-            {#if task.ends_at <= Date.now() / 1000}
+            {#if task.ends_at <= nowSeconds}
               <button onclick={() => run(() => api(`/organizer/tasks/${task.id}/complete`, 'POST', { version_id: task.version_id }))}
                 disabled={busy} title="Сначала разберите отчёты, ожидающие проверки">Завершить задание</button>
             {/if}
@@ -763,7 +782,11 @@
           <p class="metadata"><Icon name="pin" size={16} />{dateFormat.format(task.starts_at * 1000)} · {task.location}</p>
           <p class="metadata">Подтверждение · {task.steps.map((step) => methodNames[step.type]).join(' → ')}</p>
           <div class="card-actions">
-          {#if !participation}
+          {#if !participation && task.starts_at > nowSeconds}
+            <span class="badge info">Запись откроется к началу</span>
+          {:else if !participation && task.ends_at <= nowSeconds}
+            <span class="badge">Запись завершена</span>
+          {:else if !participation}
             <button class="primary" onclick={() => run(async () => {
               await api(`/tasks/${task.id}/participations`, 'POST');
               residentTask = task.id;
@@ -841,13 +864,22 @@
     {:else if page === 'contribution'}
       {#if contribution}
         <Contribution stats={contribution} name={me.name} rank={board?.place} rewards={() => navigate('rewards')}
-          leaders={() => navigate('leaderboard')} />
+          leaders={() => navigate('leaderboard')} achievements={() => navigate('achievements')} />
       {/if}
+    {:else if page === 'achievements'}
+      {#if contribution}<Achievements items={contribution.achievements} />{/if}
+      <p><button onclick={() => navigate('contribution')}>Вернуться к моему вкладу</button></p>
     {:else if page === 'leaderboard'}
       <Leaderboard board={board?.period === rankPeriod ? board : undefined} period={rankPeriod} {busy}
         changePeriod={(next) => { rankPeriod = next; void run(async () => {}); }}
         setOptIn={(enabled) => run(() => api('/me/leaderboard', 'PUT', { enabled }))} />
-      <p><button onclick={() => navigate('contribution')}>Вернуться к моему вкладу</button></p>
+      <div class="actions">
+        <button onclick={() => navigate('districts')}>Рейтинг районов</button>
+        <button onclick={() => navigate('contribution')}>Вернуться к моему вкладу</button>
+      </div>
+    {:else if page === 'districts'}
+      <Districts items={districts} />
+      <p><button onclick={() => navigate('leaderboard')}>К рейтингу жителей</button></p>
     {:else if page === 'rewards'}
     <section>
       <div class="card-grid">

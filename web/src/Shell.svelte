@@ -3,8 +3,8 @@
   import Icon, { type IconName } from './Icon.svelte';
 
   type Nav = { id: string; label: string; icon: IconName };
-  let { role, page, nav, navigate, accounts, children }: {
-    role?: string; page: string; nav: Nav[]; navigate: (page: string) => void; accounts: Snippet; children: Snippet;
+  let { role, page, busy, nav, navigate, accounts, children }: {
+    role?: string; page: string; busy: boolean; nav: Nav[]; navigate: (page: string) => void; accounts: Snippet; children: Snippet;
   } = $props();
   const roleLabels: Record<string, string> = { organizer: 'Организатор', moderator: 'Модератор' };
   const cabinet = $derived(role === 'organizer' || role === 'moderator');
@@ -20,7 +20,7 @@
 {#snippet navigation()}
   <nav aria-label="Основная навигация" class="screen-nav">
     {#each nav as link (link.id)}
-      <button onclick={() => navigate(link.id)} aria-current={page === link.id ? 'page' : undefined}>
+      <button disabled={busy} onclick={() => navigate(link.id)} aria-current={page === link.id ? 'page' : undefined}>
         <Icon name={link.icon} size={19} /><span>{link.label}</span>
       </button>
     {/each}
