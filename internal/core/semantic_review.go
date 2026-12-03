@@ -17,16 +17,17 @@ const preprocessing = "civic-task-v1"
 type referenceSnapshot struct {
 	version                                                            int64
 	title, description, category, location, verification, organization string
-	points, start, end                                                 int64
+	points, start, end, reportDue                                      int64
+	schedule                                                           string
 }
 
-const snapshotColumns = "v.id,v.title,v.description,v.category,v.location,v.verification_json,u.organization,v.points,v.starts_at,v.ends_at"
+const snapshotColumns = "v.id,v.title,v.description,v.category,v.location,v.verification_json,u.organization,v.points,v.starts_at,v.ends_at,v.schedule,COALESCE(v.report_due_at,v.ends_at)"
 const snapshotTables = "task_versions v JOIN tasks t ON t.id=v.task_id JOIN users u ON u.id=t.organizer_id"
 
 func scanSnapshot(row scanner) (referenceSnapshot, error) {
 	var r referenceSnapshot
 	err := row.Scan(&r.version, &r.title, &r.description, &r.category, &r.location, &r.verification, &r.organization,
-		&r.points, &r.start, &r.end)
+		&r.points, &r.start, &r.end, &r.schedule, &r.reportDue)
 	return r, err
 }
 
@@ -50,6 +51,8 @@ func differences(current, anchor referenceSnapshot) []string {
 		{"organization", current.organization == "" || current.organization != anchor.organization},
 		{"points", current.points != anchor.points},
 		{"duration", current.end-current.start != anchor.end-anchor.start},
+		{"schedule", current.schedule != anchor.schedule},
+		{"report_window", current.reportDue-current.end != anchor.reportDue-anchor.end},
 		{"event_day", (current.start+10800)/86400 == (anchor.start+10800)/86400},
 	}
 	changed := make([]string, 0)

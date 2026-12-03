@@ -72,7 +72,7 @@ func (s Store) CompleteTask(ctx context.Context, organizer, taskID, versionID in
 			return err
 		}
 		now := s.Now().Unix()
-		if task.VersionID != versionID || task.Status != "PUBLISHED" || task.EndsAt > now {
+		if task.VersionID != versionID || task.Status != "PUBLISHED" || max(task.EndsAt, task.ReportDueAt) > now {
 			return ErrConflict
 		}
 		var pending bool

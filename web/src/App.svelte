@@ -6,7 +6,10 @@
   import AccountPicker, { type Account } from './AccountPicker.svelte';
   import EventEditor from './EventEditor.svelte';
   import Notifications, { type Inbox, type Notice } from './Notifications.svelte';
-  import Calendar, { kazanDay, kazanTimeZone, type Event } from './Calendar.svelte';
+  import Calendar from './Calendar.svelte';
+  import ScheduleFields from './ScheduleFields.svelte';
+  import { eventPeriod, kazanDay, kazanInput, kazanTimeZone, scheduleValues,
+    type CalendarEvent, type CalendarView, type Schedule } from './calendar';
   import PhotoEvidence from './PhotoEvidence.svelte';
   import SettingSlider from './SettingSlider.svelte';
   import Districts, { type District } from './Districts.svelte';
@@ -31,7 +34,7 @@
   function isMethod(kind: StepType): kind is Method { return kind !== 'code' && kind !== 'attendance'; }
   type TaskInput = {
     title: string; description: string; location: string; category: string; district?: string;
-    points: number; starts_at: number; ends_at: number; steps: Step[];
+    points: number; starts_at: number; ends_at: number; schedule: Schedule; report_due_at?: number; steps: Step[];
   };
   type Task = TaskInput & {
     id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean; review_status?: string; review_stage?: string; organizer_name?: string; similarity?: number; risk_verdict?: string;
@@ -93,9 +96,10 @@
   let selectedReward = $state<Redemption>();
   let residentTask = $state<number>();
   let detailTask = $state<Task>();
-  let events = $state<Event[]>([]);
+  let events = $state<CalendarEvent[]>([]);
   let calendarDate = $state(kazanDay(Date.now() / 1000));
-  let calendarMonth = $state(kazanDay(Date.now() / 1000).slice(0, 7));
+  let calendarView = $state<CalendarView>(defaultCalendarView());
+  let calendarCategory = $state('');
   let calendarPersonal = $state(false);
   let inbox = $state<Inbox>();
   let inboxVersion = 0;
@@ -150,8 +154,10 @@
   let district = $state('');
   let category = $state('Городские инициативы');
   let points = $state(25);
-  let start = $state(localInput(new Date()));
-  let end = $state(localInput(new Date(Date.now() + 86400000)));
+  let start = $state(kazanInput(Date.now() / 1000).slice(0, 16));
+  let end = $state(kazanInput(Date.now() / 1000 + 86400).slice(0, 16));
+  let schedule = $state<Schedule>('timed');
+  let deadline = $state('');
   let method = $state<Method>('report');
   let additionalMethods = $state<Method[]>([]);
   let photoRequired = $state(false);
@@ -204,7 +210,7 @@
     nowSeconds = Math.floor(Date.now() / 1000);
     if (next !== 'review' && next !== 'accounts') { reviewTask = undefined; reviewRun = undefined; }
     error = '';
-    if (['overview', 'reports', 'home', 'calendar', 'profile', 'contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
+    if (['overview', 'reports', 'home', 'profile', 'contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
       void run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); });
     }
@@ -233,14 +239,18 @@
     });
   }
 
-  function localInput(date: Date) {
-    return new Date(date.getTime() + 10800000).toISOString().slice(0, 16);
+  function defaultCalendarView(): CalendarView {
+    return window.matchMedia('(max-width: 760px)').matches ? 'day' : 'week';
   }
 
-  async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  function loadCalendar(params: string, signal: AbortSignal) {
+    return api<CalendarEvent[]>('/me/calendar?' + params, 'GET', undefined, signal);
+  }
+
+  async function api<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
     const multipart = body instanceof FormData;
     const response = await fetch('/api/v1' + path, {
-      method,
+      method, signal,
       headers: multipart || body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
     });
@@ -327,7 +337,7 @@
       if (page === 'contribution' || page === 'home') {
         [contribution, board] = await Promise.all([api<Stats>('/me/contribution'), api<Board>('/leaderboard?period=all')]);
       }
-      if (['calendar', 'home', 'profile'].includes(page)) events = await api('/me/calendar');
+      if (['home', 'profile'].includes(page)) events = await api('/me/calendar');
       if (page === 'profile') pointHistory = await api('/me/points/history');
       if (page === 'task' && residentTask) detailTask = await api(`/tasks/${residentTask}`);
       if (page === 'leaderboard') {
@@ -480,7 +490,8 @@
       detailTask = undefined;
       events = [];
       calendarDate = kazanDay(Date.now() / 1000);
-      calendarMonth = calendarDate.slice(0, 7);
+      calendarView = defaultCalendarView();
+      calendarCategory = '';
       calendarPersonal = false;
       inbox = undefined;
       latestNotice = undefined;
@@ -544,8 +555,10 @@
     navigate('create');
     ({ title, description, location, category, points } = task);
     district = task.district ?? '';
-    start = localInput(new Date(task.starts_at * 1000));
-    end = localInput(new Date(task.ends_at * 1000));
+    start = kazanInput(task.starts_at);
+    end = kazanInput(task.ends_at);
+    schedule = task.schedule;
+    deadline = task.report_due_at ? kazanInput(task.report_due_at) : '';
     const methods = task.steps.map((step) => step.type).filter(isMethod);
     method = methods[0] ?? 'report';
     additionalMethods = methods.slice(1);
@@ -584,9 +597,13 @@
       survey.questions = [{ id: initial?.id ?? 'question', text: question, options: variants }, ...previousQuestions.slice(1)];
     }
     const form: TaskInput = { title, description, location, category, district, points,
-      starts_at: Date.parse(`${start}:00+03:00`) / 1000, ends_at: Date.parse(`${end}:00+03:00`) / 1000, steps };
+      ...scheduleValues(start, end, deadline, schedule), steps };
     await api(editing ? `/tasks/${editing}` : '/tasks', editing ? 'PATCH' : 'POST', form);
     editing = undefined;
+    schedule = 'timed';
+    deadline = '';
+    start = kazanInput(Date.now() / 1000).slice(0, 16);
+    end = kazanInput(Date.now() / 1000 + 86400).slice(0, 16);
     title = description = location = question = options = district = '';
     additionalMethods = [];
     previousQuestions = [];
@@ -746,8 +763,7 @@
             {/each}
           </select>
         </label>
-        <label>Начало по Казани <input type="datetime-local" bind:value={start} required /></label>
-        <label>Окончание по Казани <input type="datetime-local" bind:value={end} required /></label>
+        <ScheduleFields bind:start bind:end bind:schedule bind:deadline />
         </fieldset>
         <fieldset>
           <legend>Конструктор подтверждения</legend>
@@ -810,9 +826,11 @@
             <button onclick={() => run(() => api(`/tasks/${task.id}/submit`, 'POST', { version_id: task.version_id }))} disabled={busy}>Отправить на модерацию</button>
           {:else if task.status === 'PUBLISHED'}
             <button onclick={() => run(async () => { selected = task.id; reason = ''; reportFilter = 'all'; navigate('reports'); })} disabled={busy}>Открыть отчёты</button>
-            {#if task.ends_at <= nowSeconds}
+            {#if (task.report_due_at || task.ends_at) <= nowSeconds}
               <button onclick={() => run(() => api(`/organizer/tasks/${task.id}/complete`, 'POST', { version_id: task.version_id }))}
                 disabled={busy} title="Сначала разберите отчёты, ожидающие проверки">Завершить задание</button>
+            {:else if task.ends_at <= nowSeconds && task.report_due_at}
+              <span class="subtle">Отчёты принимаются до {dateFormat.format(task.report_due_at * 1000)}</span>
             {/if}
           {:else if task.status === 'COMPLETED'}
             {#if task.impact_published}<span class="badge success">Итоги опубликованы</span>
@@ -970,7 +988,7 @@
               <h2>{task.title}</h2>
               <p>{task.description}</p>
               <p class="metadata"><Icon name="pin" size={16} />{task.location}</p>
-              <p>{dateFormat.format(task.starts_at * 1000)} — {dateFormat.format(task.ends_at * 1000)}</p>
+              <p>{eventPeriod(task)}</p>
               <p class="points">+{task.points} баллов</p>
               <h3>Подтверждение участия</h3>
               <ol>{#each task.steps.filter((step) => isMethod(step.type)) as step (step.id)}<li>{methodNames[step.type]}{step.photo_required ? ' с обязательным фото' : ''}</li>{/each}</ol>
@@ -1083,7 +1101,7 @@
         {#if upcoming.length}
           <div class="stack">
           {#each upcoming as event (event.id)}
-            <article><h3>{event.title}</h3><p class="metadata">{dateFormat.format(event.starts_at * 1000)} · {event.location}</p>
+            <article><h3>{event.title}</h3><p class="metadata">{eventPeriod(event)} · {event.location}</p>
               <button onclick={() => openResidentTask(event.id)}>Открыть задание</button></article>
           {/each}
           </div>
@@ -1098,7 +1116,8 @@
     {:else if page === 'notifications'}
       <Notifications {inbox} full openTask={openNotice} mark={markNotice} markAll={() => markNotice()} loadMore={moreNotices} />
     {:else if page === 'calendar'}
-      <Calendar {events} {labels} open={openResidentTask} bind:selected={calendarDate} bind:month={calendarMonth} bind:mine={calendarPersonal} />
+      <Calendar {labels} categories={taskCategories} open={openResidentTask} load={loadCalendar}
+        bind:selected={calendarDate} bind:view={calendarView} bind:mine={calendarPersonal} bind:category={calendarCategory} />
     {:else if ['catalog', 'home', 'participation', 'task'].includes(page)}
     <section>
       {#if page === 'home'}<div class="page-heading"><h2>Доступные задания</h2><button onclick={() => navigate('catalog')}>Найти задание</button></div>{/if}
@@ -1124,7 +1143,8 @@
           <div class="card-top"><span class="badge teal">{task.category}</span><span class="points">+{task.points} баллов</span></div>
           {#if page !== 'task'}<h3>{task.title}</h3>{/if}
           <p>{task.description}</p>
-          <p class="metadata"><Icon name="pin" size={16} />{dateFormat.format(task.starts_at * 1000)} · {task.location}</p>
+          <p class="metadata"><Icon name="pin" size={16} />{eventPeriod(task)} · {task.location}</p>
+          {#if task.report_due_at}<p class="subtle">Отчёт до {dateFormat.format(task.report_due_at * 1000)}</p>{/if}
           <p class="metadata">Подтверждение · {task.steps.filter((step) => isMethod(step.type)).map((step) => methodNames[step.type]).join(' → ')}</p>
           <div class="card-actions">
           {#if task.status === 'CANCELLED'}
@@ -1149,7 +1169,7 @@
             {#if participation.review_reason}<p>{participation.review_reason}</p>{/if}
             {#if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && task.starts_at > nowSeconds}
               <p class="subtle">Подтверждение откроется к началу мероприятия.</p>
-            {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && task.ends_at <= nowSeconds}
+            {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && (task.report_due_at || task.ends_at) <= nowSeconds}
               <p class="subtle">Срок подтверждения истёк.</p>
             {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && residentTask !== task.id}
               <button onclick={() => openResidentTask(task.id)}>Продолжить</button>

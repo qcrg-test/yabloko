@@ -7,10 +7,10 @@
 
 <script lang="ts">
   import type { Account } from './AccountPicker.svelte';
-  import { kazanTimeZone, type Event } from './Calendar.svelte';
+  import { eventPeriod, kazanTimeZone, type CalendarEvent } from './calendar';
   import Icon from './Icon.svelte';
   let { account, balance, events, redemptions, rewards, history, labels, busy, open, more, contribution }: {
-    account: Account; balance: number; events: Event[]; redemptions: Redemption[]; rewards: Reward[];
+    account: Account; balance: number; events: CalendarEvent[]; redemptions: Redemption[]; rewards: Reward[];
     history?: PointHistory; labels: Record<string, string>; busy: boolean;
     open: (id: number) => void; more: () => void; contribution: () => void;
   } = $props();
@@ -38,7 +38,7 @@
             {event.status === 'CANCELLED' ? 'Отменено' : labels[event.participation ?? ''] ?? event.status}
           </span>
         </div>
-        <p class="metadata">{date.format(event.starts_at * 1000)} · {event.location}</p>
+        <p class="metadata">{eventPeriod(event)} · {event.location}</p>
         <button onclick={() => open(event.id)} disabled={busy}>Открыть задание</button>
       </article>
     {:else}

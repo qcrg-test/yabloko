@@ -15,6 +15,8 @@ type EventUpdate struct {
 	Location    string `json:"location"`
 	StartsAt    int64  `json:"starts_at"`
 	EndsAt      int64  `json:"ends_at"`
+	Schedule    string `json:"schedule,omitempty"`
+	ReportDueAt *int64 `json:"report_due_at,omitempty"`
 }
 
 func (s Store) UpdatePublishedEvent(ctx context.Context, actor Account, id int64, input EventUpdate) (task Task, err error) {
@@ -38,8 +40,18 @@ func (s Store) UpdatePublishedEvent(ctx context.Context, actor Account, id int64
 		task = current
 		task.Description, task.Location = strings.TrimSpace(input.Description), strings.TrimSpace(input.Location)
 		task.StartsAt, task.EndsAt = input.StartsAt, input.EndsAt
+		if input.Schedule != "" {
+			task.Schedule = input.Schedule
+		}
+		if input.ReportDueAt != nil {
+			task.ReportDueAt = *input.ReportDueAt
+		}
+		if !validSchedule(task.StartsAt, task.EndsAt, task.Schedule, task.ReportDueAt) {
+			return ErrInvalid
+		}
 		if task.TaskInput.Description == current.Description && task.Location == current.Location &&
-			task.StartsAt == current.StartsAt && task.EndsAt == current.EndsAt {
+			task.StartsAt == current.StartsAt && task.EndsAt == current.EndsAt &&
+			task.Schedule == current.Schedule && task.ReportDueAt == current.ReportDueAt {
 			return nil
 		}
 
@@ -54,9 +66,9 @@ func (s Store) UpdatePublishedEvent(ctx context.Context, actor Account, id int64
 		}
 		task.Revision++
 		if err := tx.QueryRowContext(ctx, `INSERT INTO task_versions
-			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code)
-			SELECT task_id,?,title,?,category,points,?,?,?,verification_json,district_code FROM task_versions WHERE id=?
-			RETURNING id`, task.Revision, task.Description, task.StartsAt, task.EndsAt, task.Location, current.VersionID).
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at)
+			SELECT task_id,?,title,?,category,points,?,?,?,verification_json,district_code,?,NULLIF(?,0) FROM task_versions WHERE id=?
+			RETURNING id`, task.Revision, task.Description, task.StartsAt, task.EndsAt, task.Location, task.Schedule, task.ReportDueAt, current.VersionID).
 			Scan(&task.VersionID); err != nil {
 			return err
 		}

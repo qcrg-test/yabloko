@@ -16,13 +16,13 @@
 | POST /session | demo mode | `{user_id}` → аккаунт и cookie |
 | GET /me, DELETE /session | сессия | Аккаунт или 204 |
 | GET /tasks, GET /tasks/{id} | житель | Каталог опубликованных задач и карточка. Записанный житель также может открыть отменённое или завершённое задание. |
-| GET /me/calendar | житель | Список событий с `id,title,category,location,points,starts_at,ends_at,status,available,participation?`. Персональные события сохраняются после отмены. |
+| GET /me/calendar?from={unix}&to={unix}&scope={all\|mine} | житель | События с `id,title,category,location,points,starts_at,ends_at,schedule,status,available,participation?`. `all` показывает опубликованные доступные задания. `mine` включает собственные записи, в том числе отменённые. Без `scope` возвращается объединение для главной и профиля. |
 | GET /organizer/tasks | организатор | Свои задания |
 | POST /tasks, PATCH /tasks/{id} | организатор | Поля TaskInput; PATCH отправляет полную форму черновика или новой редакции |
 | POST /tasks/{id}/submit | владелец | `{version_id}` → задача |
 | GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. `organizer_name` берётся из профиля организатора, `similarity` и `risk_verdict` — из фактического результата L1/L2 при его наличии. |
 | POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason?}`, где `reason` — необязательный комментарий. Действия `approve`, `return`, `reject`. |
-| PATCH /moderation/tasks/{id}/event | модератор | `{version_id,description,location,starts_at,ends_at}` → согласованная новая редакция опубликованного мероприятия с уведомлением записанным жителям. |
+| PATCH /moderation/tasks/{id}/event | модератор | `{version_id,description,location,starts_at,ends_at,schedule?,report_due_at?}` → согласованная новая редакция опубликованного мероприятия с уведомлением записанным жителям. |
 | POST /tasks/{id}/participations | житель | → Participation, повтор возвращает существующую запись |
 | GET /me/notifications?before={id} | житель | `{items,unread,next_before?}`. Событие содержит `id,task_id,kind,title,body,created_at,read`. |
 | PUT /me/notifications/{id}/read, PUT /me/notifications/read-all | житель | Отметка одного собственного или всех собственных уведомлений. |
@@ -49,7 +49,12 @@
 | POST /rewards/{id}/redeem | житель | `{idempotency_key}` → Redemption. Ключ привязан к жителю, повтор с другой наградой даёт 409. |
 | GET /me/redemptions | житель | Массив Redemption |
 
-`TaskInput` содержит `title,description,category,points,starts_at,ends_at,location,district?,steps`. Необязательный код `district` маркирует район задания для статистики. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список из одного–четырёх разных типов `report`, `photo`, `survey`, `manual`. `photo` принимает `photo_required,photo_min,photo_max,photo_requirements`. `photo_max` от 1 до 5, `photo_min` от 0 до максимума. Обязательные фото требуют положительного минимума. Для необязательного шага минимум применяется при выборе хотя бы одного фото. Новые редакции с `code` и `attendance` отклоняются, обработчики сохранены для исторических редакций. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
+`TaskInput` содержит `title,description,category,points,starts_at,ends_at,schedule?,report_due_at?,location,district?,steps`. Необязательный код `district` маркирует район задания для статистики. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список из одного–четырёх разных типов `report`, `photo`, `survey`, `manual`. `photo` принимает `photo_required,photo_min,photo_max,photo_requirements`. `photo_max` от 1 до 5, `photo_min` от 0 до максимума. Обязательные фото требуют положительного минимума. Для необязательного шага минимум применяется при выборе хотя бы одного фото. Новые редакции с `code` и `attendance` отклоняются, обработчики сохранены для исторических редакций. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
+
+
+Границы календаря `from` и `to` передаются парой в Unix-секундах UTC, максимальный диапазон 62 дня. Событие включается при `starts_at < to && ends_at > from`. Событие, которое заканчивается на левой границе или начинается на правой, исключается. Запрос без границ поддерживается для главной и профиля.
+
+`starts_at` и `ends_at` задают период проведения мероприятия. Окончание строго позже начала. `schedule` принимает `timed`, `all_day` и `untimed`. По умолчанию используется `timed`. Для двух форматов без часов границы задаются в полночь по Казани (`Europe/Moscow`), правая граница — полночь после последнего дня. `report_due_at` задаёт отдельный срок подтверждения в Unix-секундах UTC и может совпадать с окончанием события или следовать за ним. При отсутствии срока действуют прежние границы. Организатор завершает задание после истечения срока и проверки ожидающих отчётов. В PATCH мероприятия отсутствие поля сохраняет текущий срок, а значение 0 сбрасывает его.
 
 `Participation` содержит `id,task_id,version_id,resident_id,status,report?,review_reason?`. `Redemption` содержит `id,reward_id,price,code,created_at`.
 
@@ -112,6 +117,8 @@ CREATE TABLE task_versions (
     points INTEGER NOT NULL CHECK (points > 0),
     starts_at INTEGER NOT NULL,
     ends_at INTEGER NOT NULL CHECK (ends_at > starts_at),
+    schedule TEXT NOT NULL DEFAULT 'timed' CHECK (schedule IN ('timed', 'all_day', 'untimed')),
+    report_due_at INTEGER CHECK (report_due_at IS NULL OR report_due_at >= ends_at),
     location TEXT NOT NULL,
     verification_json TEXT NOT NULL CHECK (json_valid(verification_json)),
     UNIQUE (task_id, revision),

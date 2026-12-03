@@ -97,7 +97,18 @@ func New(store core.Store, demo bool) http.Handler {
 			return store.ResidentTask(r.Context(), a.ID, id)
 		})))
 		r.Get("/me/calendar", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
-			respond(w, values(store.Calendar(r.Context(), a.ID)))
+			params := r.URL.Query()
+			filter := core.CalendarQuery{Scope: params.Get("scope")}
+			if params.Has("from") || params.Has("to") {
+				from, fromErr := strconv.ParseInt(params.Get("from"), 10, 64)
+				to, toErr := strconv.ParseInt(params.Get("to"), 10, 64)
+				if fromErr != nil || toErr != nil || from < 1 || to <= from {
+					respond(w, reply{err: core.ErrInvalid})
+					return
+				}
+				filter.From, filter.To = from, to
+			}
+			respond(w, values(store.Calendar(r.Context(), a.ID, filter)))
 		}))
 		r.Post("/tasks", s.require("organizer", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			var in core.TaskInput

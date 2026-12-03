@@ -1,125 +1,317 @@
-<script lang="ts" module>
-  export type Event = {
-    id: number; title: string; category: string; location: string; starts_at: number;
-    ends_at: number; points: number; status: string; participation?: string; available: boolean;
-  };
-
-  // Kazan uses the same IANA rules as Europe/Moscow. Asia/Kazan is not an IANA zone.
-  export const kazanTimeZone = 'Europe/Moscow';
-  const iso = new Intl.DateTimeFormat('sv-SE', { timeZone: kazanTimeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
-  export function kazanDay(seconds: number) { return iso.format(seconds * 1000); }
-</script>
-
 <script lang="ts">
-  const today = kazanDay(Date.now() / 1000);
-  let { events, labels, open, selected = $bindable(today), month = $bindable(today.slice(0, 7)), mine = $bindable(false) }: {
-    events: Event[]; labels: Record<string, string>; open: (id: number) => void; selected?: string; month?: string; mine?: boolean;
+  import { addDays, categoryColor, civilDate, coversDay, kazanDay, kazanTime, kazanTimestamp, monthStart, overlaps, period,
+    placeTimed, scheduleLabel, weekStart, type CalendarEvent, type CalendarView } from './calendar';
+
+  let { labels, categories, open, load, selected = $bindable(), view = $bindable(),
+    mine = $bindable(), category = $bindable() }: {
+    labels: Record<string, string>; categories: string[]; open: (id: number) => void;
+    load: (params: string, signal: AbortSignal) => Promise<CalendarEvent[]>;
+    selected: string; view: CalendarView; mine: boolean; category: string;
   } = $props();
+
   const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-  const heading = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', month: 'long', year: 'numeric' });
-  const dateTitle = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' });
-  const selectedTitle = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long', weekday: 'long' });
-  const time = new Intl.DateTimeFormat('ru-RU', { timeZone: kazanTimeZone, hour: '2-digit', minute: '2-digit' });
-  const monthDate = $derived(new Date(`${month}-01T00:00:00Z`));
-  const shown = $derived(events.filter((event) => mine ? !!event.participation : event.available));
-  const days = $derived.by(() => {
-    const year = monthDate.getUTCFullYear(), index = monthDate.getUTCMonth();
-    const length = new Date(Date.UTC(year, index + 1, 0)).getUTCDate();
-    const offset = (monthDate.getUTCDay() + 6) % 7;
-    return Array.from({ length: offset + length }, (_, i) => i < offset ? '' : `${month}-${String(i - offset + 1).padStart(2, '0')}`);
+  const modes = [{ id: 'day', text: 'День' }, { id: 'week', text: 'Неделя' }, { id: 'month', text: 'Месяц' }] as const;
+  const monthTitle = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+  const dateTitle = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', month: 'long', day: 'numeric' });
+  const fullTitle = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', month: 'long', day: 'numeric', weekday: 'long' });
+  const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
+  const initialTime = Date.now() / 1000;
+  const initialDay = kazanDay(initialTime);
+  let now = $state(initialTime);
+  let events = $state<CalendarEvent[]>([]);
+  let pending = $state(true);
+  let error = $state('');
+  let retry = $state(0);
+  let viewport = $state<HTMLDivElement>();
+  let today = $derived(kazanDay(now));
+  const bounds = $derived(period(selected, view));
+  const dayList = $derived.by(() => {
+    const days: string[] = [];
+    for (let day = bounds.first; day < bounds.last; day = addDays(day, 1)) days.push(day);
+    return days;
   });
-  const dayEvents = $derived(shown.filter((event) => onDay(event, selected)));
+  const dateStrip = $derived(weekdays.map((_, i) => addDays(weekStart(selected), i)));
+  const visible = $derived(events.filter((event) => !category || event.category === category));
+  const options = $derived(Array.from(new Set([...categories, ...events.map((event) => event.category), category]))
+    .filter(Boolean).sort((a, b) => a.localeCompare(b, 'ru')));
+  const untimed = $derived(visible.filter((event) => event.schedule !== 'timed'));
+  const scheduled = $derived(visible.filter((event) => event.schedule === 'timed'));
+  const dayColumns = $derived(view === 'month' ? [] : dayList.map((day) => ({
+    day,
+    timed: placeTimed(scheduled, day),
+    allDay: [...untimed.filter((event) => overlaps(event, day)), ...scheduled.filter((event) => coversDay(event, day))],
+  })));
+  const title = $derived(view === 'month' ? monthTitle.format(civilDate(selected)) :
+    view === 'week' ? dateTitle.formatRange(civilDate(bounds.first), civilDate(addDays(bounds.last, -1))) :
+      fullTitle.format(civilDate(selected)));
+  const request = $derived(new URLSearchParams({
+    from: String(kazanTimestamp(bounds.first)), to: String(kazanTimestamp(bounds.last)), scope: mine ? 'mine' : 'all',
+  }).toString());
 
-  function onDay(event: Event, day: string) {
-    return kazanDay(event.starts_at) <= day && kazanDay(event.ends_at - 1) >= day;
+  $effect(() => {
+    const interval = window.setInterval(() => { now = Date.now() / 1000; }, 15000);
+    return () => window.clearInterval(interval);
+  });
+
+  $effect(() => {
+    const params = request;
+    const controller = new AbortController();
+    void retry;
+    pending = true;
+    events = [];
+    error = '';
+    load(params, controller.signal).then((result) => {
+      if (!controller.signal.aborted) events = result;
+    }).catch(() => {
+      if (!controller.signal.aborted) error = 'Не удалось загрузить мероприятия.';
+    }).finally(() => {
+      if (!controller.signal.aborted) pending = false;
+    });
+    return () => controller.abort();
+  });
+
+  $effect(() => {
+    if (view === 'month' || !viewport) return;
+    const containsToday = bounds.first <= initialDay && initialDay < bounds.last;
+    const hour = (initialTime - kazanTimestamp(initialDay)) / 3600;
+    viewport.scrollTop = Math.max(8, containsToday ? Math.floor(hour) - 5 : 8) * 64;
+  });
+
+  function move(delta: number) {
+    selected = view === 'month' ? monthStart(selected, delta) : addDays(selected, delta * (view === 'week' ? 7 : 1));
   }
-
-  function changeMonth(delta: number) {
-    const next = new Date(Date.UTC(monthDate.getUTCFullYear(), monthDate.getUTCMonth() + delta, 1));
-    month = next.toISOString().slice(0, 7);
-    selected = today.startsWith(month) ? today : `${month}-01`;
+  function showDay(day: string) {
+    selected = day;
+    view = 'day';
+  }
+  function participation(event: CalendarEvent) {
+    if (event.status === 'CANCELLED') return 'Отменено';
+    if (event.participation === 'IN_PROGRESS') return 'Вы записаны';
+    if (event.participation) return labels[event.participation] ?? event.participation;
+    return 'Открыта запись';
+  }
+  function description(event: CalendarEvent) {
+    const timing = scheduleLabel(event.schedule) || (kazanDay(event.starts_at) === kazanDay(event.ends_at)
+      ? kazanTime(event.starts_at) + '–' + kazanTime(event.ends_at)
+      : dateTitle.format(civilDate(kazanDay(event.starts_at))) + ' ' + kazanTime(event.starts_at) + ' — ' +
+        dateTitle.format(civilDate(kazanDay(event.ends_at))) + ' ' + kazanTime(event.ends_at));
+    return [event.title, timing, event.category, participation(event), event.location, '+' + event.points + ' баллов'].join(' · ');
   }
 </script>
 
-<div class="calendar-filter" aria-label="Фильтр мероприятий">
-  <button aria-pressed={!mine} onclick={() => { mine = false; }}>Все мероприятия</button>
-  <button aria-pressed={mine} onclick={() => { mine = true; }}>Мои мероприятия</button>
-</div>
-<div class="calendar-layout">
-<section class="panel calendar" aria-label="Сетка месяца">
-  <div class="card-top">
-    <h2>{heading.format(monthDate)}</h2>
-    <div class="actions">
-      <button onclick={() => { month = today.slice(0, 7); selected = today; }}>Сегодня</button>
-      <button aria-label="Предыдущий месяц" onclick={() => changeMonth(-1)}>‹</button>
-      <button aria-label="Следующий месяц" onclick={() => changeMonth(1)}>›</button>
+<section class="panel toolbar" aria-label="Управление календарём">
+  <div class="period-control">
+    <button onclick={() => { selected = today; }}>Сегодня</button>
+    <div class="arrows">
+      <button aria-label="Предыдущий период" onclick={() => move(-1)}>‹</button>
+      <button aria-label="Следующий период" onclick={() => move(1)}>›</button>
     </div>
+    <h2>{title}</h2>
   </div>
-  <div class="days">
-    {#each weekdays as name}<span class="subtle">{name}</span>{/each}
-    {#each days as day}
-      {#if day}
-        {@const count = shown.filter((event) => onDay(event, day)).length}
-        <button aria-label={dateTitle.format(new Date(`${day}T00:00:00Z`)) + (count ? `, мероприятий: ${count}` : '')}
-          aria-pressed={selected === day} aria-current={day === today ? 'date' : undefined} onclick={() => { selected = day; }}>
-          {Number(day.slice(-2))}
-          {#if count}<span class="dot" aria-hidden="true"></span>{/if}
+  <div class="filters">
+    <div class="segmented" role="group" aria-label="Вид календаря">
+      {#each modes as mode (mode.id)}
+        <button aria-pressed={view === mode.id} onclick={() => { view = mode.id; }}>{mode.text}</button>
+      {/each}
+    </div>
+    <div class="segmented" role="group" aria-label="Фильтр участия">
+      <button aria-pressed={!mine} onclick={() => { mine = false; }}>Все мероприятия</button>
+      <button aria-pressed={mine} onclick={() => { mine = true; }}>Мои мероприятия</button>
+    </div>
+    <select aria-label="Категория" bind:value={category}>
+      <option value="">Все категории</option>
+      {#each options as option (option)}
+        <option value={option}>{option}</option>
+      {/each}
+    </select>
+  </div>
+</section>
+{#if pending}
+  <p class="subtle state" role="status">Загружаем мероприятия…</p>
+{:else if error}
+  <p class="state" role="alert">{error} <button onclick={() => retry++}>Повторить</button></p>
+{/if}
+
+{#if view === 'month'}
+  <section class="panel month" aria-label="Обзор месяца" aria-busy={pending}>
+    <div class="month-grid">
+      {#each weekdays as name}<span class="weekday">{name}</span>{/each}
+      {#each dayList as day (day)}
+        {@const scheduled = visible.filter((event) => overlaps(event, day))}
+        <button class="month-day" class:outside={!day.startsWith(selected.slice(0, 7))}
+          aria-current={day === today ? 'date' : undefined}
+          aria-label={fullTitle.format(civilDate(day)) + (scheduled.length ? ', мероприятий: ' + scheduled.length : '')}
+          onclick={() => showDay(day)}>
+          <span class="number">{Number(day.slice(-2))}</span>
+          {#each scheduled.slice(0, 2) as event (event.id)}
+            <span class="chip" data-color={categoryColor(event.category)} class:cancelled={event.status === 'CANCELLED'}>
+              {event.title}
+            </span>
+          {/each}
+          {#if scheduled.length > 2}<span class="more">+ ещё {scheduled.length - 2}</span>{/if}
         </button>
-      {:else}<span></span>{/if}
-    {/each}
-  </div>
-</section>
-<section class="stack events-on-day" aria-label="События на выбранную дату">
-  <div class="card-top"><h2>{selectedTitle.format(new Date(`${selected}T00:00:00Z`))}</h2><span class="subtle">Событий: {dayEvents.length}</span></div>
-  {#each dayEvents as event (event.id)}
-    <article>
-      <div class="card-top">
-        <div class="actions">
-          <span class="badge teal">{event.category}</span>
-          <span class="badge {event.status === 'CANCELLED' ? 'danger' : event.participation === 'REWARDED' ? 'success' : event.participation ? 'info' : ''}">
-            {event.status === 'CANCELLED' ? 'Отменено' : event.participation === 'IN_PROGRESS' ? 'Вы записаны'
-              : event.participation ? (labels[event.participation] ?? event.participation) : 'Открыта запись'}
-          </span>
+      {/each}
+    </div>
+  </section>
+{:else}
+  {#if view === 'day'}
+    <div class="panel date-strip" aria-label="Дни выбранной недели">
+      {#each dateStrip as day, index (day)}
+        <button aria-current={day === today ? 'date' : undefined} aria-pressed={day === selected}
+          aria-label={fullTitle.format(civilDate(day))} onclick={() => { selected = day; }}>
+          {weekdays[index]} <strong>{Number(day.slice(-2))}</strong>
+        </button>
+      {/each}
+    </div>
+  {/if}
+  <section class="panel timeline" aria-label={view === 'week' ? 'Недельная сетка времени' : 'Дневная сетка времени'} aria-busy={pending}>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="viewport" class:week={view === 'week'} bind:this={viewport} tabindex="0" role="region" aria-label="Время по Казани">
+      <div class="timeline-inner" style:--columns={dayColumns.length}>
+        <div class="sticky">
+          <div class="time-row headers">
+            <span class="zone" title="Время Казани">МСК</span>
+            {#each dayColumns as { day } (day)}
+              <button class="day-heading" aria-current={day === today ? 'date' : undefined}
+                aria-label={fullTitle.format(civilDate(day))} onclick={() => showDay(day)}>
+                <span>{weekdays[(civilDate(day).getUTCDay() + 6) % 7]}{day === today ? ' · Сегодня' : ''}</span>
+                <strong>{Number(day.slice(-2))}</strong>
+              </button>
+            {/each}
+          </div>
+          <div class="time-row untimed">
+            <span>Весь день</span>
+            {#each dayColumns as { day, allDay } (day)}
+              <div class:current={day === today}>
+                {#each allDay as event (event.id)}
+                  <button class="chip" data-color={categoryColor(event.category)} class:cancelled={event.status === 'CANCELLED'}
+                    title={description(event)} aria-label={description(event)} onclick={() => open(event.id)}>
+                    <strong>{event.title}</strong>
+                    <small>{scheduleLabel(event.schedule) || 'Весь день · продолжается'} · {event.category}</small>
+                    <small>{participation(event)} · +{event.points} баллов</small>
+                  </button>
+                {/each}
+              </div>
+            {/each}
+          </div>
         </div>
-        <span class="points">+{event.points} баллов</span>
+        <div class="time-row timeline-body">
+          <div class="ruler" aria-hidden="true">
+            {#each hours as time}<span>{time}</span>{/each}
+          </div>
+          {#each dayColumns as { day, timed } (day)}
+            {@const midnight = kazanTimestamp(day)}
+            <div class="day-column" class:current={day === today}>
+              {#each timed as { event, start, end, lane, columns } (event.id)}
+                {@const from = start === midnight ? '00:00' : kazanTime(start)}
+                {@const until = end === midnight + 86400 ? '24:00' : kazanTime(end)}
+                <button class="timed-event" data-color={categoryColor(event.category)} class:cancelled={event.status === 'CANCELLED'}
+                  style:--start={(start - midnight) / 86400 * 100 + '%'} style:--duration={(end - start) / 86400 * 100 + '%'}
+                  style:--left={lane / columns * 100 + '%'} style:--width={100 / columns + '%'}
+                  title={description(event)} aria-label={description(event)} onclick={() => open(event.id)}>
+                  <strong>{event.title}</strong>
+                  {#if end - start >= 1800}<span>{from}–{until}</span>{/if}
+                  {#if end - start >= 2700}<span>{event.category} · {participation(event)}</span>{/if}
+                  {#if end - start >= 3600}<span>+{event.points} баллов</span>{/if}
+                </button>
+              {/each}
+              {#if day === today}
+                <div class="now" style:top={(now - midnight) / 86400 * 100 + '%'}
+                  role="img" aria-label={'Текущее время ' + kazanTime(now)}></div>
+              {/if}
+            </div>
+          {/each}
+        </div>
       </div>
-      <h3 class:cancelled={event.status === 'CANCELLED'}>{event.title}</h3>
-      <p class="metadata">
-        {#if kazanDay(event.starts_at) === kazanDay(event.ends_at - 1)}
-          {time.format(event.starts_at * 1000)}–{kazanDay(event.ends_at) === kazanDay(event.starts_at) ? time.format(event.ends_at * 1000) : '24:00'}
-        {:else}
-          {dateTitle.format(new Date(`${kazanDay(event.starts_at)}T00:00:00Z`))} {time.format(event.starts_at * 1000)} –
-          {dateTitle.format(new Date(`${kazanDay(event.ends_at)}T00:00:00Z`))} {time.format(event.ends_at * 1000)}
-        {/if}
-        · {event.location}
-      </p>
-      <div class="event-action"><button class:primary={event.status === 'PUBLISHED'} onclick={() => open(event.id)}>Открыть задание</button></div>
-    </article>
-  {:else}
-    <p class="inset">На эту дату мероприятий нет.</p>
-  {/each}
-</section>
-</div>
+    </div>
+  </section>
+{/if}
+{#if !pending && !error && !visible.length}<p class="subtle state">На этот период мероприятий нет.</p>{/if}
 
 <style>
-  .calendar-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: start; }
-  .calendar-filter { width: fit-content; display: flex; padding: 4px; background: var(--inset); border: 1px solid var(--line); border-radius: var(--card-radius); margin-bottom: 16px; }
-  .calendar-filter button { border-color: transparent; background: transparent; }
-  .calendar-filter button[aria-pressed='true'] { background: white; color: var(--primary); }
-  .events-on-day { margin: 0; }
-  .calendar h2, .events-on-day h2 { margin: 0; }
-  .calendar h2::first-letter, .events-on-day h2::first-letter { text-transform: uppercase; }
-  .calendar .card-top { flex-wrap: wrap; }
-  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
-  .days button { position: relative; padding-inline: 0; min-height: 48px; }
-  .days button[aria-current='date']:not([aria-pressed='true']) { color: var(--primary); border-color: var(--primary); }
-  .dot { position: absolute; width: 5px; height: 5px; background: currentColor; border-radius: 50%; left: calc(50% - 2px); bottom: 4px; }
-  .cancelled { color: var(--muted); text-decoration: line-through; }
-  .event-action { display: flex; justify-content: flex-end; }
-  @media (max-width: 860px) {
-    .calendar-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .calendar-filter { width: 100%; }
-    .calendar-filter button { flex: 1; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .period-control, .arrows, .filters { display: flex; align-items: center; gap: 8px; }
+  .period-control, .filters { flex-wrap: wrap; }
+  .period-control h2 { margin: 0 0 0 4px; font-size: 1.15rem; }
+  h2::first-letter { text-transform: uppercase; }
+  .arrows button { font-size: 1.2rem; padding: 0; width: 40px; }
+  .filters select { font-size: .85rem; }
+  .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--inset); }
+  .segmented button { color: var(--muted); background: transparent; border-color: transparent; min-height: 36px; white-space: nowrap; padding: .3rem .6rem; }
+  .segmented button[aria-pressed='true'] { background: var(--panel); color: var(--primary); border-color: var(--line-soft); }
+  .state { margin: 8px 0; }
+  .timeline, .month, .date-strip { padding: 0; overflow: hidden; }
+  .viewport { max-height: min(72vh, 760px); overflow: auto; overscroll-behavior: contain; }
+  .timeline-inner { --hour: 64px; --ruler: 66px; }
+  .week .timeline-inner { min-width: 930px; }
+  .time-row { display: grid; grid-template-columns: var(--ruler) repeat(var(--columns), minmax(0, 1fr)); }
+  .time-row > * + * { border-left: 1px solid var(--line-soft); }
+  .sticky { position: sticky; top: 0; z-index: 2; background: var(--panel); }
+  .headers { background: var(--inset); }
+  .zone, .untimed > span { display: grid; place-items: center; text-align: center; font-size: .72rem; color: var(--muted); padding: 4px; }
+  .day-heading { border: 0; border-radius: 0; background: transparent; padding: 4px 2px; min-height: 50px; display: grid; place-content: center; font-size: .75rem; }
+  .day-heading strong { font-size: 1rem; }
+  .day-heading[aria-current='date'], .month-day[aria-current='date'] { background: var(--info-bg); color: var(--primary); }
+  .untimed { border-block: 1px solid var(--line-soft); }
+  .untimed > div { min-height: 34px; max-height: 124px; overflow: auto; padding: 3px; }
+  .chip, .timed-event {
+    --event-bg: var(--info-bg);
+    --event-ink: var(--info-ink);
+    display: block; min-height: 0; min-width: 0; text-align: left; border: 0;
+    border-left: 3px solid var(--event-ink); border-radius: 4px;
+    background: var(--event-bg); color: var(--event-ink); font-size: .73rem;
+    line-height: 1.2; padding: 3px 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
-  @media (max-width: 480px) { .days button { min-height: 40px; } }
+  [data-color='teal'] { --event-bg: var(--teal-bg); --event-ink: var(--teal-ink); }
+  [data-color='warning'] { --event-bg: var(--warning-bg); --event-ink: var(--warning-ink); }
+  [data-color='blue'] { --event-bg: #e1e6ff; --event-ink: var(--primary); }
+  [data-color='green'] { --event-bg: var(--success-bg); --event-ink: var(--success-ink); }
+  .chip.cancelled, .timed-event.cancelled { --event-bg: var(--inset); --event-ink: var(--muted); border-left-style: dashed; }
+  .cancelled strong, .month-day .cancelled { text-decoration: line-through; }
+  .untimed .chip { width: 100%; margin-bottom: 2px; text-align: left; }
+  .chip strong, .chip small, .timed-event strong, .timed-event span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .week :is(.zone, .untimed > span, .ruler) { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+  .week .zone { background: var(--inset); }
+  .ruler span {
+    display: block; height: var(--hour); padding: 2px 6px; border-bottom: 1px solid var(--line-soft);
+    font-size: .7rem; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right;
+  }
+  .day-column {
+    position: relative; height: calc(var(--hour) * 24);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--hour) / 2 - 1px),
+      var(--line-soft) calc(var(--hour) / 2 - 1px) calc(var(--hour) / 2),
+      transparent calc(var(--hour) / 2) calc(var(--hour) - 1px), var(--line) calc(var(--hour) - 1px) var(--hour));
+  }
+  .current { background-color: #f5f8ff; }
+  .timed-event {
+    position: absolute; top: var(--start); height: var(--duration); left: var(--left); width: calc(var(--width) - 1px);
+    display: flex; flex-direction: column; align-items: stretch;
+  }
+  .timed-event > * { flex: none; }
+  .timed-event:hover, .chip:hover { background: var(--event-bg); filter: brightness(.96); }
+  .timed-event:focus-visible, .chip:focus-visible { z-index: 1; outline-offset: -2px; }
+  .now { position: absolute; height: 2px; left: 0; right: 0; background: #ba1a1a; pointer-events: none; }
+  .now::before { content: ''; position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
+  .date-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: 12px; }
+  .date-strip button { border: 0; border-radius: 0; padding: 4px; display: grid; place-content: center; font-size: .72rem; }
+  .date-strip strong { font-size: .9rem; }
+  .date-strip button[aria-current='date']:not([aria-pressed='true']) { color: var(--primary); background: var(--info-bg); }
+  .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .weekday { text-align: center; padding: 7px 0; font-size: .78rem; background: var(--inset); color: var(--muted); }
+  .month-day { display: flex; flex-direction: column; border: 1px solid var(--line-soft); border-width: 1px 1px 0 0; border-radius: 0; padding: 6px; gap: 3px; min-height: 88px; text-align: left; }
+  .month-day > * { max-width: 100%; }
+  .month-day .number { display: grid; place-items: center; border-radius: 50%; width: 23px; height: 23px; flex: none; }
+  .month-day[aria-current='date'] .number { background: var(--primary); color: white; }
+  .outside { background: #faf9fc; color: var(--muted); }
+  .more { color: var(--primary); font-size: .68rem; }
+  @media (max-width: 600px) {
+    .toolbar { padding: 10px; }
+    .filters { width: 100%; }
+    .period-control h2 { font-size: 1rem; }
+    .timeline-inner { --ruler: 46px; }
+    .ruler span { padding-inline: 3px; }
+    .month-day { padding: 4px 2px; min-height: 78px; }
+    .month-day .chip { font-size: .59rem; max-width: 100%; padding-inline: 2px; }
+    .more { font-size: .53rem; }
+  }
 </style>

@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import { kazanTimeZone, kazanDay } from './Calendar.svelte';
+  import { kazanTimeZone, kazanDay } from './calendar';
   let { inbox, full = false, openTask, mark, markAll, openAll, loadMore }: {
     inbox?: Inbox; full?: boolean; openTask: (item: Notice) => void; mark: (item: Notice) => void;
     markAll: () => void; openAll?: () => void; loadMore?: () => void;

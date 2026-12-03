@@ -14,6 +14,7 @@ type CalendarEvent struct {
 	Points        int64  `json:"points"`
 	StartsAt      int64  `json:"starts_at"`
 	EndsAt        int64  `json:"ends_at"`
+	Schedule      string `json:"schedule"`
 	Status        string `json:"status"`
 	Available     bool   `json:"available"`
 	Participation string `json:"participation,omitempty"`
@@ -22,18 +23,61 @@ type CalendarEvent struct {
 const publiclyAvailable = `t.status='PUBLISHED' AND v.ends_at>? AND NOT EXISTS
 	(SELECT 1 FROM json_each(v.verification_json) WHERE json_extract(value,'$.type') IN ('code','attendance'))`
 
-func (s Store) Calendar(ctx context.Context, resident int64) ([]CalendarEvent, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT t.id,v.title,v.category,v.location,v.points,v.starts_at,v.ends_at,t.status,COALESCE(p.status,''),(`+publiclyAvailable+`)
+type CalendarQuery struct {
+	From, To int64
+	Scope    string
+}
+
+func (s Store) Calendar(ctx context.Context, resident int64, filter CalendarQuery) ([]CalendarEvent, error) {
+	now := s.Now().Unix()
+	query := `SELECT t.id,v.title,v.category,v.location,v.points,v.starts_at,v.ends_at,v.schedule,t.status,
+		COALESCE(p.status,''),(` + publiclyAvailable + `)
 		FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
-		LEFT JOIN participations p ON p.task_id=t.id AND p.resident_id=?
-		WHERE (`+publiclyAvailable+`) OR p.id IS NOT NULL ORDER BY v.starts_at,t.id`, s.Now().Unix(), resident, s.Now().Unix())
+		LEFT JOIN participations p ON p.task_id=t.id AND p.resident_id=? WHERE `
+	args := []any{now, resident}
+	switch filter.Scope {
+	case "all":
+		query += "(" + publiclyAvailable + ")"
+		args = append(args, now)
+	case "mine":
+		query += "p.id IS NOT NULL"
+	case "":
+		query += "((" + publiclyAvailable + ") OR p.id IS NOT NULL)"
+		args = append(args, now)
+	default:
+		return nil, ErrInvalid
+	}
+	if filter.From != 0 || filter.To != 0 {
+		if filter.From < 1 || filter.To <= filter.From || filter.To-filter.From > 62*86400 {
+			return nil, ErrInvalid
+		}
+		query += " AND v.starts_at<? AND v.ends_at>?"
+		args = append(args, filter.To, filter.From)
+	}
+	rows, err := s.DB.QueryContext(ctx, query+" ORDER BY v.starts_at,t.id", args...)
 	if err != nil {
 		return nil, err
 	}
 	return collect(rows, func(row scanner) (event CalendarEvent, err error) {
-		err = row.Scan(&event.ID, &event.Title, &event.Category, &event.Location, &event.Points, &event.StartsAt, &event.EndsAt, &event.Status, &event.Participation, &event.Available)
+		err = row.Scan(&event.ID, &event.Title, &event.Category, &event.Location, &event.Points, &event.StartsAt,
+			&event.EndsAt, &event.Schedule, &event.Status, &event.Participation, &event.Available)
 		return event, err
 	})
+}
+
+func validSchedule(start, end int64, schedule string, reportDue int64) bool {
+	if start < 1 || end <= start || (reportDue != 0 && reportDue < end) {
+		return false
+	}
+	switch schedule {
+	case "timed":
+		return true
+	case "all_day", "untimed":
+		// Kazan civil dates currently begin at 21:00 UTC on the preceding day.
+		return start%86400 == 75600 && end%86400 == 75600
+	default:
+		return false
+	}
 }
 
 func (s Store) ResidentTask(ctx context.Context, resident, id int64) (Task, error) {
@@ -50,11 +94,14 @@ func (s Store) ResidentTask(ctx context.Context, resident, id int64) (Task, erro
 
 func taskChangeText(old, next Task) string {
 	var changes []string
-	if old.StartsAt != next.StartsAt || old.EndsAt != next.EndsAt {
+	if old.StartsAt != next.StartsAt || old.EndsAt != next.EndsAt || old.Schedule != next.Schedule {
 		changes = append(changes, "дата или время")
 	}
 	if old.Location != next.Location {
 		changes = append(changes, "место")
+	}
+	if old.ReportDueAt != next.ReportDueAt {
+		changes = append(changes, "срок подтверждения")
 	}
 	if old.Description != next.Description {
 		changes = append(changes, "условия")

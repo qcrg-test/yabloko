@@ -63,6 +63,8 @@ type TaskInput struct {
 	Points      int64  `json:"points"`
 	StartsAt    int64  `json:"starts_at"`
 	EndsAt      int64  `json:"ends_at"`
+	Schedule    string `json:"schedule"`
+	ReportDueAt int64  `json:"report_due_at,omitempty"`
 	Location    string `json:"location"`
 	District    string `json:"district,omitempty"`
 	Steps       []Step `json:"steps"`
@@ -144,7 +146,7 @@ func uniqueID(seen map[string]bool, id string) bool {
 func validateTask(input TaskInput) bool {
 	if !textValid(input.Title, 300) || !textValid(input.Description, 5000) ||
 		!textValid(input.Category, 80) || !textValid(input.Location, 300) ||
-		input.Points < 1 || input.Points > 10000 || input.StartsAt < 1 || input.EndsAt <= input.StartsAt ||
+		input.Points < 1 || input.Points > 10000 || !validSchedule(input.StartsAt, input.EndsAt, input.Schedule, input.ReportDueAt) ||
 		len(input.Steps) == 0 || len(input.Steps) > 4 {
 		return false
 	}

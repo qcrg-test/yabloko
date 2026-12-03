@@ -189,14 +189,14 @@ func (s Store) submitEvidence(ctx context.Context, resident, id int64, kind, bod
 
 func (s Store) step(ctx context.Context, tx *sql.Tx, p Participation, kinds ...string) (Step, error) {
 	var status, raw string
-	var starts, ends int64
-	err := tx.QueryRowContext(ctx, `SELECT t.status,current.starts_at,current.ends_at,v.verification_json
-		FROM task_versions v JOIN tasks t ON t.id=v.task_id JOIN task_versions current ON current.id=t.current_version_id WHERE v.id=?`, p.VersionID).Scan(&status, &starts, &ends, &raw)
+	var starts, ends, deadline int64
+	err := tx.QueryRowContext(ctx, `SELECT t.status,current.starts_at,current.ends_at,COALESCE(current.report_due_at,current.ends_at),v.verification_json
+		FROM task_versions v JOIN tasks t ON t.id=v.task_id JOIN task_versions current ON current.id=t.current_version_id WHERE v.id=?`, p.VersionID).Scan(&status, &starts, &ends, &deadline, &raw)
 	if err != nil {
 		return Step{}, err
 	}
 	now := s.Now().Unix()
-	if status != "PUBLISHED" || now < starts || now >= ends {
+	if status != "PUBLISHED" || now < starts || now >= deadline {
 		return Step{}, ErrConflict
 	}
 	steps, err := parseSteps(raw)
@@ -207,7 +207,7 @@ func (s Store) step(ctx context.Context, tx *sql.Tx, p Participation, kinds ...s
 		if slices.Contains(p.CompletedSteps, step.ID) {
 			continue
 		}
-		if slices.Contains(kinds, step.Type) {
+		if slices.Contains(kinds, step.Type) && (now < ends || (step.Type != "code" && step.Type != "attendance")) {
 			return step, nil
 		}
 		break

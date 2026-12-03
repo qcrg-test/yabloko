@@ -12,7 +12,7 @@ import (
 )
 
 const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.title, v.description,
-	v.category, v.points, v.starts_at, v.ends_at, v.location, COALESCE(v.district_code,''), v.verification_json,
+	v.category, v.points, v.starts_at, v.ends_at, v.schedule, COALESCE(v.report_due_at,0), v.location, COALESCE(v.district_code,''), v.verification_json,
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
  EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id), COALESCE(j.status,''),
@@ -32,7 +32,7 @@ func scanTask(row scanner) (Task, error) {
 	var auditPending bool
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
-		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Location, &task.District, &raw,
+		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw,
 		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.Similarity, &task.RiskVerdict)
 	if err != nil {
 		return task, missing(err)
@@ -84,6 +84,9 @@ func (s Store) PublishedTask(ctx context.Context, id int64) (Task, error) {
 }
 
 func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input TaskInput) (task Task, err error) {
+	if input.Schedule == "" {
+		input.Schedule = "timed"
+	}
 	if !validateTask(input) {
 		return task, ErrInvalid
 	}
@@ -121,9 +124,9 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		}
 		var version int64
 		err := tx.QueryRowContext(ctx, `INSERT INTO task_versions
-			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code)
-			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,'')) RETURNING id`, id, revision, input.Title, input.Description,
-			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District).Scan(&version)
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at)
+			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,''),?,NULLIF(?,0)) RETURNING id`, id, revision, input.Title, input.Description,
+			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District, input.Schedule, input.ReportDueAt).Scan(&version)
 		if err != nil {
 			return err
 		}
