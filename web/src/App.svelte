@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Shell from './Shell.svelte';
+  import SettingSlider from './SettingSlider.svelte';
   import Districts, { type District } from './Districts.svelte';
   import Achievements from './Achievements.svelte';
   import Contribution, { type Stats } from './Contribution.svelte';
@@ -107,7 +108,7 @@
   let reviewConfig = $state<ReviewConfig>();
   let reviewStats = $state<ReviewStats>();
   let overrideCategory = $state('Городские инициативы');
-  let overrideThreshold = $state('');
+  let overrideThreshold = $state<number>();
   let overrideEnabled = $state('default');
   let reports = $state<Record<number, string>>({});
   let answers = $state<Record<string, string>>({});
@@ -405,7 +406,7 @@
 
   function loadOverride() {
     const override = reviewConfig?.categories[overrideCategory.trim()];
-    overrideThreshold = override?.semantic_approve_threshold?.toString() ?? '';
+    overrideThreshold = override?.semantic_approve_threshold;
     overrideEnabled = override?.semantic_auto_enabled === undefined ? 'default' : String(override.semantic_auto_enabled);
   }
 
@@ -415,8 +416,8 @@
     const categories = { ...reviewConfig.categories };
     if (scope) {
       const current = { ...categories[scope] };
-      if (overrideThreshold === '') delete current.semantic_approve_threshold;
-      else current.semantic_approve_threshold = Number(overrideThreshold);
+      if (overrideThreshold === undefined) delete current.semantic_approve_threshold;
+      else current.semantic_approve_threshold = overrideThreshold;
       if (overrideEnabled === 'default') delete current.semantic_auto_enabled;
       else current.semantic_auto_enabled = overrideEnabled === 'true';
       if (Object.keys(current).length) categories[scope] = current;
@@ -651,15 +652,24 @@
       {#if reviewConfig}
         <form class="editor" onsubmit={(e) => { e.preventDefault(); void run(saveReviewConfig); }}>
           <label><span><input type="checkbox" bind:checked={reviewConfig.global.semantic_auto_enabled} /> Автопубликация</span></label>
-          <label>Порог сходства <input type="number" min="0" max="1" step="0.001" bind:value={reviewConfig.global.semantic_approve_threshold} required /></label>
+          <SettingSlider label="Порог сходства" value={reviewConfig.global.semantic_approve_threshold} disabled={busy}
+            onvalue={(value) => { if (reviewConfig) reviewConfig.global.semantic_approve_threshold = value; }} />
           <label><span><input type="checkbox" bind:checked={reviewConfig.global.agent_auto_approve_enabled} /> Автосогласование по рекомендациям агентов</span></label>
-          <label>Порог доказательств для согласования <input type="number" min="0" max="1" step="0.001" bind:value={reviewConfig.global.agent_approve_threshold} required /></label>
+          <SettingSlider label="Порог доказательств для согласования" value={reviewConfig.global.agent_approve_threshold} disabled={busy}
+            onvalue={(value) => { if (reviewConfig) reviewConfig.global.agent_approve_threshold = value; }} />
           <label><span><input type="checkbox" bind:checked={reviewConfig.global.agent_auto_reject_enabled} /> Автоотклонение по подтверждённому правилу</span></label>
-          <label>Порог доказательств для отклонения <input type="number" min="0" max="1" step="0.001" bind:value={reviewConfig.global.agent_reject_threshold} required /></label>
-          <label>Доля аудита <input type="number" min="0" max="1" step="0.01" bind:value={reviewConfig.global.post_approval_audit_rate} required /></label>
+          <SettingSlider label="Порог доказательств для отклонения" value={reviewConfig.global.agent_reject_threshold} disabled={busy}
+            onvalue={(value) => { if (reviewConfig) reviewConfig.global.agent_reject_threshold = value; }} />
+          <SettingSlider label="Доля аудита" value={reviewConfig.global.post_approval_audit_rate} step={0.01} percent disabled={busy}
+            onvalue={(value) => { if (reviewConfig) reviewConfig.global.post_approval_audit_rate = value; }} />
           <label>Категория <input bind:value={overrideCategory} onchange={loadOverride} /></label>
-          <label>Порог категории <input type="number" min="0" max="1" step="0.001" value={overrideThreshold}
-            oninput={(e) => { overrideThreshold = e.currentTarget.value; }} /></label>
+          <label><span><input type="checkbox" checked={overrideThreshold !== undefined} disabled={busy || !overrideCategory.trim()}
+            onchange={(e) => {
+              overrideThreshold = e.currentTarget.checked ? reviewConfig?.global.semantic_approve_threshold : undefined;
+            }} /> Переопределить порог для категории</span></label>
+          <SettingSlider label="Порог категории" value={overrideThreshold ?? reviewConfig.global.semantic_approve_threshold}
+            disabled={busy || overrideThreshold === undefined || !overrideCategory.trim()}
+            onvalue={(value) => { overrideThreshold = value; }} />
           <label>Автопубликация в категории
             <select bind:value={overrideEnabled}>
               <option value="default">Общая настройка</option><option value="true">Включена</option><option value="false">Выключена</option>
