@@ -1,0 +1,167 @@
+package core
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"strings"
+	"time"
+
+	"github.com/qcrg-test/yabloko/internal/moderation"
+)
+
+var (
+	ErrInvalid  = errors.New("invalid request")
+	ErrMissing  = errors.New("resource not found")
+	ErrConflict = errors.New("operation conflicts with current state")
+)
+
+type Store struct {
+	DB            *sql.DB
+	Now           func() time.Time
+	Policy        moderation.Policy
+	ReviewEnabled bool
+}
+
+type Account struct {
+	ID           int64  `json:"id"`
+	Name         string `json:"name"`
+	Role         string `json:"role"`
+	Organization string `json:"organization"`
+}
+
+type Option struct {
+	ID   string `json:"id"`
+	Text string `json:"text"`
+}
+
+type Question struct {
+	ID      string   `json:"id"`
+	Text    string   `json:"text"`
+	Options []Option `json:"options"`
+}
+
+type Step struct {
+	ID        string     `json:"id"`
+	Type      string     `json:"type"`
+	Questions []Question `json:"questions,omitempty"`
+}
+
+type TaskInput struct {
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Category    string `json:"category"`
+	Points      int64  `json:"points"`
+	StartsAt    int64  `json:"starts_at"`
+	EndsAt      int64  `json:"ends_at"`
+	Location    string `json:"location"`
+	Steps       []Step `json:"steps"`
+}
+
+type Decision struct {
+	Outcome string `json:"outcome"`
+	Source  string `json:"source"`
+	Reason  string `json:"reason"`
+}
+
+type Task struct {
+	TaskInput
+	ID          int64     `json:"id"`
+	VersionID   int64     `json:"version_id"`
+	Revision    int       `json:"revision"`
+	OrganizerID int64     `json:"organizer_id"`
+	Status      string    `json:"status"`
+	Decision    *Decision `json:"decision,omitempty"`
+}
+
+type scanner interface {
+	Scan(...any) error
+}
+
+func missing(err error) error {
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrMissing
+	}
+	return err
+}
+
+func (s Store) transaction(ctx context.Context, apply func(*sql.Tx) error) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err := apply(tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func collect[T any](rows *sql.Rows, scan func(scanner) (T, error)) ([]T, error) {
+	defer rows.Close()
+	result := make([]T, 0)
+	for rows.Next() {
+		value, err := scan(rows)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, value)
+	}
+	return result, rows.Err()
+}
+
+func textValid(value string, max int) bool {
+	return strings.TrimSpace(value) != "" && len(value) <= max
+}
+
+func uniqueID(seen map[string]bool, id string) bool {
+	if !textValid(id, 64) || seen[id] {
+		return false
+	}
+	seen[id] = true
+	return true
+}
+
+func validateTask(input TaskInput) bool {
+	if !textValid(input.Title, 300) || !textValid(input.Description, 5000) ||
+		!textValid(input.Category, 80) || !textValid(input.Location, 300) ||
+		input.Points < 1 || input.Points > 10000 || input.StartsAt < 1 || input.EndsAt <= input.StartsAt ||
+		len(input.Steps) != 1 {
+		return false
+	}
+	step := input.Steps[0]
+	if !textValid(step.ID, 64) {
+		return false
+	}
+	switch step.Type {
+	case "report":
+		return len(step.Questions) == 0
+	case "survey":
+		if len(step.Questions) < 1 || len(step.Questions) > 20 {
+			return false
+		}
+	default:
+		return false
+	}
+	questions := map[string]bool{}
+	for _, question := range step.Questions {
+		if !uniqueID(questions, question.ID) || !textValid(question.Text, 1000) ||
+			len(question.Options) < 2 || len(question.Options) > 20 {
+			return false
+		}
+		options := map[string]bool{}
+		for _, option := range question.Options {
+			if !uniqueID(options, option.ID) || !textValid(option.Text, 500) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func parseSteps(raw string) ([]Step, error) {
+	var steps []Step
+	err := json.Unmarshal([]byte(raw), &steps)
+	return steps, err
+}

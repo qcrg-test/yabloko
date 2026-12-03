@@ -4,3 +4,8 @@
 !.env.example
 !/.agents/skills/build/
 !/.agents/skills/build/SKILL.md
+
+/yabloko.db*
+/web/node_modules/
+/web/dist/*
+!/web/dist/.gitkeep

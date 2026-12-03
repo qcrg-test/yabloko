@@ -1,0 +1,329 @@
+package api
+
+import (
+	"crypto/rand"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"mime"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/qcrg-test/yabloko/internal/core"
+)
+
+const cookieName = "yabloko_session"
+const sessionAge = 12 * time.Hour
+
+type server struct {
+	store core.Store
+	demo  bool
+}
+
+type action struct {
+	VersionID int64  `json:"version_id"`
+	Action    string `json:"action"`
+	Reason    string `json:"reason"`
+}
+
+func New(store core.Store, demo bool) http.Handler {
+	s := server{store: store, demo: demo}
+	r := chi.NewRouter()
+	health := func(w http.ResponseWriter, r *http.Request) {
+		if err := s.store.DB.PingContext(r.Context()); err != nil {
+			http.Error(w, "database unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
+	r.Get("/healthz", health)
+	r.Head("/healthz", health)
+	r.Route("/api/v1", func(r chi.Router) {
+		r.Use(sameOrigin)
+		if demo {
+			r.Get("/demo/accounts", s.accounts)
+			r.Post("/session", s.login)
+		}
+		r.Get("/me", s.require("", func(w http.ResponseWriter, r *http.Request, a core.Account) { write(w, 200, a) }))
+		r.Delete("/session", s.require("", s.logout))
+		r.Get("/tasks", s.tasks("resident"))
+		r.Get("/organizer/tasks", s.tasks("organizer"))
+		r.Get("/moderation/tasks", s.tasks("moderator"))
+		r.Get("/moderation/tasks/{id}/runs", s.require("moderator", withID(func(r *http.Request, _ core.Account, id int64) (core.ReviewRun, error) {
+			return store.ReviewRun(r.Context(), id)
+		})))
+		r.Get("/tasks/{id}", s.require("resident", withID(func(r *http.Request, a core.Account, id int64) (core.Task, error) {
+			return store.PublishedTask(r.Context(), id)
+		})))
+		r.Post("/tasks", s.require("organizer", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			var in core.TaskInput
+			if decode(w, r, &in) {
+				respond(w, values(store.SaveTask(r.Context(), a, 0, in)))
+			}
+		}))
+		r.Patch("/tasks/{id}", s.require("organizer", withInput(func(r *http.Request, a core.Account, id int64, in core.TaskInput) (core.Task, error) {
+			return store.SaveTask(r.Context(), a, id, in)
+		})))
+		r.Post("/tasks/{id}/submit", s.require("organizer", withInput(func(r *http.Request, a core.Account, id int64, in struct {
+			VersionID int64 `json:"version_id"`
+		}) (core.Task, error) {
+			return store.SubmitTask(r.Context(), a, id, in.VersionID)
+		})))
+		r.Post("/moderation/tasks/{id}/decision", s.require("moderator", withInput(func(r *http.Request, a core.Account, id int64, in action) (core.Task, error) {
+			return store.DecideTask(r.Context(), a, id, in.VersionID, in.Action, in.Reason)
+		})))
+		r.Post("/tasks/{id}/participations", s.require("resident", withID(func(r *http.Request, a core.Account, id int64) (core.Participation, error) {
+			return store.Enroll(r.Context(), a.ID, id)
+		})))
+		r.Get("/me/participations", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			respond(w, values(store.Participations(r.Context(), a, 0)))
+		}))
+		r.Get("/organizer/tasks/{id}/participations", s.require("organizer", withID(func(r *http.Request, a core.Account, id int64) ([]core.Participation, error) {
+			return store.Participations(r.Context(), a, id)
+		})))
+		r.Post("/participations/{id}/report", s.require("resident", withInput(func(r *http.Request, a core.Account, id int64, in struct {
+			Text string `json:"text"`
+		}) (core.Participation, error) {
+			return store.Report(r.Context(), a.ID, id, in.Text)
+		})))
+		r.Post("/participations/{id}/survey", s.require("resident", withInput(func(r *http.Request, a core.Account, id int64, in struct {
+			Answers map[string]string `json:"answers"`
+		}) (core.Participation, error) {
+			return store.Survey(r.Context(), a.ID, id, in.Answers)
+		})))
+		r.Post("/participations/{id}/review", s.require("organizer", withInput(func(r *http.Request, a core.Account, id int64, in action) (core.Participation, error) {
+			return store.Review(r.Context(), a.ID, id, in.Action, in.Reason)
+		})))
+		r.Get("/me/points", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			balance, err := store.Balance(r.Context(), a.ID)
+			respond(w, reply{map[string]int64{"balance": balance}, err})
+		}))
+		r.Get("/rewards", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			respond(w, values(store.Rewards(r.Context())))
+		}))
+		r.Get("/me/redemptions", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			respond(w, values(store.Redemptions(r.Context(), a.ID)))
+		}))
+		r.Post("/rewards/{id}/redeem", s.require("resident", withInput(func(r *http.Request, a core.Account, id int64, in struct {
+			Key string `json:"idempotency_key"`
+		}) (core.Redemption, error) {
+			return store.Redeem(r.Context(), a.ID, id, in.Key)
+		})))
+	})
+	return r
+}
+
+type accountHandler func(http.ResponseWriter, *http.Request, core.Account)
+
+func withID[T any](call func(*http.Request, core.Account, int64) (T, error)) accountHandler {
+	return func(w http.ResponseWriter, r *http.Request, a core.Account) {
+		id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+		if err != nil || id < 1 {
+			problem(w, 400, "invalid_request", "Некорректный идентификатор")
+			return
+		}
+		respond(w, values(call(r, a, id)))
+	}
+}
+
+func withInput[I, T any](call func(*http.Request, core.Account, int64, I) (T, error)) accountHandler {
+	return withID(func(r *http.Request, a core.Account, id int64) (T, error) {
+		var in I
+		if err := read(r, &in); err != nil {
+			var zero T
+			return zero, core.ErrInvalid
+		}
+		return call(r, a, id, in)
+	})
+}
+
+func (s server) tasks(role string) http.HandlerFunc {
+	return s.require(role, func(w http.ResponseWriter, r *http.Request, a core.Account) {
+		respond(w, values(s.store.Tasks(r.Context(), a)))
+	})
+}
+
+func sameOrigin(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			origin := r.Header.Get("Origin")
+			if origin != "" {
+				u, err := url.Parse(origin)
+				if err != nil || u.Host != r.Host || (u.Scheme != "https" && u.Scheme != "http") {
+					problem(w, 403, "forbidden", "Источник запроса запрещён")
+					return
+				}
+			}
+			if r.Header.Get("Sec-Fetch-Site") == "cross-site" {
+				problem(w, 403, "forbidden", "Источник запроса запрещён")
+				return
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func write(w http.ResponseWriter, status int, value any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(value); err != nil {
+		slog.Error("encode HTTP response", "error", err)
+	}
+}
+
+func problem(w http.ResponseWriter, status int, code, message string) {
+	write(w, status, map[string]any{"code": code, "message": message, "details": map[string]any{}})
+}
+
+func read(r *http.Request, value any) error {
+	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || media != "application/json" {
+		return core.ErrInvalid
+	}
+	d := json.NewDecoder(r.Body)
+	d.DisallowUnknownFields()
+	if err := d.Decode(value); err != nil {
+		return err
+	}
+	var extra any
+	if err := d.Decode(&extra); err != io.EOF {
+		return core.ErrInvalid
+	}
+	return nil
+}
+
+func decode(w http.ResponseWriter, r *http.Request, value any) bool {
+	if err := read(r, value); err != nil {
+		problem(w, 400, "invalid_request", "Проверьте поля запроса")
+		return false
+	}
+	return true
+}
+
+type reply struct {
+	value any
+	err   error
+}
+
+func values[T any](value T, err error) reply { return reply{value, err} }
+
+func respond(w http.ResponseWriter, result reply) {
+	switch {
+	case result.err == nil:
+		write(w, 200, result.value)
+	case errors.Is(result.err, core.ErrInvalid):
+		problem(w, 400, "invalid_request", "Проверьте поля запроса")
+	case errors.Is(result.err, core.ErrMissing):
+		problem(w, 404, "not_found", "Запись недоступна")
+	case errors.Is(result.err, core.ErrConflict):
+		problem(w, 409, "conflict", "Операция недоступна в текущем состоянии")
+	default:
+		slog.Error("request failed", "error", result.err)
+		problem(w, 500, "internal_error", "Ошибка сервера")
+	}
+}
+
+func (s server) require(role string, next accountHandler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		token, err := tokenHash(r)
+		if err != nil {
+			problem(w, 401, "unauthenticated", "Войдите в систему")
+			return
+		}
+		var a core.Account
+		err = s.store.DB.QueryRowContext(r.Context(), `SELECT u.id,u.name,u.role,u.organization
+			FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?`,
+			token, s.store.Now().Unix()).Scan(&a.ID, &a.Name, &a.Role, &a.Organization)
+		switch {
+		case errors.Is(err, sql.ErrNoRows):
+			problem(w, 401, "unauthenticated", "Войдите в систему")
+		case err != nil:
+			respond(w, reply{err: err})
+		case role != "" && a.Role != role:
+			problem(w, 403, "forbidden", "Недостаточно прав")
+		default:
+			next(w, r, a)
+		}
+	}
+}
+
+func tokenHash(r *http.Request) ([]byte, error) {
+	c, err := r.Cookie(cookieName)
+	if err != nil || len(c.Value) != 64 {
+		return nil, core.ErrInvalid
+	}
+	hash := sha256.Sum256([]byte(c.Value))
+	return hash[:], nil
+}
+
+func sessionCookie(w http.ResponseWriter, r *http.Request, token string, maxAge int) {
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: token, Path: "/", HttpOnly: true,
+		SameSite: http.SameSiteLaxMode, Secure: r.TLS != nil, MaxAge: maxAge})
+}
+
+func (s server) accounts(w http.ResponseWriter, r *http.Request) {
+	rows, err := s.store.DB.QueryContext(r.Context(), "SELECT id,name,role,organization FROM users WHERE id BETWEEN 1 AND 3 ORDER BY id")
+	if err != nil {
+		respond(w, reply{err: err})
+		return
+	}
+	defer rows.Close()
+	result := make([]core.Account, 0, 3)
+	for rows.Next() {
+		var a core.Account
+		if err := rows.Scan(&a.ID, &a.Name, &a.Role, &a.Organization); err != nil {
+			respond(w, reply{err: err})
+			return
+		}
+		result = append(result, a)
+	}
+	respond(w, reply{result, rows.Err()})
+}
+
+func (s server) login(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		UserID int64 `json:"user_id"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	var a core.Account
+	err := s.store.DB.QueryRowContext(r.Context(), "SELECT id,name,role,organization FROM users WHERE id=? AND id BETWEEN 1 AND 3", in.UserID).
+		Scan(&a.ID, &a.Name, &a.Role, &a.Organization)
+	if errors.Is(err, sql.ErrNoRows) {
+		err = core.ErrMissing
+	}
+	if err != nil {
+		respond(w, reply{err: err})
+		return
+	}
+	var bytes [32]byte
+	rand.Read(bytes[:])
+	token := hex.EncodeToString(bytes[:])
+	hash := sha256.Sum256([]byte(token))
+	_, err = s.store.DB.ExecContext(r.Context(), "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES (?,?,?)",
+		hash[:], a.ID, s.store.Now().Add(sessionAge).Unix())
+	if err == nil {
+		sessionCookie(w, r, token, int(sessionAge.Seconds()))
+	}
+	respond(w, reply{a, err})
+}
+
+func (s server) logout(w http.ResponseWriter, r *http.Request, _ core.Account) {
+	token, _ := tokenHash(r)
+	if _, err := s.store.DB.ExecContext(r.Context(), "DELETE FROM sessions WHERE token_hash=?", token); err != nil {
+		respond(w, reply{err: err})
+		return
+	}
+	sessionCookie(w, r, "", -1)
+	w.WriteHeader(http.StatusNoContent)
+}

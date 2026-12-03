@@ -1,15 +1,13 @@
-# Hackathon status
+# Статус хакатона
 
-- Development deadline: 2026-12-03 17:59 Kazan (14:59 UTC), pending confirmation against the official rules.
-- Scope: environment preparation. Case and MVP approval pending.
-- Subagent launches: 0 used, target 2, maximum 4. Reserve 1 for hackathon-judge.
-- Next: verify the official rules and template eligibility, then run hackathon-start when the case arrives.
-
-## Preparation checks
-
-- Go execution, Svelte 5 compilation, Vite build, and Playwright with host Chromium passed using temporary fixtures.
-- Codex CLI detects all five project skills. Zed's installed ACP adapter initialized and opened a repository session.
-- The project config sets medium reasoning and max agent depth 1. Codex reports the project layer disabled until workspace trust is configured. All 14 agent TOMLs validate with medium reasoning. Native dispatch is untested.
-- Host Podman Compose parsed a temporary service definition and ran an offline smoke container. The managed sandbox cannot access the host Podman runtime.
-- GigaChat authentication, TLS, streaming, and tool calling remain unverified. No configured GigaChat token was detected in the checked environment variables.
-- Official rules and template eligibility remain unverified. No application scaffold was added.
+- Дедлайн разработки — 3 декабря 2026, 17:59 Казань (14:59 UTC) по выписке из презентации. Ссылку и скриншот ждут до 10:00 4 декабря, питч с 13:00 до 15:00. Сверить с актуальным сообщением организаторов.
+- Согласованный объём — ручной сквозной сценарий и автоопрос, затем модерация L0/L1/L2, фото, код и QR по PLAN.md.
+- Разработчик A владеет политикой, Decision Engine, поиском, Eino, воркером и экраном модерации. Разработчик B владеет бизнес-ядром, общими миграциями, API и сборкой, интерфейсами жителя и организатора.
+- Запуски субагентов — 0 из 4, один зарезервирован для оценки.
+- Ядро работает через HTTP и Svelte. Три роли, ручная публикация, отчёт с возвратом, автоопрос, баллы и промокод. L0 возвращает заявку при превышении демонстрационного лимита или точном дубле активной заявки в организации.
+- Прошли `go test -race -count=1 ./...`, `npm ci`, `npm run check` и `npm run build`. HTTP и Chromium (390 px) подтвердили отчёт, опрос, защиту от повтора и обмен. Compose собрал образ, /healthz вернул 204, баланс 5 и промокод пережили перезапуск контейнера.
+- modernc.org/sqlite v1.62.0 и sqlite-vec прошли проверку cosine с миграциями. Живой тест EmbeddingGemma 300M через Ollama 0.24.0 сохранил 768-компонентные векторы и вернул оценки 0,786 и 0,265 для похожего и несвязанного примеров.
+- Для MVP выбран локальный Ollama 0.24.0 с Qwen3 0.6B. На текущей машине Ollama доступен приложению через Docker bridge, HTTP-стенд опубликован на 0.0.0.0:8080. В Compose предусмотрен профиль models с собственным томом весов.
+- Очередь проверки в SQLite привязана к редакции и использует lease. Реальный тест через HTTP прошёл за 30 с. Два параллельных специалиста Eino вызвали Go-инструменты, вернули проверяемые ссылки и передали заявку модератору. При недоступном порте модели проверка завершилась со статусом FAILED, заявка перешла к человеку.
+- На развёрнутом стенде HTTP и Chromium подтвердили статус DONE, две рекомендации и реальные события инструментов для заявки «Демо Qwen: проверка заявки на субботник». Рекомендации сами не публикуют и не отклоняют заявки.
+- Следующий рубеж по PLAN.md — подключить L1 и детерминированные условия автоматических решений, затем фото, одноразовые коды, QR и составные шаги.

@@ -3,15 +3,15 @@
 ## Core
 
 - Go + Chi v5
-- Eino ADK / ChatModelAgent
+- Eino ADK Parallel workflow of ChatModelAgent specialists for organizer applications
 - Eino OpenAI-compatible ChatModel adapter
-- Provider-independent LLM configuration
-- SQLite + modernc.org/sqlite + database/sql
+- Provider-independent LLM configuration with local Ollama Qwen3 0.6B for the MVP
+- SQLite + modernc.org/sqlite + database/sql with sqlite-vec and exact Go cosine over SQLite vectors as fallback
 - Goose SQL migrations
 - Svelte 5 + TypeScript + Vite
 - Tailwind CSS 4 + shadcn-svelte
 - Lucide Svelte
-- REST API + SSE
+- REST/JSON with polling and optional SSE
 - Go embed
 - Docker multi-stage build + Docker Compose
 - slog structured logging
@@ -22,17 +22,17 @@
 ## Architecture
 
 - Modular monolith.
-- Single application container.
-- Persistent SQLite volume.
+- One app container for API, SPA and worker and an optional local Ollama container.
+- Persistent SQLite and photo storage plus a local Ollama model volume.
 - Frontend embedded into Go binary.
 - Single-origin HTTP API.
-- One primary agent with domain-specific tools.
+- Read-only moderation tools, versioned policies and deterministic Go Decision Engine.
 - Bounded agent execution.
 - Observable tool calls and execution events.
-- Human approval for critical actions.
+- Human moderation and audited override. Core workflows operate without models.
 - Context cancellation, timeouts and error handling.
 - No hardcoded LLM provider or model.
-- No external runtime dependencies except the configured LLM API.
+- Local Ollama serves Qwen3 0.6B for organizer application review and EmbeddingGemma 300M for embeddings.
 - No external CDN assets.
 - Pin dependency versions and commit lockfiles.
 
@@ -42,5 +42,4 @@
 - Prioritize simplicity, reliability and implementation speed.
 - Avoid unnecessary abstractions and dependencies.
 - Introduce additional technologies only when required by the task.
-- Do not use multi-agent orchestration without a clear functional benefit.
 - Keep the application easy to build, test, run and demonstrate locally.

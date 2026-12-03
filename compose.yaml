@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    ports:
+      - "0.0.0.0:${YABLOKO_PORT:-8080}:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      HTTP_ADDR: "0.0.0.0:8080"
+      DATABASE_PATH: "/data/yabloko.db"
+      DEMO_MODE: "true"
+      LLM_ENABLED: "${LLM_ENABLED:-true}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-http://ollama:11434/v1}"
+      LLM_MODEL: "${LLM_MODEL:-qwen3:0.6b}"
+    volumes:
+      - app_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:0.24.0
+    profiles: [models]
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "2"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "2048"
+    volumes:
+      - model_data:/root/.ollama
+
+volumes:
+  app_data:
+  model_data:

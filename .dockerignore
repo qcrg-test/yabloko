@@ -1,0 +1,8 @@
+.git
+.agents
+.codex
+.private-notes.md
+.env*
+web/node_modules
+web/dist
+yabloko.db*

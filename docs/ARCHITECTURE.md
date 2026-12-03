@@ -5,15 +5,15 @@ Status: agreed direction; numeric thresholds and demo policy are provisional. So
 ## 1. Goals and boundaries
 
 - Responsive web prototype with three roles: resident, organizer, moderator/administrator (one role for MVP). Organizer creates tasks; moderator or automated policy publishes; resident completes; organizer or deterministic verifier confirms; points are credited and can be redeemed for a saved demo promo code.
-- Product focus: reduce human moderation of organizer applications. No LLM for resident reports, photos, attendance, surveys, points or rewards. No real PII or integrations with city systems. No external runtime internet except configured LLM API; local embedding inference is allowed. All assets local.
+- Product focus: reduce human moderation of organizer applications. No LLM for resident reports, photos, attendance, surveys, points or rewards. No real PII or integrations with city systems. The MVP uses local Ollama for model inference. All assets are local.
 - Core must work with both ML components disabled. Human moderation is always available. ML supplies signals; only Go application services may commit decisions. Deterministic means same validated inputs, policy snapshot and DB state give same decision; model outputs themselves are not deterministic.
 - Use existing Figma as visual reference: https://www.figma.com/design/jDhgWjyxZFNVp0mTD8TvYt/%D0%9C%D0%BE%D1%8F-%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C---high-fidelity?node-id=1161-7813&p=f . No bespoke design system; use accessible components and mobile-first resident view. Figma contents not inspected by author of this document.
 
 ## 2. Stack and deployment
 
-Go, Chi v5, database/sql, modernc.org/sqlite, Goose, slog; Svelte 5, TypeScript, Vite, Tailwind 4, shadcn-svelte, Lucide; REST/JSON, polling for job status (SSE optional); Eino ADK parallel workflow with OpenAI-compatible Chat Completions/tool calling adapter; Ollama + EmbeddingGemma 300M (local embedding only); SQLite sqlite-vec or exact cosine over float32 vectors in Go; local filesystem for photos; Docker Compose, go:embed, Go tests/httptest, Playwright. Pin verified versions and lockfiles. Do not introduce PostgreSQL, Redis, external object storage or broker for MVP.
+Go, Chi v5, database/sql, modernc.org/sqlite, Goose, slog; Svelte 5, TypeScript, Vite, Tailwind 4, shadcn-svelte, Lucide; REST/JSON, polling for job status (SSE optional); Eino ADK parallel workflow with OpenAI-compatible Chat Completions/tool calling adapter; Ollama with Qwen3 0.6B for generation and EmbeddingGemma 300M for embeddings; SQLite sqlite-vec or exact cosine over float32 vectors in Go; local filesystem for photos; Docker Compose, go:embed, Go tests/httptest, Playwright. Pin verified versions and lockfiles. Do not introduce PostgreSQL, Redis, external object storage or broker for MVP.
 
-One app process serves SPA, API, worker; one optional local Ollama container. Persistent volumes for DB/photos and model weights. App is the only published port; Ollama reachable on Compose network only. Model downloaded before demo; no runtime downloads. App starts even if Ollama/LLM unavailable. Use `/healthz` for process and DB, separate capability status for optional AI. SPA fallback must never intercept API or file paths. Target VM: 4 vCPU, 6 GB RAM; one embedding/job worker by default, bounded LLM concurrency (2–3), no local generative model.
+One app process serves SPA, API, worker; one optional local Ollama container. Persistent volumes for DB/photos and model weights. App is the only published port; Ollama reachable on Compose network only. Model downloaded before demo; no runtime downloads. App starts even if Ollama/LLM unavailable. Use `/healthz` for process and DB, separate capability status for optional AI. SPA fallback must never intercept API or file paths. Target VM: 4 vCPU, 6 GB RAM; one embedding/job worker by default, two concurrent LLM requests and one loaded Ollama model at a time by default.
 
 ```mermaid
 flowchart TD
@@ -25,7 +25,7 @@ flowchart TD
   W --> R[Rules / semantic retrieval]
   R --> EMB[Local Ollama embeddings]
   R --> AG[Eino parallel agents]
-  AG --> LLM[Configured LLM API]
+  AG --> LLM[Local Ollama Qwen3 0.6B]
   R --> P[Go decision policy]
   AG --> P
   P --> CORE
@@ -123,6 +123,6 @@ Freeze route/request/response DTOs early in `docs/API.md` (or OpenAPI if already
 
 ## 10. Acceptance gates
 
-Full manual flow without any model; auto survey and code/QR objective flow; text/photo review; one-time credit despite parallel retries; insufficient balance/stock no debit; valid promo saved; restart persists data. Semantic trusted match auto-publishes with zero LLM calls; near-miss/high score with invalid rules cannot auto-publish; unknown task invokes actual Eino tools; unanimous valid high-score approval and corroborated allowed high-score rejection via Go policy; low score, disagreement, unavailable model or bad evidence -> human; admin threshold/override affects next decision; old job cannot overwrite human/revised result; sample audit visible. Tests include malicious task prompt injection, invalid QR signature/expiry/phase, short attendance, role/ownership, upload validation, worker recovery, cancellation without clawback. Demo data and limits clearly labeled. No external calls except configured LLM during runtime; optional model disabled proves fallback.
+Full manual flow without any model; auto survey and code/QR objective flow; text/photo review; one-time credit despite parallel retries; insufficient balance/stock no debit; valid promo saved; restart persists data. Semantic trusted match auto-publishes with zero LLM calls; near-miss/high score with invalid rules cannot auto-publish; unknown task invokes actual Eino tools; unanimous valid high-score approval and corroborated allowed high-score rejection via Go policy; low score, disagreement, unavailable model or bad evidence -> human; admin threshold/override affects next decision; old job cannot overwrite human/revised result; sample audit visible. Tests include malicious task prompt injection, invalid QR signature/expiry/phase, short attendance, role/ownership, upload validation, worker recovery, cancellation without clawback. Demo data and limits clearly labeled. The MVP can run without external network access after images and model weights are prepared. With models disabled, verify the manual fallback.
 
 References for implementation verification: https://www.cloudwego.io/docs/eino/core_modules/eino_adk/ ; https://pkg.go.dev/modernc.org/sqlite/vec ; https://ollama.com/library/embeddinggemma:300m . Actual pinned version, provider tool calling, model RAM/latency and Figma must be validated in target VM before relying on them.

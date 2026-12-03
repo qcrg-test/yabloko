@@ -1,0 +1,221 @@
+package core
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"strings"
+
+	"github.com/qcrg-test/yabloko/internal/moderation"
+)
+
+const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.title, v.description,
+	v.category, v.points, v.starts_at, v.ends_at, v.location, v.verification_json,
+	d.outcome, d.source, d.reason FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
+	LEFT JOIN moderation_decisions d ON d.id=(SELECT MAX(id) FROM moderation_decisions WHERE version_id=v.id)`
+
+func scanTask(row scanner) (Task, error) {
+	var task Task
+	var raw string
+	var outcome, source, reason sql.NullString
+	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
+		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Location, &raw,
+		&outcome, &source, &reason)
+	if err != nil {
+		return task, missing(err)
+	}
+	task.Steps, err = parseSteps(raw)
+	if outcome.Valid {
+		task.Decision = &Decision{outcome.String, source.String, reason.String}
+	}
+	return task, err
+}
+
+func (s Store) Tasks(ctx context.Context, actor Account) ([]Task, error) {
+	query := taskQuery
+	var args []any
+	switch actor.Role {
+	case "resident":
+		query += " WHERE t.status='PUBLISHED'"
+	case "organizer":
+		query += " WHERE t.organizer_id=?"
+		args = append(args, actor.ID)
+	case "moderator":
+		query += " WHERE t.status<>'DRAFT'"
+	default:
+		return nil, ErrInvalid
+	}
+	rows, err := s.DB.QueryContext(ctx, query+" ORDER BY t.id DESC", args...)
+	if err != nil {
+		return nil, err
+	}
+	tasks, err := collect(rows, scanTask)
+	if actor.Role == "resident" {
+		for i := range tasks {
+			tasks[i].Decision = nil
+		}
+	}
+	return tasks, err
+}
+
+func (s Store) PublishedTask(ctx context.Context, id int64) (Task, error) {
+	task, err := scanTask(s.DB.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.status='PUBLISHED'", id))
+	task.Decision = nil
+	return task, err
+}
+
+func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input TaskInput) (task Task, err error) {
+	if !validateTask(input) {
+		return task, ErrInvalid
+	}
+	steps, err := json.Marshal(input.Steps)
+	if err != nil {
+		return task, err
+	}
+	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		revision := 1
+		if id == 0 {
+			row := tx.QueryRowContext(ctx, "INSERT INTO tasks(organizer_id,status,current_version_id) VALUES (?,'DRAFT',0) RETURNING id", actor.ID)
+			if err := row.Scan(&id); err != nil {
+				return err
+			}
+		} else {
+			current, err := scanTask(tx.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.organizer_id=?", id, actor.ID))
+			if err != nil {
+				return err
+			}
+			switch current.Status {
+			case "DRAFT", "CHANGES_REQUESTED", "REJECTED":
+				revision = current.Revision + 1
+			default:
+				return ErrConflict
+			}
+		}
+		var version int64
+		err := tx.QueryRowContext(ctx, `INSERT INTO task_versions
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json)
+			VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id`, id, revision, input.Title, input.Description,
+			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps)).Scan(&version)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, "UPDATE tasks SET status='DRAFT',current_version_id=? WHERE id=?", version, id); err != nil {
+			return err
+		}
+		task = Task{TaskInput: input, ID: id, VersionID: version, Revision: revision, OrganizerID: actor.ID, Status: "DRAFT"}
+		return nil
+	})
+	return task, err
+}
+
+func (s Store) SubmitTask(ctx context.Context, actor Account, id, version int64) (task Task, err error) {
+	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		task, err = scanTask(tx.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.organizer_id=?", id, actor.ID))
+		if err != nil {
+			return err
+		}
+		if task.VersionID != version || task.Status != "DRAFT" || task.EndsAt <= s.Now().Unix() {
+			return ErrConflict
+		}
+		task.Status = "SUBMITTED"
+		decision, err := s.submissionDecision(ctx, tx, task, actor.Organization)
+		if err != nil {
+			return err
+		}
+		if decision != nil {
+			evidence, err := json.Marshal(decision.Evidence)
+			if err != nil {
+				return err
+			}
+			_, err = tx.ExecContext(ctx, `INSERT INTO moderation_decisions
+				(version_id,outcome,source,reason,evidence_json,policy_version,created_at)
+				VALUES (?,?,'RULE',?,?,?,?)`, version, decision.Outcome, decision.Reason,
+				string(evidence), s.Policy.Version, s.Now().Unix())
+			if err != nil {
+				return err
+			}
+			task.Status = decision.Outcome
+			task.Decision = &Decision{decision.Outcome, "RULE", decision.Reason}
+		}
+		if s.ReviewEnabled && task.Status == "SUBMITTED" {
+			if _, err := tx.ExecContext(ctx, "INSERT INTO verification_jobs(version_id,status,available_at) VALUES (?,'QUEUED',?)",
+				version, s.Now().Unix()); err != nil {
+				return err
+			}
+		}
+		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE id=?", task.Status, id)
+		return err
+	})
+	return task, err
+}
+
+func (s Store) DecideTask(ctx context.Context, actor Account, id, version int64, action, reason string) (task Task, err error) {
+	outcome := map[string]string{"approve": "PUBLISHED", "return": "CHANGES_REQUESTED", "reject": "REJECTED"}[action]
+	if outcome == "" || !textValid(reason, 2000) {
+		return task, ErrInvalid
+	}
+	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		task, err = scanTask(tx.QueryRowContext(ctx, taskQuery+" WHERE t.id=?", id))
+		if err != nil {
+			return err
+		}
+		if task.VersionID != version {
+			return ErrConflict
+		}
+		switch task.Status {
+		case "SUBMITTED", "HUMAN_REVIEW", "VERIFYING":
+		default:
+			return ErrConflict
+		}
+		if outcome == "PUBLISHED" && task.EndsAt <= s.Now().Unix() {
+			return ErrConflict
+		}
+		_, err = tx.ExecContext(ctx, `INSERT INTO moderation_decisions(version_id,actor_id,outcome,source,reason,created_at)
+			VALUES (?,?,?,'HUMAN',?,?)`, version, actor.ID, outcome, reason, s.Now().Unix())
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE verification_jobs SET status='CANCELLED',lease_until=NULL,claim_token=NULL
+			WHERE version_id=? AND status IN ('QUEUED','RUNNING')`, version); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE id=?", outcome, id)
+		task.Status = outcome
+		task.Decision = &Decision{outcome, "HUMAN", reason}
+		return err
+	})
+	return task, err
+}
+
+func (s Store) submissionDecision(ctx context.Context, tx *sql.Tx, task Task, organization string) (*moderation.Decision, error) {
+	if decision := s.Policy.CheckPoints(task.Points); decision != nil {
+		return decision, nil
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT v.id, v.title, v.location
+		FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
+		JOIN users u ON u.id=t.organizer_id
+		WHERE t.id<>? AND v.starts_at=? AND v.ends_at>? AND u.organization=?
+		AND t.status IN ('SUBMITTED','VERIFYING','HUMAN_REVIEW','PUBLISHED')
+		ORDER BY v.id`, task.ID, task.StartsAt, s.Now().Unix(), organization)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	title := normalize(task.Title)
+	location := normalize(task.Location)
+	for rows.Next() {
+		var reference int64
+		var candidateTitle, candidateLocation string
+		if err := rows.Scan(&reference, &candidateTitle, &candidateLocation); err != nil {
+			return nil, err
+		}
+		if title == normalize(candidateTitle) && location == normalize(candidateLocation) {
+			return s.Policy.Duplicate(reference), nil
+		}
+	}
+	return nil, rows.Err()
+}
+
+func normalize(value string) string {
+	return strings.ToLower(strings.Join(strings.Fields(value), " "))
+}
