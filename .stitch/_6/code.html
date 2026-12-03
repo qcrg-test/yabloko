@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль — Город говорит спасибо</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-light-surface pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header (Shell parity) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Моя Казань</p>
+          <h1 class="font-title text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Город говорит спасибо</h1>
+        </div>
+      </div>
+
+      <div class="relative">
+        <label for="role-switch" class="sr-only">Тестовый аккаунт</label>
+        <select id="role-switch" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <option value="resident" selected>Житель</option>
+          <option value="organizer">Организатор</option>
+          <option value="moderator">Модератор</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-lg pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Identity & Balance Card -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-12 h-12 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-title text-title-md shrink-0">
+            АХ
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Айгуль Хайруллина</h2>
+            <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Горожанин · Казань</p>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Баланс</span>
+          <p class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">1 250 б.</p>
+        </div>
+      </section>
+
+      <!-- My Tasks & Verification Statuses (including rejection reason) -->
+      <section aria-labelledby="my-tasks-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="my-tasks-heading" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Мои задания и проверки</h2>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Approved -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Субботник в парке Горького</h3>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Начислено +250</span>
+            </div>
+            <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Проверено организатором · 2 дек</p>
+          </article>
+
+          <!-- Rejected with explicit reason -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Раздельный сбор во дворе</h3>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Отчёт отклонён</span>
+            </div>
+            <div class="bg-light-surface-container-low rounded p-gutter-sm">
+              <p class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Причина отклонения:</p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                На фотографии не видна точка раздельного сбора. Пожалуйста, сделайте чёткое фото у контейнеров.
+              </p>
+            </div>
+            <button type="button" class="self-start px-gutter-md py-gutter-xs rounded border border-light-primary text-light-primary font-label text-label-md hover:bg-light-surface-container-low">
+              <span data-design-text-token="label-md">Отправить фото повторно</span>
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Received Rewards -->
+      <section aria-labelledby="received-rewards-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="received-rewards-heading" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Полученные награды</h2>
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="min-w-0">
+            <h3 class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Билет в музей</h3>
+            <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Музей Казани · до 31 дек</p>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low font-mono text-mono-sm text-light-primary shrink-0" data-design-text-token="mono-sm">KZN-MUSEUM-8492</span>
+        </article>
+      </section>
+
+      <!-- Points History -->
+      <section aria-labelledby="history-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="history-heading" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">История баллов</h2>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-surface-container-high">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <p class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Обмен: Билет в музей</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">3 декабря, 14:20</p>
+            </div>
+            <span class="font-label text-label-lg text-light-error tabular-nums shrink-0" data-design-text-token="label-lg">−450</span>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <p class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Субботник в парке Горького</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">2 декабря, 13:45</p>
+            </div>
+            <span class="font-label text-label-lg text-success tabular-nums shrink-0" data-design-text-token="label-lg">+250</span>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <p class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Опрос о благоустройстве</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">28 ноября, 18:10</p>
+            </div>
+            <span class="font-label text-label-lg text-success tabular-nums shrink-0" data-design-text-token="label-lg">+50</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation (Shell parity) -->
+    <nav aria-label="Нижняя навигация жителя" class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm py-gutter-sm">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../resident-home/ResidentHome.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Главная</span>
+          </a>
+        </li>
+        <li>
+          <a href="../resident-catalog/ResidentCatalog.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Задания</span>
+          </a>
+        </li>
+        <li>
+          <a href="../resident-qr/ResidentQR.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Участие</span>
+          </a>
+        </li>
+        <li>
+          <a href="../resident-rewards/ResidentRewards.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Награды</span>
+          </a>
+        </li>
+        <li>
+          <a href="./ResidentProfile.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Профиль</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+
+</body></html>

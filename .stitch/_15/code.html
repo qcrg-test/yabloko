@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Настройки автоматизации — Кабинет модератора</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Compact Desktop Sidebar (Shell parity with ModeratorReview) -->
+    <aside class="min-h-[1024px] w-60 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path></svg>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Моя Казань</p>
+            <p class="font-title text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Модерация</p>
+          </div>
+        </div>
+
+        <nav aria-label="Навигация модератора">
+          <ul class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../moderator-dashboard/ModeratorDashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+                <span data-design-text-token="label-lg">Обзор</span>
+              </a>
+            </li>
+            <li>
+              <a href="../moderator-queue/ModeratorQueue.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <span class="flex items-center gap-gutter-sm">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"></path></svg>
+                  <span data-design-text-token="label-lg">Очередь</span>
+                </span>
+                <span class="px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">14</span>
+              </a>
+            </li>
+            <li>
+              <a href="#tasks" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>
+                <span data-design-text-token="label-lg">Все задания</span>
+              </a>
+            </li>
+            <li>
+              <a href="#history" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+                <span data-design-text-token="label-lg">История решений</span>
+              </a>
+            </li>
+            <li>
+              <a href="./ModeratorAutomation.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <span data-design-text-token="label-lg">Автоматизация</span>
+              </a>
+            </li>
+            <li>
+              <a href="#policies" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg>
+                <span data-design-text-token="label-lg">Политики</span>
+              </a>
+            </li>
+            <li>
+              <a href="#logs" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" x2="20" y1="19" y2="19"></line></svg>
+                <span data-design-text-token="label-lg">Журнал операций</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Статус AI-контура</span>
+        <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-success" data-design-text-token="label-md">
+          <span class="w-2 h-2 rounded-full bg-success"></span>
+          L0 / L1 / L2 активны
+        </span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Настройки автоматической модерации</h1>
+        <div class="flex items-center gap-gutter-md">
+          <label for="mod-role-switch" class="sr-only">Переключение аккаунта</label>
+          <select id="mod-role-switch" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface">
+            <option value="moderator" selected>Модератор: И. Сафина</option>
+            <option value="organizer">Организатор</option>
+            <option value="resident">Житель</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl max-w-[1360px] w-full mx-auto flex flex-col gap-gutter-xl">
+
+        <div class="bg-info-container text-on-info-container rounded-md p-gutter-md font-body text-body-md">
+          Числовые индексы моделей (0.00–1.00) являются эвристическими оценками соответствия политикам и не гарантируют безошибочность решения. Окончательную маршрутизацию выполняет детерминированный Decision Engine.
+        </div>
+
+        <form id="automation-form" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left: Global Thresholds & Toggles (7 cols) -->
+          <section class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Глобальные пороги и правила</h2>
+
+            <!-- 1. Semantic Auto-Approval -->
+            <div class="bg-light-surface-container-low rounded p-gutter-lg flex flex-col gap-gutter-sm">
+              <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Семантическое автосогласование (L1)</span>
+                <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              </label>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Автоматически согласовывать заявки, если найденный исторический аналог был согласован ранее и индекс сходства выше порога.
+              </p>
+              <div class="flex items-center gap-gutter-md pt-gutter-xs">
+                <label for="sim-range" class="font-label text-label-md text-light-on-surface shrink-0">Similarity threshold</label>
+                <input id="sim-range" type="range" min="0.50" max="0.99" step="0.01" value="0.92" class="flex-1 accent-light-primary">
+                <input id="sim-num" type="number" min="0.50" max="0.99" step="0.01" value="0.92" class="w-20 px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface tabular-nums">
+              </div>
+            </div>
+
+            <!-- 2. Agent Auto-Approval -->
+            <div class="bg-light-surface-container-low rounded p-gutter-lg flex flex-col gap-gutter-sm">
+              <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Агентное автосогласование (L2)</span>
+                <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              </label>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Разрешать публикацию без участия человека при единогласной положительной рекомендации агентов выше порога.
+              </p>
+              <div class="flex items-center gap-gutter-md pt-gutter-xs">
+                <label for="app-range" class="font-label text-label-md text-light-on-surface shrink-0">Agent approval threshold</label>
+                <input id="app-range" type="range" min="0.50" max="0.99" step="0.01" value="0.90" class="flex-1 accent-light-primary">
+                <input id="app-num" type="number" min="0.50" max="0.99" step="0.01" value="0.90" class="w-20 px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface tabular-nums">
+              </div>
+            </div>
+
+            <!-- 3. Agent Auto-Rejection -->
+            <div class="bg-light-surface-container-low rounded p-gutter-lg flex flex-col gap-gutter-sm">
+              <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Агентное автоотклонение (L2)</span>
+                <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              </label>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Отклонять заявки с грубыми нарушениями правил только при очень высоком индексе риска.
+              </p>
+              <div class="flex items-center gap-gutter-md pt-gutter-xs">
+                <label for="rej-range" class="font-label text-label-md text-light-on-surface shrink-0">Agent rejection threshold</label>
+                <input id="rej-range" type="range" min="0.50" max="0.99" step="0.01" value="0.95" class="flex-1 accent-light-primary">
+                <input id="rej-num" type="number" min="0.50" max="0.99" step="0.01" value="0.95" class="w-20 px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface tabular-nums">
+              </div>
+            </div>
+
+            <!-- 4. Random Audit -->
+            <div class="bg-light-surface-container-low rounded p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Выборочный аудит</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Контроль качества</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Доля автоматически согласованных заявок, принудительно направляемых на выборочную проверку модератором.
+              </p>
+              <div class="flex items-center gap-gutter-md pt-gutter-xs">
+                <label for="aud-range" class="font-label text-label-md text-light-on-surface shrink-0">Процент аудита (%)</label>
+                <input id="aud-range" type="range" min="0" max="50" step="1" value="5" class="flex-1 accent-light-primary">
+                <input id="aud-num" type="number" min="0" max="50" step="1" value="5" class="w-20 px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface tabular-nums">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm">
+              <span id="save-status" class="font-label text-label-md text-success hidden" role="status">Настройки применены к Decision Engine</span>
+              <button type="submit" class="ml-auto px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Сохранить настройки</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Right: Per-category Overrides (5 cols) -->
+          <section class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Пороги по категориям</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Переопределение глобальных значений для чувствительных категорий заданий.
+            </p>
+
+            <div class="divide-y divide-light-surface-container-high">
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Экология</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">L1: 0.90 · L2: 0.88</span>
+              </div>
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Волонтёрство</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">L1: 0.94 · L2: 0.92</span>
+              </div>
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Спорт</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">L1: 0.92 · L2: 0.90</span>
+              </div>
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Городская среда</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">По умолчанию</span>
+              </div>
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Опросы</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">L1: 0.85 · L2: 0.85</span>
+              </div>
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Культура</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">По умолчанию</span>
+              </div>
+            </div>
+          </section>
+
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function bindPair(rangeId, numId) {
+        const r = document.getElementById(rangeId);
+        const n = document.getElementById(numId);
+        r.addEventListener('input', () => { n.value = r.value; });
+        n.addEventListener('input', () => { r.value = n.value; });
+      }
+      bindPair('sim-range', 'sim-num');
+      bindPair('app-range', 'app-num');
+      bindPair('rej-range', 'rej-num');
+      bindPair('aud-range', 'aud-num');
+
+      document.getElementById('automation-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('save-status').classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

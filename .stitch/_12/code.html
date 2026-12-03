@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лидеры добрых дел — Город говорит спасибо</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-light-surface pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../community-feed/CommunityFeed.html" aria-label="Назад в ленту" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        </a>
+        <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Лидеры добрых дел</h1>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-lg pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Period & District Controls -->
+      <section aria-label="Фильтры рейтинга" class="flex flex-col gap-gutter-sm">
+        <div class="grid grid-cols-2 rounded bg-light-surface-container-low p-gutter-xs border border-light-outline-variant" role="tablist">
+          <button type="button" id="tab-month" role="tab" aria-selected="true" class="py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md">За месяц</button>
+          <button type="button" id="tab-alltime" role="tab" aria-selected="false" class="py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md">За всё время</button>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="sr-only">Фильтр по району</span>
+          <select id="lb-district" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <option value="all" selected>Все районы Казани</option>
+            <option value="Вахитовский">Вахитовский район</option>
+            <option value="Ново-Савиновский">Ново-Савиновский район</option>
+            <option value="Приволжский">Приволжский район</option>
+          </select>
+        </label>
+      </section>
+
+      <!-- Top 10 List -->
+      <section aria-label="Топ-10 участников" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <ul id="leaderboard-list" class="divide-y divide-light-surface-container-high">
+          <!-- Populated cleanly via inline script so both Month and All-time work -->
+        </ul>
+      </section>
+
+      <!-- Pinned Current User Row (Shown when user is outside top 10) -->
+      <section id="pinned-user-row" class="hidden bg-light-surface-container-low border border-light-primary rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="w-6 text-center font-mono text-mono-md text-light-primary tabular-nums shrink-0" data-design-text-token="mono-md">14</span>
+          <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">АХ</div>
+          <div class="min-w-0">
+            <p class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Вы (Айгуль Х.)</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Вахитовский · 14 дел</p>
+          </div>
+        </div>
+        <span class="font-label text-label-md text-light-primary tabular-nums shrink-0" data-design-text-token="label-md">2 450 XP</span>
+      </section>
+
+      <!-- Unobtrusive Privacy Setting -->
+      <section aria-label="Настройка приватности" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div>
+          <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Участие в публичном рейтинге</p>
+          <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Показывать ваше имя и район другим жителям</p>
+        </div>
+        <label class="inline-flex items-center cursor-pointer shrink-0">
+          <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+          <span class="sr-only">Показывать в рейтинге</span>
+        </label>
+      </section>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation (Shell parity) -->
+    <nav aria-label="Нижняя навигация жителя" class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm py-gutter-sm">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../resident-home/ResidentHome.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Главная</span>
+          </a>
+        </li>
+        <li>
+          <a href="../resident-catalog/ResidentCatalog.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Задания</span>
+          </a>
+        </li>
+        <li>
+          <a href="../community-feed/CommunityFeed.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Сообщество</span>
+          </a>
+        </li>
+        <li>
+          <a href="../resident-rewards/ResidentRewards.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Награды</span>
+          </a>
+        </li>
+        <li>
+          <a href="../personal-impact/PersonalImpact.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Мой вклад</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const monthData = [
+        { rank: 1, initials: 'ТГ', name: 'Тимур Галимов', district: 'Вахитовский', xp: '980 XP', tasks: 5 },
+        { rank: 2, initials: 'ЕС', name: 'Елена Смирнова', district: 'Ново-Савиновский', xp: '910 XP', tasks: 4 },
+        { rank: 3, initials: 'РМ', name: 'Руслан Минниханов', district: 'Приволжский', xp: '840 XP', tasks: 4 },
+        { rank: 4, initials: 'ДК', name: 'Динара Каримова', district: 'Вахитовский', xp: '790 XP', tasks: 4 },
+        { rank: 5, initials: 'АВ', name: 'Артём Волков', district: 'Приволжский', xp: '720 XP', tasks: 3 },
+        { rank: 6, initials: 'ЛН', name: 'Лейсан Нуриева', district: 'Ново-Савиновский', xp: '680 XP', tasks: 3 },
+        { rank: 7, initials: 'ИС', name: 'Илья Соколов', district: 'Вахитовский', xp: '640 XP', tasks: 3 },
+        { rank: 8, initials: 'АХ', name: 'Айгуль Хайруллина (Вы)', district: 'Вахитовский', xp: '610 XP', tasks: 3, isMe: true },
+        { rank: 9, initials: 'МЗ', name: 'Марат Закиров', district: 'Приволжский', xp: '550 XP', tasks: 2 },
+        { rank: 10, initials: 'ОИ', name: 'Ольга Иванова', district: 'Ново-Савиновский', xp: '510 XP', tasks: 2 }
+      ];
+
+      const allTimeData = [
+        { rank: 1, initials: 'ЕС', name: 'Елена Смирнова', district: 'Ново-Савиновский', xp: '5 420 XP', tasks: 29 },
+        { rank: 2, initials: 'ТГ', name: 'Тимур Галимов', district: 'Вахитовский', xp: '4 890 XP', tasks: 26 },
+        { rank: 3, initials: 'ДК', name: 'Динара Каримова', district: 'Вахитовский', xp: '4 310 XP', tasks: 23 },
+        { rank: 4, initials: 'РМ', name: 'Руслан Минниханов', district: 'Приволжский', xp: '3 950 XP', tasks: 21 },
+        { rank: 5, initials: 'АВ', name: 'Артём Волков', district: 'Приволжский', xp: '3 620 XP', tasks: 19 },
+        { rank: 6, initials: 'ЛН', name: 'Лейсан Нуриева', district: 'Ново-Савиновский', xp: '3 410 XP', tasks: 18 },
+        { rank: 7, initials: 'ИС', name: 'Илья Соколов', district: 'Вахитовский', xp: '3 180 XP', tasks: 17 },
+        { rank: 8, initials: 'МЗ', name: 'Марат Закиров', district: 'Приволжский', xp: '2 990 XP', tasks: 16 },
+        { rank: 9, initials: 'ОИ', name: 'Ольга Иванова', district: 'Ново-Савиновский', xp: '2 810 XP', tasks: 15 },
+        { rank: 10, initials: 'КП', name: 'Камиль Петров', district: 'Вахитовский', xp: '2 640 XP', tasks: 15 }
+      ];
+
+      let currentPeriod = 'month';
+      const listEl = document.getElementById('leaderboard-list');
+      const pinnedEl = document.getElementById('pinned-user-row');
+      const distSelect = document.getElementById('lb-district');
+
+      function medalBadge(rank) {
+        if (rank === 1) return '<span class="w-6 h-6 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center font-label text-label-sm shrink-0">1</span>';
+        if (rank === 2) return '<span class="w-6 h-6 rounded-full bg-light-surface-container-high text-light-on-surface flex items-center justify-center font-label text-label-sm shrink-0">2</span>';
+        if (rank === 3) return '<span class="w-6 h-6 rounded-full bg-light-tertiary-container text-light-on-tertiary-container flex items-center justify-center font-label text-label-sm shrink-0">3</span>';
+        return '<span class="w-6 text-center font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">' + rank + '</span>';
+      }
+
+      function render() {
+        const data = currentPeriod === 'month' ? monthData : allTimeData;
+        const dist = distSelect.value;
+        const filtered = dist === 'all' ? data : data.filter((r) => r.district === dist);
+
+        listEl.innerHTML = filtered.map((row) => {
+          const rowBg = row.isMe ? 'bg-light-surface-container-low' : '';
+          const avatarBg = row.isMe ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-high text-light-on-surface';
+          return '<li class="p-gutter-md flex items-center justify-between gap-gutter-sm ' + rowBg + '">' +
+            '<div class="flex items-center gap-gutter-sm min-w-0">' +
+              medalBadge(row.rank) +
+              '<div class="w-9 h-9 rounded-full ' + avatarBg + ' flex items-center justify-center font-label text-label-sm shrink-0">' + row.initials + '</div>' +
+              '<div class="min-w-0">' +
+                '<p class="font-label text-label-lg text-light-on-surface truncate">' + row.name + '</p>' +
+                '<p class="font-label text-label-sm text-light-on-surface-variant">' + row.district + ' · ' + row.tasks + ' дел</p>' +
+              '</div>' +
+            '</div>' +
+            '<span class="font-label text-label-md text-light-primary tabular-nums shrink-0">' + row.xp + '</span>' +
+          '</li>';
+        }).join('');
+
+        if (currentPeriod === 'alltime') {
+          pinnedEl.classList.remove('hidden');
+        } else {
+          pinnedEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('tab-month').addEventListener('click', function () {
+        currentPeriod = 'month';
+        this.className = 'py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md';
+        document.getElementById('tab-alltime').className = 'py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md';
+        render();
+      });
+
+      document.getElementById('tab-alltime').addEventListener('click', function () {
+        currentPeriod = 'alltime';
+        this.className = 'py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md';
+        document.getElementById('tab-month').className = 'py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md';
+        render();
+      });
+
+      distSelect.addEventListener('change', render);
+      render();
+    })();
+  </script>
+
+
+</body></html>
