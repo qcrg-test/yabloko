@@ -21,7 +21,7 @@
 | POST /tasks, PATCH /tasks/{id} | организатор | Поля TaskInput; PATCH отправляет полную форму черновика или новой редакции |
 | POST /tasks/{id}/submit | владелец | `{version_id}` → задача |
 | GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. `organizer_name` берётся из профиля организатора, `similarity` и `risk_verdict` — из фактического результата L1/L2 при его наличии. |
-| POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason?}`, где `reason` — необязательный комментарий. Действия `approve`, `return`, `reject`. |
+| POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason?}`, где `reason` — необязательный комментарий. Действия `approve`, `reject`. Отклонённую заявку можно исправить и отправить новой редакцией. |
 | PATCH /moderation/tasks/{id}/event | модератор | `{version_id,description,location,starts_at,ends_at,schedule?,report_due_at?}` → согласованная новая редакция опубликованного мероприятия с уведомлением записанным жителям. |
 | POST /tasks/{id}/participations | житель | → Participation, повтор возвращает существующую запись |
 | GET /me/notifications?before={id} | житель | `{items,unread,next_before?}`. Событие содержит `id,task_id,kind,title,body,created_at,read`. |

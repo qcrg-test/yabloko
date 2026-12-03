@@ -818,6 +818,7 @@
           <div class="card-top"><h3>{task.title}</h3><span class="badge">{verificationStatus(task)}</span></div>
           <p class="metadata"><Icon name="pin" size={16} />{task.location} · {task.points} баллов</p>
           {#if task.decision?.reason}<p class="subtle">{task.decision.reason}</p>{/if}
+          {#if task.status === 'REJECTED'}<p class="subtle">Заявку можно исправить и отправить повторно.</p>{/if}
           <div class="actions card-actions">
           {#if ['DRAFT', 'CHANGES_REQUESTED', 'REJECTED'].includes(task.status)}
             <button onclick={() => edit(task)} disabled={busy}>Редактировать</button>
@@ -980,7 +981,12 @@
       {/if}
       {:else if page === 'review' && activeReviewTask}
         {@const task = activeReviewTask}
-        <div class="actions"><button onclick={() => navigate('queue')}>К очереди</button></div>
+        <div class="actions">
+          <button class="status-link back-link" onclick={() => navigate('queue')}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            К очереди
+          </button>
+        </div>
         <div class="review-layout">
           <div class="stack">
             <article>
@@ -1015,7 +1021,7 @@
                 <label>Комментарий <textarea bind:value={reason} placeholder={pendingStatuses.includes(task.status) ? 'Необязательно' : 'Обязателен для аудита или отмены'}></textarea></label>
                 <div class="actions">
                   {#if pendingStatuses.includes(task.status)}
-                    {#each [['approve', 'Опубликовать'], ['return', 'Вернуть'], ['reject', 'Отклонить']].filter(([action]) => action !== 'approve' || task.decision?.rule_id !== 'DEMO_PROHIBITED_CATEGORY') as [action, label]}
+                    {#each [['approve', 'Принять'], ['reject', 'Отклонить']].filter(([action]) => action !== 'approve' || task.decision?.rule_id !== 'DEMO_PROHIBITED_CATEGORY') as [action, label]}
                       <button class:primary={action === 'approve'} onclick={() => decideTask(task, 'decision', action)} disabled={busy}>{label}</button>
                     {/each}
                   {:else}

@@ -202,7 +202,7 @@ func (s Store) SubmitTask(ctx context.Context, actor Account, id, version int64)
 }
 
 func (s Store) DecideTask(ctx context.Context, actor Account, id, version int64, action, reason string) (task Task, err error) {
-	outcome := map[string]string{"approve": "PUBLISHED", "return": "CHANGES_REQUESTED", "reject": "REJECTED"}[action]
+	outcome := map[string]string{"approve": "PUBLISHED", "reject": "REJECTED"}[action]
 	reason = strings.TrimSpace(reason)
 	if outcome == "" || len(reason) > 2000 {
 		return task, ErrInvalid
