@@ -299,21 +299,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </section>
 
-          <!-- Latest Report Review Result & Organizer Comment (No internal moderation history) -->
+          <!-- Latest Report Status (Understandable resident states only, no technical traces) -->
           <section aria-labelledby="report-result-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
             <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <h2 id="report-result-heading" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Результат проверки отчёта</h2>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Требуется доработка</span>
+              <h2 id="report-result-heading" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Статус отчёта</h2>
+              <span id="resident-report-badge" class="px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0">Отчёт отклонён</span>
             </div>
-            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant">Комментарий организатора (Марат Ахметов)</span>
-              <p class="font-body text-body-md text-light-on-surface">
-                Пожалуйста, добавьте фотографию собранных мешков у опоры №4 — после этого начислим 25 баллов.
+
+            <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Состояния отчёта">
+              <button type="button" data-rstate="sent" class="rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Отчёт отправлен</button>
+              <button type="button" data-rstate="checking" class="rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Отчёт проверяется</button>
+              <button type="button" data-rstate="accepted" class="rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Отчёт принят</button>
+              <button type="button" data-rstate="manual" class="rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Требуется ручная проверка</button>
+              <button type="button" data-rstate="rejected" class="rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm">Отчёт отклонён</button>
+            </div>
+
+            <div id="resident-report-body" class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span id="resident-report-subtitle" class="font-label text-label-sm text-light-on-surface-variant">Комментарий организатора (Марат Ахметов)</span>
+              <p id="resident-report-text" class="font-body text-body-md text-light-on-surface">
+                На фотографиях не видно собранных мешков на точке сбора. Добавьте фото результата у опоры №4 и отправьте отчёт повторно.
               </p>
             </div>
-            <div class="flex items-center justify-between gap-gutter-md">
-              <span class="font-label text-label-md text-light-on-surface-variant">К начислению после проверки: <strong class="text-light-primary tabular-nums">25 баллов</strong></span>
-              <a href="#upload-heading" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors">Исправить отчёт</a>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <span id="resident-report-reward" class="font-label text-label-md text-light-on-surface-variant">Вознаграждение после принятия: <strong class="text-light-primary tabular-nums">25 баллов</strong></span>
+              <a id="resident-report-action" href="#upload-heading" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors">Исправить отчёт</a>
             </div>
           </section>
 
@@ -337,11 +347,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
               <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFsHhKPogKVT1OW8MdGZ7HxdE-d_f6rHR0CYmIlFuXEiAwhASu_nJIX_RqcDaV-h9Iz8EJhqg31WW5bKHCU8wIs-WqvDqsm7tCfHScyFMSqK__yWVdV7vCQhLeFqzPTnfiTESUGwGoeirPfK0f0r0ETuQxNtPz2n45z1-YpfNYXXUSwUCNPk2oQ1Uu6D0Xx6hBj_rKcJhE4p8ADF3oRRwjldyoDfDrW0cN-m5s-a80u6vzXik3TeEbCmNqkHU" alt="Фотоотчёт 1" class="w-full h-24 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOBDLJAotkTCRYNs6iv_Wsd2SXIWAg7SfX9J6VJY4-ifAau0lM0eh79HbkqoYJPt7mcIygXbrGvPaDKcE244Eva50YRk4cMjOzLXelGZ1_8xoVtrtkhwH-cjPbFayihvvZGHJPFwMY2c7gGow1-hxm2PcyljCw-82fYyizpAERiwl77IedY4bAoBKlAsVy4HgxVyX_Hko60yzFcXwz5ohWBz_qW2s9MiSCUYhQuhqg3gfPqIMeRIoXAYT8AtE" alt="Фотоотчёт 1" class="w-full h-24 object-cover">
                 <span class="px-gutter-xs py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums truncate">2.4 МБ</span>
               </div>
               <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDUpDLjBxRfvfXZYxJUTDgU6dZXGvX87TkK06u_Uhlx99ZEWpaXvs1H4Yrmuh32uiVbgfK2HVU0v1ymMxD-nF7zqHAW_E9Ul--qDLDRHO2OfHuOmdkOlDH0f-5PWloEz4xxZgzIwzs4LTgxwp2g6i3ns1G8r4gQey6XmgtzJtp78Tplb3nuGWypq1t5W8zaI9s0ncKRXeSUsObJLvLI-6IVZywLT7Fq2-uoq_PfOUww6j4e2-juf1at2MCn" alt="Фотоотчёт 2" class="w-full h-24 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXq0Bw1GrA28TU_jwMhmUWd5rIQ3mR1LS8iB-fx4b-rVkLPZIVLMdGZxho9BH00zSdSIAQ4iFIB6TUFLtha7fPP_BbWYijXbT4sw6hMvM4ycZiBMGNbILGb93bleuNGWgtXk_E1MdUeQ3nRQrJAbxuKxsM2yCZ_5Iyx603jRGkytwhtwMXGsGZtJ5wQjc0LDBzHZa0CrBceCGyLpiMgyZ6dpLYqAXInUhLEpoftBd9JfOAq_fR2TluRRrI" alt="Фотоотчёт 2" class="w-full h-24 object-cover">
                 <span class="px-gutter-xs py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums truncate">1.8 МБ</span>
               </div>
             </div>
@@ -409,6 +419,77 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btn.classList.add('bg-light-secondary', 'hover:opacity-95');
         });
       }
+
+      const rStates = {
+        sent: {
+          label: 'Отчёт отправлен',
+          cls: 'px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm shrink-0',
+          sub: 'Статус доставки',
+          text: 'Ваш отчёт получен и поставлен в очередь на проверку.',
+          reward: 'Вознаграждение после принятия: <strong class="text-light-primary tabular-nums">25 баллов</strong>',
+          showAction: false
+        },
+        checking: {
+          label: 'Отчёт проверяется',
+          cls: 'px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm shrink-0',
+          sub: 'Идёт проверка',
+          text: 'Мы проверяем фотографии и описание выполненной работы. Обычно это занимает до нескольких минут.',
+          reward: 'Вознаграждение после принятия: <strong class="text-light-primary tabular-nums">25 баллов</strong>',
+          showAction: false
+        },
+        accepted: {
+          label: 'Отчёт принят',
+          cls: 'px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0',
+          sub: 'Задание выполнено',
+          text: 'Спасибо за участие! Ваш отчёт подтверждён, баллы уже зачислены на ваш счёт.',
+          reward: 'Начислено вознаграждение: <strong class="text-success tabular-nums">+25 баллов</strong>',
+          showAction: false
+        },
+        manual: {
+          label: 'Требуется ручная проверка',
+          cls: 'px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0',
+          sub: 'Проверка организатором',
+          text: 'Отчёт передан организатору для дополнительной проверки деталей. Уведомим вас о результате.',
+          reward: 'Вознаграждение после принятия: <strong class="text-light-primary tabular-nums">25 баллов</strong>',
+          showAction: false
+        },
+        rejected: {
+          label: 'Отчёт отклонён',
+          cls: 'px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0',
+          sub: 'Комментарий организатора (Марат Ахметов)',
+          text: 'На фотографиях не видно собранных мешков на точке сбора. Добавьте фото результата у опоры №4 и отправьте отчёт повторно.',
+          reward: 'Вознаграждение после принятия: <strong class="text-light-primary tabular-nums">25 баллов</strong>',
+          showAction: true
+        }
+      };
+
+      const rBadge = document.getElementById('resident-report-badge');
+      const rSub = document.getElementById('resident-report-subtitle');
+      const rText = document.getElementById('resident-report-text');
+      const rReward = document.getElementById('resident-report-reward');
+      const rAction = document.getElementById('resident-report-action');
+
+      document.querySelectorAll('.rstate-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const st = rStates[chip.dataset.rstate];
+          if (!st) return;
+          document.querySelectorAll('.rstate-chip').forEach((c) => {
+            const active = c === chip;
+            c.classList.toggle('border-light-primary', active);
+            c.classList.toggle('bg-light-primary', active);
+            c.classList.toggle('text-light-on-primary', active);
+            c.classList.toggle('border-light-outline-variant', !active);
+            c.classList.toggle('bg-light-surface-container-low', !active);
+            c.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          rBadge.textContent = st.label;
+          rBadge.className = st.cls;
+          rSub.textContent = st.sub;
+          rText.textContent = st.text;
+          rReward.innerHTML = st.reward;
+          rAction.classList.toggle('hidden', !st.showAction);
+        });
+      });
     })();
   </script>
 

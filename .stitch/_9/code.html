@@ -243,20 +243,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Left Column: Reports Queue (5 cols) -->
         <section aria-label="Список отчётов" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
-            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Входящие отчёты</h2>
-            <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">3 из 7</span>
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Входящие отчёты</h2>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">6 из 7</span>
+            </div>
+            <div class="flex flex-wrap gap-gutter-xs" aria-label="Статусы проверки">
+              <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">Ожидает проверки</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-info-container text-on-info-container font-label text-label-sm">Автоматическая проверка</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Принят автоматически</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm">Отклонён автоматически</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Требуется ручная проверка</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm">Проверка недоступна</span>
+            </div>
           </div>
 
           <div class="divide-y divide-light-surface-container-high">
             <button type="button" data-report-id="0" class="report-row w-full text-left px-gutter-lg py-gutter-md bg-light-surface-container-low border-l-4 border-light-primary flex flex-col gap-gutter-xs hover:bg-light-surface-container transition-colors duration-state-change">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="font-label text-label-lg text-light-on-surface">Айгуль Хайруллина</span>
-                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Требуется ручная проверка</span>
               </div>
               <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
               <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                <span class="text-success font-label text-label-sm">QR 94 мин · Гео OK</span>
+                <span class="text-warning font-label text-label-sm">Пограничная оценка (0.86)</span>
                 <span>7 дек, 11:49</span>
               </div>
             </button>
@@ -264,11 +274,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" data-report-id="1" class="report-row w-full text-left px-gutter-lg py-gutter-md border-l-4 border-transparent flex flex-col gap-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="font-label text-label-lg text-light-on-surface">Тимур Галимов</span>
-                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap">Отклонено</span>
+                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap">Отклонён автоматически</span>
               </div>
               <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
               <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                <span class="text-warning font-label text-label-sm">QR 62 мин (&lt; 90 мин)</span>
+                <span class="text-light-error font-label text-label-sm">Несоответствие фото · 0.96</span>
                 <span>7 дек, 11:18</span>
               </div>
             </button>
@@ -276,27 +286,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" data-report-id="2" class="report-row w-full text-left px-gutter-lg py-gutter-md border-l-4 border-transparent flex flex-col gap-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="font-label text-label-lg text-light-on-surface">Елена Смирнова</span>
-                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Принято</span>
+                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Принят автоматически</span>
               </div>
               <p class="font-body text-body-md text-light-on-surface-variant">Субботник в парке Горького</p>
               <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                <span class="text-success font-label text-label-sm">QR 110 мин · Гео OK</span>
+                <span class="text-success font-label text-label-sm">Все критерии · 0.94</span>
                 <span>6 дек, 12:05</span>
               </div>
             </button>
+
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <p class="font-label text-label-lg text-light-on-surface truncate">Рустам Мингазов</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap">Автоматическая проверка</span>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <p class="font-label text-label-lg text-light-on-surface truncate">Динара Сабирова</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Субботник в парке Горького</p>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <p class="font-label text-label-lg text-light-on-surface truncate">Камиль Нуриев</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">Проверка недоступна</span>
+            </div>
           </div>
         </section>
 
         <!-- Right Column: Individual Report Cards (7 cols) -->
         <section aria-label="Карточки отчётов участников" class="lg:col-span-7 flex flex-col gap-gutter-lg">
 
-          <!-- Report Card 1: Pending -->
-          <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="pending">
+          <!-- Report Card 1: Требуется ручная проверка (Expanded Verification Results) -->
+          <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="manual">
             <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
               <div class="flex flex-col gap-gutter-xs">
                 <div class="flex flex-wrap items-center gap-gutter-sm">
                   <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Айгуль Хайруллина</h2>
-                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Требуется ручная проверка</span>
                 </div>
                 <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки · +300 баллов</p>
               </div>
@@ -306,25 +340,102 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-gutter-sm">
-              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">QR Check-in/out: 94 мин</span>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Геолокация подтверждена</span>
-            </div>
-
             <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
               Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.
             </p>
 
             <div class="grid grid-cols-2 gap-gutter-md">
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCh1C279wCteff_18MeMYL3-Vtay6BHDIgZCPPfeYzQ6XGmoYgzFUsG6T8uF6ro_lOSqvp8QOdsuARDVVaIpbTWUXnrI1PRcjLVJ7rRr-OGyOZYy77CwXCUeknhU-5v-boWH8QYrVlY8kwefJK1TGihzspbwQBGN6lHCF27v5EYtx3XZE5iWtdB9Y3a3t4w2s2jG9fpg58JuQT-eCcXNpdwm4gRIBDZ6ZotCw4dnYlhMESWQ0VtH2wjt7fF" alt="Фотография результата уборки берега Казанки" class="w-full h-32 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXq0Bw1GrA28TU_jwMhmUWd5rIQ3mR1LS8iB-fx4b-rVkLPZIVLMdGZxho9BH00zSdSIAQ4iFIB6TUFLtha7fPP_BbWYijXbT4sw6hMvM4ycZiBMGNbILGb93bleuNGWgtXk_E1MdUeQ3nRQrJAbxuKxsM2yCZ_5Iyx603jRGkytwhtwMXGsGZtJ5wQjc0LDBzHZa0CrBceCGyLpiMgyZ6dpLYqAXInUhLEpoftBd9JfOAq_fR2TluRRrI" alt="Фотография результата уборки берега Казанки" class="w-full h-32 object-cover">
                 <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">До и после · 11:42</figcaption>
               </figure>
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrATIiGyvScxk5Ju8_wFufX7mnnv4ItXfLx2EnLytkrdWPHgnyIq-uIX9QFllcMMClF7fvJwhbuPJzuDa-ptXTTN2jDkHYSPxNswREH-ADBH-w55zAXaECbASKq4X9MwOI3S8t5EZBLVqI4Z11aMZmMT3DuMRyurHFYHW4HfItDLTZzcUYK36Aw2J-dRh1t0nF2jNt6wdG1vq2AX5EEEehtzmzcSeF8QEbiJUXqNmy07b4bC7gA31LeGNZFt5EQ" alt="Собранные мешки раздельного сбора" class="w-full h-32 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOBDLJAotkTCRYNs6iv_Wsd2SXIWAg7SfX9J6VJY4-ifAau0lM0eh79HbkqoYJPt7mcIygXbrGvPaDKcE244Eva50YRk4cMjOzLXelGZ1_8xoVtrtkhwH-cjPbFayihvvZGHJPFwMY2c7gGow1-hxm2PcyljCw-82fYyizpAERiwl77IedY4bAoBKlAsVy4HgxVyX_Hko60yzFcXwz5ohWBz_qW2s9MiSCUYhQuhqg3gfPqIMeRIoXAYT8AtE" alt="Собранные мешки раздельного сбора" class="w-full h-32 object-cover">
                 <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Раздельный сбор · 11:46</figcaption>
               </figure>
             </div>
+
+            <!-- Compact Verification Summary -->
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-md text-light-on-surface">Сводка интеллектуальной проверки</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0.84 с</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Текстовый отчёт и фотографии подтверждают уборку, но на втором фото не просматривается точка приёма у опоры №4 — оценка модели (0.86) ниже порога автопринятия (0.90).
+              </p>
+            </div>
+
+            <!-- Expandable Verification Results -->
+            <details open class="border border-light-outline-variant rounded-md bg-light-surface-container-lowest">
+              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-lg text-light-primary hover:bg-light-surface-container-low rounded-md">
+                <span>Результаты верификации</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3 агента · 0.84 с</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-md">
+                <!-- Used Agents Analysis (Only agents used for this report) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
+                  <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="font-label text-label-sm text-light-on-surface">Анализ текстового отчёта</span>
+                      <span class="font-mono text-mono-sm text-success tabular-nums">0.91</span>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Указаны объём (3 мешка), фракции и место сдачи.</p>
+                  </div>
+                  <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="font-label text-label-sm text-light-on-surface">Анализ доказательств</span>
+                      <span class="font-mono text-mono-sm text-warning tabular-nums">0.82</span>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant">На фото видны мешки, но опора №4 вне кадра.</p>
+                  </div>
+                  <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="font-label text-label-sm text-light-on-surface">Анализ рисков</span>
+                      <span class="font-mono text-mono-sm text-success tabular-nums">0.12</span>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Дубликаты и следы редактирования не выявлены.</p>
+                  </div>
+                </div>
+
+                <!-- Criteria, Missing Info, Inconsistencies, Evidence Refs -->
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm font-body text-body-md">
+                  <div class="bg-light-surface-container-low rounded p-gutter-sm">
+                    <dt class="font-label text-label-sm text-light-on-surface-variant">Проверенные критерии</dt>
+                    <dd class="text-light-on-surface">Минимум 1 фото (2/1), описание работ, отсутствие дубликатов.</dd>
+                  </div>
+                  <div class="bg-light-surface-container-low rounded p-gutter-sm">
+                    <dt class="font-label text-label-sm text-light-on-surface-variant">Недостающая информация</dt>
+                    <dd class="text-light-on-surface">Не подтверждена привязка второго фото к опоре №4.</dd>
+                  </div>
+                  <div class="bg-light-surface-container-low rounded p-gutter-sm">
+                    <dt class="font-label text-label-sm text-light-on-surface-variant">Обнаруженные несоответствия</dt>
+                    <dd class="text-light-on-surface">Второе фото снято в парковой зоне, а не у берега.</dd>
+                  </div>
+                  <div class="bg-light-surface-container-low rounded p-gutter-sm">
+                    <dt class="font-label text-label-sm text-light-on-surface-variant">Ссылки на доказательства</dt>
+                    <dd class="font-mono text-mono-sm text-light-on-surface">img#1 (kazanka_riverbank), img#2 (park_gorkogo)</dd>
+                  </div>
+                </dl>
+
+                <!-- Scores, Thresholds, Tools, Duration, Final Decision -->
+                <div class="border-t border-light-surface-container-high pt-gutter-sm grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                  <div>
+                    <span class="font-label text-label-sm text-light-on-surface-variant">Оценки агентов (не являются вероятностью) и пороги</span>
+                    <p class="font-mono text-mono-sm text-light-on-surface tabular-nums">Текст 0.91 · Фото 0.82 · Риск 0.12 | Пороги: принятие ≥ 0.90, откл. ≥ 0.95</p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-light-on-surface-variant">История вызовов инструментов</span>
+                    <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">text_criteria_check (120 мс) → photo_evidence_check (480 мс) → risk_duplication_check (240 мс)</p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-t border-light-surface-container-high pt-gutter-sm">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Время обработки: <strong class="font-mono text-mono-sm text-light-on-surface tabular-nums">0.84 с</strong></span>
+                  <span class="font-label text-label-md text-warning">Итоговое решение: Требуется ручная проверка</span>
+                </div>
+              </div>
+            </details>
 
             <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
               <label class="flex flex-col gap-gutter-xs">
@@ -348,13 +459,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </article>
 
-          <!-- Report Card 2: Rejected (own comment textarea + actions) -->
+          <!-- Report Card 2: Отклонён автоматически -->
           <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="rejected">
             <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
               <div class="flex flex-col gap-gutter-xs">
                 <div class="flex flex-wrap items-center gap-gutter-sm">
                   <h2 class="font-headline text-headline-md text-light-on-surface">Тимур Галимов</h2>
-                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap">Отклонено</span>
+                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap">Отклонён автоматически</span>
                 </div>
                 <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки · +300 баллов</p>
               </div>
@@ -364,20 +475,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-gutter-sm">
-              <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm">QR 62 мин (&lt; 90 мин)</span>
-            </div>
-
             <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
               Помогал с сортировкой пластиковых бутылок и выносом мешков к контейнерам.
             </p>
 
             <div class="grid grid-cols-2 gap-gutter-md">
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCh1C279wCteff_18MeMYL3-Vtay6BHDIgZCPPfeYzQ6XGmoYgzFUsG6T8uF6ro_lOSqvp8QOdsuARDVVaIpbTWUXnrI1PRcjLVJ7rRr-OGyOZYy77CwXCUeknhU-5v-boWH8QYrVlY8kwefJK1TGihzspbwQBGN6lHCF27v5EYtx3XZE5iWtdB9Y3a3t4w2s2jG9fpg58JuQT-eCcXNpdwm4gRIBDZ6ZotCw4dnYlhMESWQ0VtH2wjt7fF" alt="Фотография участка берега" class="w-full h-32 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXq0Bw1GrA28TU_jwMhmUWd5rIQ3mR1LS8iB-fx4b-rVkLPZIVLMdGZxho9BH00zSdSIAQ4iFIB6TUFLtha7fPP_BbWYijXbT4sw6hMvM4ycZiBMGNbILGb93bleuNGWgtXk_E1MdUeQ3nRQrJAbxuKxsM2yCZ_5Iyx603jRGkytwhtwMXGsGZtJ5wQjc0LDBzHZa0CrBceCGyLpiMgyZ6dpLYqAXInUhLEpoftBd9JfOAq_fR2TluRRrI" alt="Фотография участка берега" class="w-full h-32 object-cover">
                 <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Участок у дамбы · 11:10</figcaption>
               </figure>
             </div>
+
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Сводка интеллектуальной проверки</span>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Приложенное фото не содержит результата уборки (мешков или очищенной зоны). Превышен порог автоматического отклонения (0.96 ≥ 0.95).
+              </p>
+            </div>
+
+            <details class="border border-light-outline-variant rounded-md bg-light-surface-container-lowest">
+              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-lg text-light-primary hover:bg-light-surface-container-low rounded-md">
+                <span>Результаты верификации</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 агента · 0.52 с</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm font-body text-body-md">
+                <p class="text-light-on-surface-variant">Использованные агенты: Анализ текста (0.85), Анализ доказательств (0.96 несоответствие). Порог автоотклонения: 0.95. Инструменты: text_criteria_check (110 мс) → photo_evidence_check (410 мс).</p>
+                <p class="font-label text-label-md text-light-error">Итоговое решение: Отклонён автоматически</p>
+              </div>
+            </details>
 
             <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
               <label class="flex flex-col gap-gutter-xs">
@@ -401,13 +526,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </article>
 
-          <!-- Report Card 3: Accepted (read-only saved comment if present) -->
+          <!-- Report Card 3: Принят автоматически -->
           <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="accepted">
             <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
               <div class="flex flex-col gap-gutter-xs">
                 <div class="flex flex-wrap items-center gap-gutter-sm">
                   <h2 class="font-headline text-headline-md text-light-on-surface">Елена Смирнова</h2>
-                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Принято</span>
+                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Принят автоматически</span>
                 </div>
                 <p class="font-body text-body-md text-light-on-surface-variant">Субботник в парке Горького · +250 баллов</p>
               </div>
@@ -417,29 +542,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-gutter-sm">
-              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">QR Check-in/out: 110 мин</span>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Геолокация подтверждена</span>
-            </div>
-
             <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
               Убрана центральная аллея и высажены кустарники согласно плану.
             </p>
 
             <div class="grid grid-cols-2 gap-gutter-md">
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrATIiGyvScxk5Ju8_wFufX7mnnv4ItXfLx2EnLytkrdWPHgnyIq-uIX9QFllcMMClF7fvJwhbuPJzuDa-ptXTTN2jDkHYSPxNswREH-ADBH-w55zAXaECbASKq4X9MwOI3S8t5EZBLVqI4Z11aMZmMT3DuMRyurHFYHW4HfItDLTZzcUYK36Aw2J-dRh1t0nF2jNt6wdG1vq2AX5EEEehtzmzcSeF8QEbiJUXqNmy07b4bC7gA31LeGNZFt5EQ" alt="Высадка кустарников в парке Горького" class="w-full h-32 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOBDLJAotkTCRYNs6iv_Wsd2SXIWAg7SfX9J6VJY4-ifAau0lM0eh79HbkqoYJPt7mcIygXbrGvPaDKcE244Eva50YRk4cMjOzLXelGZ1_8xoVtrtkhwH-cjPbFayihvvZGHJPFwMY2c7gGow1-hxm2PcyljCw-82fYyizpAERiwl77IedY4bAoBKlAsVy4HgxVyX_Hko60yzFcXwz5ohWBz_qW2s9MiSCUYhQuhqg3gfPqIMeRIoXAYT8AtE" alt="Высадка кустарников в парке Горького" class="w-full h-32 object-cover">
                 <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Центральная аллея · 11:58</figcaption>
               </figure>
             </div>
 
-            <!-- Read-only Saved Comment -->
-            <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant">Комментарий организатора</span>
-              <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md">
-                Спасибо за аккуратную высадку саженцев и подробный фотоотчёт!
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Сводка интеллектуальной проверки</span>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Отчёт соответствует всем критериям задания (оценка модели 0.94 ≥ 0.90). Баллы начислены автоматически.
               </p>
             </div>
+
+            <details class="border border-light-outline-variant rounded-md bg-light-surface-container-lowest">
+              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-lg text-light-primary hover:bg-light-surface-container-low rounded-md">
+                <span>Результаты верификации</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 агента · 0.61 с</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm font-body text-body-md">
+                <p class="text-light-on-surface-variant">Использованные агенты: Анализ текста (0.95), Анализ доказательств (0.93). Порог автопринятия: 0.90. Инструменты: text_criteria_check (140 мс) → photo_evidence_check (470 мс).</p>
+                <p class="font-label text-label-md text-success">Итоговое решение: Принят автоматически</p>
+              </div>
+            </details>
           </article>
 
         </section>

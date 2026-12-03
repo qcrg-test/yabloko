@@ -287,6 +287,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </section>
 
+        <!-- Resident Report Status (Understandable states only, no technical traces) -->
+        <section aria-labelledby="mobile-report-status-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 id="mobile-report-status-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Статус отчёта</h3>
+            <span id="m-report-badge" class="px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0">Отчёт отклонён</span>
+          </div>
+          <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Состояния отчёта">
+            <button type="button" data-rstate="sent" class="m-rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Отчёт отправлен</button>
+            <button type="button" data-rstate="checking" class="m-rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Отчёт проверяется</button>
+            <button type="button" data-rstate="accepted" class="m-rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Отчёт принят</button>
+            <button type="button" data-rstate="manual" class="m-rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Требуется ручная проверка</button>
+            <button type="button" data-rstate="rejected" class="m-rstate-chip px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm">Отчёт отклонён</button>
+          </div>
+          <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <p id="m-report-text" class="font-body text-body-md text-light-on-surface">
+              На фотографиях не видно собранных мешков на точке сбора. Добавьте фото результата и отправьте отчёт повторно.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span id="m-report-reward" class="font-label text-label-md text-light-on-surface-variant">Награда: <strong class="text-light-primary tabular-nums">25 баллов</strong></span>
+            <a id="m-report-action" href="#upload-heading" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors">Исправить отчёт</a>
+          </div>
+        </section>
+
         <!-- Task Completion & Photo Upload Area -->
         <section aria-labelledby="upload-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <div class="flex items-center justify-between gap-gutter-sm">
@@ -319,7 +343,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div id="photo-grid" class="grid grid-cols-3 gap-gutter-sm">
             <!-- Thumbnail 1 -->
             <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFsHhKPogKVT1OW8MdGZ7HxdE-d_f6rHR0CYmIlFuXEiAwhASu_nJIX_RqcDaV-h9Iz8EJhqg31WW5bKHCU8wIs-WqvDqsm7tCfHScyFMSqK__yWVdV7vCQhLeFqzPTnfiTESUGwGoeirPfK0f0r0ETuQxNtPz2n45z1-YpfNYXXUSwUCNPk2oQ1Uu6D0Xx6hBj_rKcJhE4p8ADF3oRRwjldyoDfDrW0cN-m5s-a80u6vzXik3TeEbCmNqkHU" alt="Загруженное фото 1" class="w-full h-20 object-cover">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOBDLJAotkTCRYNs6iv_Wsd2SXIWAg7SfX9J6VJY4-ifAau0lM0eh79HbkqoYJPt7mcIygXbrGvPaDKcE244Eva50YRk4cMjOzLXelGZ1_8xoVtrtkhwH-cjPbFayihvvZGHJPFwMY2c7gGow1-hxm2PcyljCw-82fYyizpAERiwl77IedY4bAoBKlAsVy4HgxVyX_Hko60yzFcXwz5ohWBz_qW2s9MiSCUYhQuhqg3gfPqIMeRIoXAYT8AtE" alt="Загруженное фото 1" class="w-full h-20 object-cover">
               <button type="button" aria-label="Удалить фотографию 1" class="btn-remove-photo absolute top-1 right-1 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center hover:opacity-90">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
               </button>
@@ -328,7 +352,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <!-- Thumbnail 2 -->
             <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDUpDLjBxRfvfXZYxJUTDgU6dZXGvX87TkK06u_Uhlx99ZEWpaXvs1H4Yrmuh32uiVbgfK2HVU0v1ymMxD-nF7zqHAW_E9Ul--qDLDRHO2OfHuOmdkOlDH0f-5PWloEz4xxZgzIwzs4LTgxwp2g6i3ns1G8r4gQey6XmgtzJtp78Tplb3nuGWypq1t5W8zaI9s0ncKRXeSUsObJLvLI-6IVZywLT7Fq2-uoq_PfOUww6j4e2-juf1at2MCn" alt="Загруженное фото 2" class="w-full h-20 object-cover">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXq0Bw1GrA28TU_jwMhmUWd5rIQ3mR1LS8iB-fx4b-rVkLPZIVLMdGZxho9BH00zSdSIAQ4iFIB6TUFLtha7fPP_BbWYijXbT4sw6hMvM4ycZiBMGNbILGb93bleuNGWgtXk_E1MdUeQ3nRQrJAbxuKxsM2yCZ_5Iyx603jRGkytwhtwMXGsGZtJ5wQjc0LDBzHZa0CrBceCGyLpiMgyZ6dpLYqAXInUhLEpoftBd9JfOAq_fR2TluRRrI" alt="Загруженное фото 2" class="w-full h-20 object-cover">
               <button type="button" aria-label="Удалить фотографию 2" class="btn-remove-photo absolute top-1 right-1 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center hover:opacity-90">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
               </button>
@@ -456,6 +480,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.querySelectorAll('.btn-remove-photo').forEach((btn) => {
         btn.addEventListener('click', () => {
           btn.parentElement.remove();
+        });
+      });
+
+      const mStates = {
+        sent: { label: 'Отчёт отправлен', cls: 'px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm shrink-0', text: 'Ваш отчёт получен и поставлен в очередь на проверку.', reward: 'Награда: <strong class="text-light-primary tabular-nums">25 баллов</strong>', showAction: false },
+        checking: { label: 'Отчёт проверяется', cls: 'px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm shrink-0', text: 'Мы проверяем фотографии и описание выполненной работы.', reward: 'Награда: <strong class="text-light-primary tabular-nums">25 баллов</strong>', showAction: false },
+        accepted: { label: 'Отчёт принят', cls: 'px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0', text: 'Отчёт подтверждён! Баллы уже зачислены на ваш счёт.', reward: 'Начислено: <strong class="text-success tabular-nums">+25 баллов</strong>', showAction: false },
+        manual: { label: 'Требуется ручная проверка', cls: 'px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0', text: 'Отчёт передан организатору для дополнительной проверки.', reward: 'Награда: <strong class="text-light-primary tabular-nums">25 баллов</strong>', showAction: false },
+        rejected: { label: 'Отчёт отклонён', cls: 'px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0', text: 'На фотографиях не видно собранных мешков на точке сбора. Добавьте фото результата и отправьте отчёт повторно.', reward: 'Награда: <strong class="text-light-primary tabular-nums">25 баллов</strong>', showAction: true }
+      };
+      const mBadge = document.getElementById('m-report-badge');
+      const mText = document.getElementById('m-report-text');
+      const mReward = document.getElementById('m-report-reward');
+      const mAction = document.getElementById('m-report-action');
+      document.querySelectorAll('.m-rstate-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const st = mStates[chip.dataset.rstate];
+          if (!st) return;
+          document.querySelectorAll('.m-rstate-chip').forEach((c) => {
+            const active = c === chip;
+            c.classList.toggle('border-light-primary', active);
+            c.classList.toggle('bg-light-primary', active);
+            c.classList.toggle('text-light-on-primary', active);
+            c.classList.toggle('border-light-outline-variant', !active);
+            c.classList.toggle('bg-light-surface-container-low', !active);
+            c.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          mBadge.textContent = st.label;
+          mBadge.className = st.cls;
+          mText.textContent = st.text;
+          mReward.innerHTML = st.reward;
+          mAction.classList.toggle('hidden', !st.showAction);
         });
       });
     })();

@@ -436,6 +436,77 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </section>
 
+          <!-- 4. Intelligent Report Verification -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">4. Автоматическая проверка отчётов</h2>
+              <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                <input id="chk-ai-verify" type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Использовать интеллектуальную проверку</span>
+              </label>
+            </div>
+
+            <div id="ai-verify-panel" class="flex flex-col gap-gutter-md border-t border-light-surface-container-high pt-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Режим проверки</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                  <label class="bg-light-surface-container-low rounded p-gutter-md flex items-start gap-gutter-sm cursor-pointer border border-light-outline-variant">
+                    <input type="radio" name="verify-mode" value="recommend" class="mt-0.5 border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <div>
+                      <p class="font-label text-label-lg text-light-on-surface">Рекомендации организатору</p>
+                      <p class="font-body text-body-md text-light-on-surface-variant">Система готовит разбор, решение принимает организатор.</p>
+                    </div>
+                  </label>
+                  <label class="bg-light-surface-container-low rounded p-gutter-md flex items-start gap-gutter-sm cursor-pointer border border-light-primary">
+                    <input type="radio" name="verify-mode" value="auto" checked class="mt-0.5 border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <div>
+                      <p class="font-label text-label-lg text-light-on-surface">Автоматическое принятие</p>
+                      <p class="font-body text-body-md text-light-on-surface-variant">Отчёты выше порога принимаются автоматически.</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+                  Критерии проверки <span class="text-light-error" aria-hidden="true">*</span>
+                </span>
+                <textarea id="input-verify-criteria" rows="3" required placeholder="Опишите, каким требованиям должен соответствовать отчёт участника" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">Участник должен прикрепить минимум 1 фото посадки саженцев или убранного участка и описать выполненную работу.</textarea>
+                <span class="field-error hidden font-label text-label-sm text-light-error">Укажите критерии проверки отчёта</span>
+              </label>
+
+              <!-- Threshold Settings for Automatic Mode -->
+              <div id="auto-thresholds-panel" class="bg-light-surface-container-low rounded-md p-gutter-lg flex flex-col gap-gutter-md border border-light-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <label for="input-accept-threshold" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Порог автоматического принятия</label>
+                    <input id="input-accept-threshold" type="number" min="0.50" max="1.00" step="0.01" value="0.90" class="w-24 px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface text-right tabular-nums">
+                  </div>
+                  <input id="slider-accept-threshold" type="range" min="0.50" max="1.00" step="0.01" value="0.90" aria-label="Слайдер порога автоматического принятия" class="w-full accent-light-primary">
+                </div>
+
+                <div class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-sm">
+                  <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                    <input id="chk-auto-reject" type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Разрешить автоматическое отклонение</span>
+                  </label>
+
+                  <div id="auto-reject-panel" class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                      <label for="input-reject-threshold" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Порог автоматического отклонения</label>
+                      <input id="input-reject-threshold" type="number" min="0.50" max="1.00" step="0.01" value="0.95" class="w-24 px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface text-right tabular-nums">
+                    </div>
+                    <input id="slider-reject-threshold" type="range" min="0.50" max="1.00" step="0.01" value="0.95" aria-label="Слайдер порога автоматического отклонения" class="w-full accent-light-primary">
+                  </div>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Неоднозначные отчёты и случаи недостаточного количества доказательств передаются организатору
+              </p>
+            </div>
+          </section>
+
           <!-- Submit Bar -->
           <div class="flex flex-wrap items-center justify-between gap-gutter-md">
             <button type="button" id="btn-save-draft" class="px-gutter-lg py-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">
@@ -639,6 +710,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         status.className = 'font-label text-label-md text-success';
         status.classList.remove('hidden');
       });
+
+      // Intelligent Report Verification handlers
+      const chkAiVerify = document.getElementById('chk-ai-verify');
+      const aiVerifyPanel = document.getElementById('ai-verify-panel');
+      const inputCriteria = document.getElementById('input-verify-criteria');
+      const autoThresholdsPanel = document.getElementById('auto-thresholds-panel');
+      const chkAutoReject = document.getElementById('chk-auto-reject');
+      const autoRejectPanel = document.getElementById('auto-reject-panel');
+      const inputAcc = document.getElementById('input-accept-threshold');
+      const sliderAcc = document.getElementById('slider-accept-threshold');
+      const inputRej = document.getElementById('input-reject-threshold');
+      const sliderRej = document.getElementById('slider-reject-threshold');
+
+      if (chkAiVerify && aiVerifyPanel) {
+        chkAiVerify.addEventListener('change', () => {
+          const on = chkAiVerify.checked;
+          aiVerifyPanel.classList.toggle('hidden', !on);
+          if (inputCriteria) inputCriteria.required = on;
+        });
+      }
+
+      document.querySelectorAll('input[name="verify-mode"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          if (autoThresholdsPanel) {
+            autoThresholdsPanel.classList.toggle('hidden', radio.value !== 'auto' || !radio.checked);
+          }
+        });
+      });
+
+      if (chkAutoReject && autoRejectPanel) {
+        chkAutoReject.addEventListener('change', () => {
+          autoRejectPanel.classList.toggle('hidden', !chkAutoReject.checked);
+        });
+      }
+
+      function syncPair(numEl, rangeEl) {
+        if (!numEl || !rangeEl) return;
+        numEl.addEventListener('input', () => { rangeEl.value = numEl.value; });
+        rangeEl.addEventListener('input', () => { numEl.value = Number(rangeEl.value).toFixed(2); });
+      }
+      syncPair(inputAcc, sliderAcc);
+      syncPair(inputRej, sliderRej);
     })();
   </script>
 
