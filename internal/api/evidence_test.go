@@ -200,6 +200,12 @@ func TestMixedVerification(t *testing.T) {
 	if points["balance"] != 25 {
 		t.Fatalf("points=%v", points)
 	}
+	var contribution core.Contribution
+	call(resident, "GET", "/me/contribution", nil, 200, &contribution)
+	if contribution.TimeSeconds != 60 || contribution.Completed != 1 || contribution.XP != 25 ||
+		len(contribution.Categories) != 1 || contribution.Categories[0].TimeSeconds != 60 {
+		t.Fatalf("confirmed attendance totals: %+v", contribution)
+	}
 	call(organizer, "POST", organizerPath+"/cancel", action{VersionID: task.VersionID, Reason: "Площадка закрылась"}, 200, nil)
 	call(resident, "GET", taskPath, nil, 404, nil)
 	call(resident, "GET", "/me/points", nil, 200, &points)

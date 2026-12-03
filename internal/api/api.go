@@ -130,6 +130,9 @@ func New(store core.Store, demo bool) http.Handler {
 		r.Post("/participations/{id}/review", s.require("organizer", withInput(func(r *http.Request, a core.Account, id int64, in action) (core.Participation, error) {
 			return store.Review(r.Context(), a.ID, id, in.Action, in.Reason)
 		})))
+		r.Get("/me/contribution", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			respond(w, values(store.Contribution(r.Context(), a.ID)))
+		}))
 		r.Get("/me/points", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			balance, err := store.Balance(r.Context(), a.ID)
 			respond(w, reply{map[string]int64{"balance": balance}, err})

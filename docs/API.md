@@ -28,6 +28,7 @@
 | GET /organizer/tasks/{id}/participations | организатор | Очередь своего задания |
 | POST /participations/{id}/review | организатор | `{action,reason}`; action: `approve`, `return`, `reject` |
 | GET /me/points | житель | `{balance}` |
+| GET /me/contribution | житель | `{balance,earned,spent,completed,rewards,time_seconds,xp,categories}` |
 | GET /rewards | житель | Массив `{id,name,price,stock}` |
 | POST /rewards/{id}/redeem | житель | `{idempotency_key}` → Redemption. Ключ привязан к жителю, повтор с другой наградой даёт 409. |
 | GET /me/redemptions | житель | Массив Redemption |
@@ -282,3 +283,5 @@ CREATE TABLE app_secrets (
 ```
 
 Миграция [00006_moderation_trace.sql](../internal/storage/migrations/00006_moderation_trace.sql) сохраняет фактически выполненные проверки L0, версию политики и проверки, пропущенные после блокирующего правила.
+
+Представление [00007_confirmed_time.sql](../internal/storage/migrations/00007_confirmed_time.sql) суммирует фактические пары QR-входа и выхода подтверждённых участий. Вклад учитывает положительные начисления как XP. Обмен баллов уменьшает баланс, XP сохраняется.

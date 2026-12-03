@@ -197,6 +197,14 @@ func TestOfflineScenario(t *testing.T) {
 		t.Fatal(err)
 	}
 	call(resident, "POST", "/rewards/2/redeem", map[string]string{"idempotency_key": "empty-stock"}, 409, nil)
+	var contribution core.Contribution
+	call(organizer, "GET", "/me/contribution", nil, 403, nil)
+	call(resident, "GET", "/me/contribution", nil, 200, &contribution)
+	if contribution.Balance != 5 || contribution.Earned != 30 || contribution.Spent != 25 || contribution.XP != 30 ||
+		contribution.Completed != 2 || contribution.Rewards != 1 || contribution.TimeSeconds != 0 ||
+		len(contribution.Categories) != 1 || contribution.Categories[0].XP != 30 {
+		t.Fatalf("contribution after redemption: %+v", contribution)
+	}
 	// Restart the app against the same database while retaining the browser cookie.
 	srv.Close()
 	if err := db.Close(); err != nil {

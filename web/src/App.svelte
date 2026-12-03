@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Shell from './Shell.svelte';
+  import Contribution, { type Stats } from './Contribution.svelte';
   import ReviewPanel, { type Decision, type ReviewRun } from './ReviewPanel.svelte';
   import Icon, { type IconName } from './Icon.svelte';
 
@@ -44,6 +45,7 @@
       { id: 'catalog', label: 'Задания', icon: 'grid' },
       { id: 'participation', label: 'Участие', icon: 'check' },
       { id: 'rewards', label: 'Награды', icon: 'gift' },
+      { id: 'contribution', label: 'Мой вклад', icon: 'user' },
     ],
     organizer: [
       { id: 'overview', label: 'Обзор', icon: 'home' },
@@ -59,7 +61,7 @@
   };
   const pageTitles: Record<string, string> = {
     home: 'Город говорит спасибо', catalog: 'Каталог заданий', participation: 'Моё участие',
-    rewards: 'Магазин наград', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
+    rewards: 'Магазин наград', contribution: 'Мой вклад', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
     queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка заявки',
   };
   const pendingStatuses = ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'];
@@ -78,6 +80,7 @@
   let rewards = $state<Reward[]>([]);
   let redemptions = $state<Redemption[]>([]);
   let balance = $state(0);
+  let contribution = $state<Stats>();
   let selected = $state<number>();
   let editing = $state<number>();
   let error = $state('');
@@ -133,6 +136,7 @@
     page = next;
     if (next !== 'review') { reviewTask = undefined; reviewRun = undefined; }
     error = '';
+    if (next === 'contribution') void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
       void run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); });
     }
@@ -174,6 +178,7 @@
         api<Task[]>('/tasks'), api<Participation[]>('/me/participations'), api<Reward[]>('/rewards'),
         api<Redemption[]>('/me/redemptions'), api<{balance: number}>('/me/points'),
       ]);
+      if (page === 'contribution') contribution = await api('/me/contribution');
     } else if (me.role === 'organizer') {
       tasks = await api('/organizer/tasks');
       participations = selected ? await api(`/organizer/tasks/${selected}/participations`) : [];
@@ -221,6 +226,7 @@
       me = await api<Account>('/session', 'POST', { user_id });
       page = initialPage(me.role);
       categoryFilter = catalogQuery = '';
+      contribution = undefined;
       residentTask = qrLink?.task;
       selected = undefined;
       reviewTask = undefined;
@@ -747,6 +753,8 @@
       {/each}
       </div>
     </section>
+    {:else if page === 'contribution'}
+      {#if contribution}<Contribution stats={contribution} name={me.name} rewards={() => navigate('rewards')} />{/if}
     {:else if page === 'rewards'}
     <section>
       <div class="card-grid">
