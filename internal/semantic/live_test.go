@@ -1,4 +1,4 @@
-package semantic
+package semantic_test
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/qcrg-test/yabloko/internal/core"
+	"github.com/qcrg-test/yabloko/internal/semantic"
 	"github.com/qcrg-test/yabloko/internal/storage"
 )
 
@@ -24,7 +25,7 @@ func TestLiveOllamaAndSQLite(t *testing.T) {
 		"Вместе очистим берег озера Кабан от мусора на субботнике.",
 		"Мини-опрос о графике работы автобусов и городских маршрутах.",
 	}
-	vectors, err := (Ollama{BaseURL: base, Model: model}).Embed(ctx, input)
+	vectors, err := (semantic.Ollama{BaseURL: base, Model: model}).Embed(ctx, input)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +37,7 @@ func TestLiveOllamaAndSQLite(t *testing.T) {
 	if err := storage.SeedDemo(ctx, db); err != nil {
 		t.Fatal(err)
 	}
-	index := Index{DB: db, Space: VectorSpace{Model: model, Digest: digest, Preprocessing: "probe-v1"}}
+	index := semantic.Index{DB: db, Space: semantic.VectorSpace{Model: model, Digest: digest, Preprocessing: "probe-v1"}}
 	store := core.Store{DB: db, Now: time.Now}
 	ids := make([]int64, 0, len(input))
 	for n, document := range input {

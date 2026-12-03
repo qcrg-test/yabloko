@@ -14,6 +14,7 @@ import (
 	"github.com/qcrg-test/yabloko/internal/api"
 	"github.com/qcrg-test/yabloko/internal/core"
 	"github.com/qcrg-test/yabloko/internal/moderation"
+	"github.com/qcrg-test/yabloko/internal/semantic"
 	"github.com/qcrg-test/yabloko/internal/storage"
 	"github.com/qcrg-test/yabloko/web"
 )
@@ -50,22 +51,37 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	store := core.Store{DB: db, Now: time.Now, Policy: policy}
+	secret, err := storage.Secret(ctx, db, "attendance")
+	if err != nil {
+		return err
+	}
+	store := core.Store{DB: db, Now: time.Now, Policy: policy, QRSecret: secret, UploadDir: env("UPLOAD_DIR", "uploads")}
+	if demo && os.Getenv("DEMO_REFERENCES_ENABLED") != "false" {
+		if err := store.SeedDemoReferences(ctx); err != nil {
+			return err
+		}
+	}
 	workerDone := make(chan struct{})
+	var reviewer moderation.Reviewer
+	var embedder *semantic.Ollama
 	if os.Getenv("LLM_ENABLED") == "true" {
-		reviewer, err := agent.New(ctx, env("LLM_BASE_URL", "http://127.0.0.1:11434/v1"),
+		configured, err := agent.New(ctx, env("LLM_BASE_URL", "http://127.0.0.1:11434/v1"),
 			env("LLM_MODEL", "qwen3:0.6b"), os.Getenv("LLM_API_KEY"))
 		if err != nil {
 			slog.Warn("local moderation unavailable", "error", err)
 		} else {
-			store.ReviewEnabled = true
-			go func() {
-				defer close(workerDone)
-				store.RunReviewWorker(ctx, reviewer)
-			}()
+			reviewer = configured
 		}
 	}
+	if os.Getenv("EMBEDDING_ENABLED") == "true" {
+		embedder = &semantic.Ollama{BaseURL: env("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), Model: env("EMBEDDING_MODEL", "embeddinggemma:300m")}
+	}
+	store.ReviewEnabled = reviewer != nil || embedder != nil
 	if store.ReviewEnabled {
+		go func() {
+			defer close(workerDone)
+			store.RunReviewWorker(ctx, reviewer, embedder)
+		}()
 		defer func() { stop(); <-workerDone }()
 	} else if err := store.ReleasePendingReviews(ctx); err != nil {
 		return err

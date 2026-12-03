@@ -27,7 +27,7 @@
 | POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason}`; action: `approve`, `return`, `reject` |
 | POST /tasks/{id}/participations | житель | → Participation, повтор возвращает существующую запись |
 | GET /me/participations | житель | Массив Participation |
-| POST /participations/{id}/report | владелец | `{text,attachment_ids?}` → Participation |
+| POST /participations/{id}/report | владелец | `{text,attachment_ids?}` → Participation. Для шага с обязательным фото нужен ID загруженного вложения. |
 | POST /participations/{id}/survey | владелец | `{answers:{"question_id":"option_id"}}` → Participation |
 | GET /organizer/tasks/{id}/participations | организатор | Очередь своего задания |
 | POST /participations/{id}/review | организатор | `{action,reason}`; action: `approve`, `return`, `reject` |
@@ -36,28 +36,32 @@
 | POST /rewards/{id}/redeem | житель | `{idempotency_key}` → Redemption. Ключ привязан к жителю, повтор с другой наградой даёт 409. |
 | GET /me/redemptions | житель | Массив Redemption |
 
-`TaskInput` содержит `title,description,category,points,starts_at,ends_at,location,steps`. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список объектов `{id,type,questions?,photo_required?,minimum_seconds?}`. В первом сквозном сценарии используется один шаг `report` или `survey`. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
+`TaskInput` содержит `title,description,category,points,starts_at,ends_at,location,steps`. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список объектов `{id,type,questions?,photo_required?,minimum_seconds?}`. Задание содержит от одного до четырёх упорядоченных шагов `report`, `survey`, `code` и `attendance`, по одному шагу каждого типа. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
 
 `Participation` содержит `id,task_id,version_id,resident_id,status,report?,review_reason?`. `Redemption` содержит `id,reward_id,price,code,created_at`.
 
-Следующие операции по PLAN.md используют тот же префикс и правила доступа.
+Проверка заявок и дополнительные способы подтверждения участия используют тот же префикс и правила доступа.
 
 | Метод и путь | Тело или результат |
 |---|---|
 | GET /moderation/tasks/{id}/runs | Модератор получает запуск проверки текущей редакции |
 | GET /moderation/settings, PATCH /moderation/settings | Версия, глобальные пороги и настройки по категории |
-| GET /moderation/stats | Счётчики решений и очередь аудита |
+| GET /moderation/stats | `{semantic_publications,pending_audit}` |
+| PATCH /moderation/tasks/{id}/trust | `{version_id,trusted}` для редакции, согласованной или подтверждённой аудитом человеком |
+| POST /moderation/tasks/{id}/audit | `{version_id,reason}` → подтверждение аудита публикации |
+| POST /moderation/tasks/{id}/cancel, POST /organizer/tasks/{id}/cancel | `{version_id,reason}` → отменённое задание. Начисленные баллы сохраняются. |
 | POST /participations/{id}/attachments, GET /attachments/{id} | Multipart `file` → `{id}`; выдача ограничена владельцем и организатором |
+| POST /organizer/tasks/{id}/codes | → `{token,expires_at}`, одноразовый код сроком до 15 минут |
 | POST /participations/{id}/code | `{step_id,code}` → Participation |
 | POST /organizer/tasks/{id}/attendance/phase | `{phase,action}`, фаза `check_in` или `check_out`, действие `open` или `close` |
-| GET /organizer/tasks/{id}/attendance/qr | `{token,expires_at}` |
+| GET /organizer/tasks/{id}/attendance/qr | `{token,expires_at,qr_image}`, где `qr_image` — PNG data URL |
 | POST /participations/{id}/attendance | `{step_id,token}` → Participation |
 
-Текущий ответ `runs` содержит `version_id,status,model,agents`. Статус запуска принимает значения `NONE,QUEUED,RUNNING,DONE,FAILED,CANCELLED`. Агент возвращает `name,status,verdict?,evidence_id?,summary?,events`. Событие фиксирует фактический вызов Go-инструмента и возвращённую ссылку на доказательство `{tool,evidence_id}`. По завершении или сбое заявка переходит в `HUMAN_REVIEW`. Решение модератора во время проверки отменяет её для этой редакции.
+Ответ `runs` содержит `version_id,status,model,agents,semantic?`. Статус принимает значения `NONE,QUEUED,RUNNING,DONE,FAILED,CANCELLED`. Семантический отчёт содержит `status,model,digest,preprocessing,threshold,settings_version,matches,selected_version_id?`. Совпадение содержит `version_id,title,score,eligible,changed_fields`. Агент возвращает `name,status,verdict?,score?,rule_id?,evidence_id?,summary?,events`. Событие фиксирует фактический вызов Go-инструмента и возвращённую ссылку `{tool,evidence_id}`. При недостаточных доказательствах заявка переходит в `HUMAN_REVIEW`. Решение модератора во время проверки отменяет её для этой редакции.
 
-Расширение ответа `runs` для L0/L1 содержит `version_id,status,policy_version,settings_version,rules,matches,agents`. Совпадение содержит `version_id,score,matching_fields,changed_fields,eligible`. Агент содержит `name,status,verdict,score,findings,events`. Элемент `findings` содержит `rule_id,severity,evidence_refs,summary`, событие инструмента содержит `tool,status,duration_ms,summary`.
+Настройки передаются как `{version,global,categories}`, где ключи `categories` — категории заявки. Глобальные настройки поддерживают `semantic_auto_enabled,semantic_approve_threshold,agent_auto_approve_enabled,agent_approve_threshold,agent_auto_reject_enabled,agent_reject_threshold,post_approval_audit_rate,semantic_top_k`. Категория переопределяет только переданные поля. PATCH содержит ожидаемую версию и полный новый объект настроек. Устаревшая версия даёт 409.
 
-Настройки передаются как `{version,global,categories}`, где ключи `categories` — категории заявки. Глобальные настройки поддерживают `semantic_auto_enabled,semantic_approve_threshold,agent_auto_approve_enabled,agent_approve_threshold,agent_auto_reject_enabled,agent_reject_threshold,post_approval_audit_rate,semantic_top_k`. Категория переопределяет только переданные поля. PATCH содержит ожидаемую версию и изменения. Устаревшая версия даёт 409.
+Вложения принимаются в поле `file` в PNG или JPEG размером до 5 МиБ. Сервер декодирует и повторно кодирует картинку. Организатор получает доступ к фото после включения его в отправленный отчёт.
 
 ## SQL-схема ядра
 
@@ -204,57 +208,34 @@ CREATE TABLE verification_jobs (
 CREATE INDEX verification_jobs_ready ON verification_jobs(status, available_at);
 ```
 
-Таблицы следующей миграции модерации
-
-| Таблица | Ключи и данные |
-|---|---|
-| `moderation_settings` | Версия, область (глобальная или категория), настройки, автор и время; версия используется при фиксации решения |
-| `agent_runs`, `agent_events` | Задача проверки, номер попытки и агент; вывод, доказательства, время; дочерние события содержат имена инструментов и очищенные выдержки из результатов |
-| `audit_log` | Актор, действие, сущность, время, детали |
-
-Миграция участия добавит вложения, одноразовые коды, QR-сессии и события посещения, уникальные по участию и фазе.
-
-### Проект SQL для следующих миграций
+Миграция [00004_semantic_policy.sql](../internal/storage/migrations/00004_semantic_policy.sql) хранит доверие к конкретной редакции, версии настроек и аудит изменений.
 
 ```sql
-CREATE TABLE moderation_settings (
-    version INTEGER NOT NULL,
-    category TEXT NOT NULL DEFAULT '',
-    config_json TEXT NOT NULL CHECK (json_valid(config_json)),
+CREATE TABLE moderation_anchors (
+    version_id INTEGER PRIMARY KEY REFERENCES task_versions(id),
     actor_id INTEGER NOT NULL REFERENCES users(id),
-    created_at INTEGER NOT NULL,
-    PRIMARY KEY (version, category)
+    policy_version TEXT NOT NULL,
+    trusted INTEGER NOT NULL CHECK (trusted IN (0,1)),
+    updated_at INTEGER NOT NULL
 );
-CREATE TABLE agent_runs (
+CREATE TABLE moderation_config (
+    id INTEGER PRIMARY KEY CHECK (id=1),
+    version INTEGER NOT NULL CHECK (version>0),
+    settings_json TEXT NOT NULL CHECK (json_valid(settings_json))
+);
+CREATE TABLE moderation_audit (
     id INTEGER PRIMARY KEY,
-    job_id INTEGER NOT NULL REFERENCES verification_jobs(id),
-    attempt INTEGER NOT NULL,
-    agent TEXT NOT NULL,
-    model TEXT NOT NULL,
-    status TEXT NOT NULL,
-    verdict_json TEXT CHECK (verdict_json IS NULL OR json_valid(verdict_json)),
-    started_at INTEGER NOT NULL,
-    finished_at INTEGER,
-    UNIQUE (job_id, attempt, agent)
-);
-CREATE TABLE agent_events (
-    run_id INTEGER NOT NULL REFERENCES agent_runs(id),
-    seq INTEGER NOT NULL,
-    type TEXT NOT NULL,
-    tool TEXT,
-    sanitized_json TEXT NOT NULL CHECK (json_valid(sanitized_json)),
-    created_at INTEGER NOT NULL,
-    PRIMARY KEY (run_id, seq)
-);
-CREATE TABLE audit_log (
-    id INTEGER PRIMARY KEY,
-    actor_id INTEGER REFERENCES users(id),
+    actor_id INTEGER NOT NULL REFERENCES users(id),
     action TEXT NOT NULL,
-    entity_type TEXT NOT NULL,
     entity_id INTEGER NOT NULL,
-    metadata_json TEXT NOT NULL CHECK (json_valid(metadata_json)),
+    details_json TEXT NOT NULL CHECK (json_valid(details_json)),
     created_at INTEGER NOT NULL
 );
+```
+
+Миграция [00005_participation_methods.sql](../internal/storage/migrations/00005_participation_methods.sql) добавляет загрузку фото, одноразовые коды, QR-сессии и пофазные события участия.
+
+```sql
 CREATE TABLE attachments (
     id INTEGER PRIMARY KEY,
     participation_id INTEGER NOT NULL REFERENCES participations(id),
@@ -263,6 +244,11 @@ CREATE TABLE attachments (
     content_type TEXT NOT NULL,
     bytes INTEGER NOT NULL CHECK (bytes > 0),
     content_hash BLOB NOT NULL
+);
+CREATE TABLE report_attachments (
+    report_id INTEGER NOT NULL REFERENCES report_events(id),
+    attachment_id INTEGER NOT NULL REFERENCES attachments(id),
+    PRIMARY KEY (report_id, attachment_id)
 );
 CREATE TABLE one_time_codes (
     token_hash BLOB PRIMARY KEY,
@@ -290,5 +276,9 @@ CREATE TABLE attendance_events (
     phase TEXT NOT NULL CHECK (phase IN ('check_in','check_out')),
     occurred_at INTEGER NOT NULL,
     PRIMARY KEY (participation_id, step_id, phase)
+);
+CREATE TABLE app_secrets (
+    name TEXT PRIMARY KEY,
+    value BLOB NOT NULL
 );
 ```

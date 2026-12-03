@@ -4,30 +4,46 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"slices"
 	"strings"
 )
 
 type Participation struct {
-	ID           int64  `json:"id"`
-	TaskID       int64  `json:"task_id"`
-	VersionID    int64  `json:"version_id"`
-	ResidentID   int64  `json:"resident_id"`
-	Status       string `json:"status"`
-	Report       string `json:"report,omitempty"`
-	ReviewReason string `json:"review_reason,omitempty"`
+	ID              int64    `json:"id"`
+	TaskID          int64    `json:"task_id"`
+	VersionID       int64    `json:"version_id"`
+	ResidentID      int64    `json:"resident_id"`
+	Status          string   `json:"status"`
+	Report          string   `json:"report,omitempty"`
+	ReviewReason    string   `json:"review_reason,omitempty"`
+	CompletedSteps  []string `json:"completed_steps"`
+	AttachmentIDs   []int64  `json:"attachment_ids"`
+	AttendancePhase string   `json:"attendance_phase,omitempty"`
 }
 
 const participationQuery = `SELECT p.id,p.task_id,p.version_id,p.resident_id,p.status,
 	COALESCE((SELECT body FROM report_events WHERE participation_id=p.id AND action='SUBMITTED' ORDER BY id DESC LIMIT 1),''),
 	COALESCE((SELECT body FROM report_events WHERE participation_id=p.id AND action<>'SUBMITTED' AND
 	id > COALESCE((SELECT MAX(id) FROM report_events WHERE participation_id=p.id AND action='SUBMITTED'),0)
-	ORDER BY id DESC LIMIT 1),'')
+	ORDER BY id DESC LIMIT 1),''),
+	(SELECT json_group_array(step_id) FROM verification_results WHERE participation_id=p.id),
+	(SELECT json_group_array(attachment_id) FROM report_attachments WHERE report_id=
+		(SELECT MAX(id) FROM report_events WHERE participation_id=p.id AND action='SUBMITTED')),
+	COALESCE((SELECT phase FROM attendance_events WHERE participation_id=p.id ORDER BY phase DESC LIMIT 1),'')
 	FROM participations p JOIN tasks t ON t.id=p.task_id`
 
 func scanParticipation(row scanner) (Participation, error) {
 	var p Participation
-	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason)
-	return p, missing(err)
+	var steps, attachments string
+	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase)
+	if err != nil {
+		return p, missing(err)
+	}
+	if err := json.Unmarshal([]byte(steps), &p.CompletedSteps); err != nil {
+		return p, err
+	}
+	err = json.Unmarshal([]byte(attachments), &p.AttachmentIDs)
+	return p, err
 }
 
 func (s Store) Enroll(ctx context.Context, resident, taskID int64) (p Participation, err error) {
@@ -44,7 +60,7 @@ func (s Store) Enroll(ctx context.Context, resident, taskID int64) (p Participat
 		if now < task.StartsAt || now >= task.EndsAt {
 			return ErrConflict
 		}
-		p = Participation{TaskID: taskID, VersionID: task.VersionID, ResidentID: resident, Status: "IN_PROGRESS"}
+		p = Participation{TaskID: taskID, VersionID: task.VersionID, ResidentID: resident, Status: "IN_PROGRESS", CompletedSteps: []string{}, AttachmentIDs: []int64{}}
 		return tx.QueryRowContext(ctx, `INSERT INTO participations(resident_id,task_id,version_id,status)
 			VALUES (?,?,?,'IN_PROGRESS') RETURNING id`, resident, taskID, task.VersionID).Scan(&p.ID)
 	})
@@ -72,7 +88,7 @@ func (s Store) Participations(ctx context.Context, actor Account, taskID int64) 
 	return collect(rows, scanParticipation)
 }
 
-func (s Store) Report(ctx context.Context, resident, id int64, body string) (p Participation, err error) {
+func (s Store) Report(ctx context.Context, resident, id int64, body string, attachmentIDs []int64) (p Participation, err error) {
 	body = strings.TrimSpace(body)
 	if !textValid(body, 5000) {
 		return p, ErrInvalid
@@ -85,15 +101,40 @@ func (s Store) Report(ctx context.Context, resident, id int64, body string) (p P
 		if p.Status != "IN_PROGRESS" && p.Status != "CHANGES_REQUESTED" {
 			return ErrConflict
 		}
-		if _, err := s.step(ctx, tx, p, "report"); err != nil {
-			return err
-		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO report_events(participation_id,actor_id,action,body,created_at)
-			VALUES (?,?,'SUBMITTED',?,?)`, id, resident, body, s.Now().Unix())
+		step, err := s.step(ctx, tx, p, "report")
 		if err != nil {
 			return err
 		}
+		if len(attachmentIDs) > 3 || (step.PhotoRequired && len(attachmentIDs) == 0) {
+			return ErrInvalid
+		}
+		var reportID int64
+		err = tx.QueryRowContext(ctx, `INSERT INTO report_events(participation_id,actor_id,action,body,created_at)
+			VALUES (?,?,'SUBMITTED',?,?) RETURNING id`, id, resident, body, s.Now().Unix()).Scan(&reportID)
+		if err != nil {
+			return err
+		}
+		seen := map[int64]bool{}
+		for _, attachmentID := range attachmentIDs {
+			if seen[attachmentID] {
+				return ErrInvalid
+			}
+			seen[attachmentID] = true
+			result, err := tx.ExecContext(ctx, `INSERT INTO report_attachments(report_id,attachment_id)
+				SELECT ?,id FROM attachments WHERE id=? AND participation_id=? AND owner_id=?`, reportID, attachmentID, id, resident)
+			if err != nil {
+				return err
+			}
+			affected, err := result.RowsAffected()
+			if err != nil {
+				return err
+			}
+			if affected != 1 {
+				return ErrInvalid
+			}
+		}
 		p.Status, p.Report, p.ReviewReason = "PENDING_REVIEW", body, ""
+		p.AttachmentIDs = append([]int64{}, attachmentIDs...)
 		_, err = tx.ExecContext(ctx, "UPDATE participations SET status=? WHERE id=?", p.Status, id)
 		return err
 	})
@@ -117,9 +158,13 @@ func (s Store) step(ctx context.Context, tx *sql.Tx, p Participation, kind strin
 		return Step{}, err
 	}
 	for _, step := range steps {
+		if slices.Contains(p.CompletedSteps, step.ID) {
+			continue
+		}
 		if step.Type == kind {
 			return step, nil
 		}
+		break
 	}
 	return Step{}, ErrConflict
 }
@@ -130,7 +175,7 @@ func (s Store) Review(ctx context.Context, organizer, id int64, action, reason s
 		return p, ErrInvalid
 	}
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
-		p, err = scanParticipation(tx.QueryRowContext(ctx, participationQuery+" WHERE p.id=? AND t.organizer_id=?", id, organizer))
+		p, err = scanParticipation(tx.QueryRowContext(ctx, participationQuery+" WHERE p.id=? AND t.organizer_id=? AND t.status<>'CANCELLED'", id, organizer))
 		if err != nil {
 			return err
 		}
@@ -140,8 +185,22 @@ func (s Store) Review(ctx context.Context, organizer, id int64, action, reason s
 		event := status
 		if action == "approve" {
 			event = "APPROVED"
-			if err := s.credit(ctx, tx, p); err != nil {
+			var raw string
+			if err := tx.QueryRowContext(ctx, "SELECT verification_json FROM task_versions WHERE id=?", p.VersionID).Scan(&raw); err != nil {
 				return err
+			}
+			steps, err := parseSteps(raw)
+			if err != nil {
+				return err
+			}
+			for _, step := range steps {
+				if step.Type == "report" {
+					if err := s.completeStep(ctx, tx, &p, step.ID, `{"review":"APPROVED"}`); err != nil {
+						return err
+					}
+					status = p.Status
+					break
+				}
 			}
 		}
 		_, err = tx.ExecContext(ctx, `INSERT INTO report_events(participation_id,actor_id,action,body,created_at)
@@ -188,18 +247,31 @@ func (s Store) Survey(ctx context.Context, resident, id int64, answers map[strin
 		if err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, "INSERT INTO verification_results(participation_id,step_id,evidence_json) VALUES (?,?,?)", id, step.ID, string(raw))
-		if err != nil {
-			return err
-		}
-		if err := s.credit(ctx, tx, p); err != nil {
+		return s.completeStep(ctx, tx, &p, step.ID, string(raw))
+	})
+	return p, err
+}
+
+func (s Store) completeStep(ctx context.Context, tx *sql.Tx, p *Participation, stepID, evidence string) error {
+	if _, err := tx.ExecContext(ctx, `INSERT INTO verification_results(participation_id,step_id,evidence_json)
+		VALUES (?,?,?)`, p.ID, stepID, evidence); err != nil {
+		return err
+	}
+	p.CompletedSteps = append(p.CompletedSteps, stepID)
+	var required int
+	if err := tx.QueryRowContext(ctx, "SELECT json_array_length(verification_json) FROM task_versions WHERE id=?", p.VersionID).
+		Scan(&required); err != nil {
+		return err
+	}
+	p.Status = "IN_PROGRESS"
+	if len(p.CompletedSteps) == required {
+		if err := s.credit(ctx, tx, *p); err != nil {
 			return err
 		}
 		p.Status = "REWARDED"
-		_, err = tx.ExecContext(ctx, "UPDATE participations SET status=? WHERE id=?", p.Status, id)
-		return err
-	})
-	return p, err
+	}
+	_, err := tx.ExecContext(ctx, "UPDATE participations SET status=? WHERE id=?", p.Status, p.ID)
+	return err
 }
 
 func (s Store) credit(ctx context.Context, tx *sql.Tx, p Participation) error {

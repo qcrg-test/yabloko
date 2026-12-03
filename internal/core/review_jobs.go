@@ -11,15 +11,17 @@ import (
 	"time"
 
 	"github.com/qcrg-test/yabloko/internal/moderation"
+	"github.com/qcrg-test/yabloko/internal/semantic"
 )
 
 const reviewTimeout = 2 * time.Minute
 const reviewLease = reviewTimeout + 15*time.Second
 
 type reviewJob struct {
-	id    int64
-	token string
-	input moderation.ReviewInput
+	id              int64
+	settingsVersion int64
+	token           string
+	input           moderation.ReviewInput
 }
 
 type ReviewRun struct {
@@ -57,7 +59,7 @@ func (s Store) ReleasePendingReviews(ctx context.Context) error {
 	})
 }
 
-func (s Store) RunReviewWorker(ctx context.Context, reviewer moderation.Reviewer) {
+func (s Store) RunReviewWorker(ctx context.Context, reviewer moderation.Reviewer, embedder *semantic.Ollama) {
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	for {
@@ -70,24 +72,52 @@ func (s Store) RunReviewWorker(ctx context.Context, reviewer moderation.Reviewer
 				slog.Error("claim moderation job", "error", err)
 			}
 		default:
-			jobContext, cancel := context.WithTimeout(ctx, reviewTimeout)
-			result, reviewErr := reviewer.Review(jobContext, job.input)
-			cancel()
-			if ctx.Err() != nil {
-				return
-			}
-			if reviewErr != nil {
-				slog.Warn("moderation review incomplete", "version_id", job.input.VersionID, "error", reviewErr)
-			}
-			if err := s.finishReview(ctx, job, result, reviewErr != nil); err != nil {
-				slog.Error("persist moderation review", "version_id", job.input.VersionID, "error", err)
-			}
+			s.runReview(ctx, job, reviewer, embedder)
 		}
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
 		}
+	}
+}
+
+func (s Store) runReview(ctx context.Context, job reviewJob, reviewer moderation.Reviewer, embedder *semantic.Ollama) {
+	jobContext, cancel := context.WithTimeout(ctx, reviewTimeout)
+	defer cancel()
+	var report *moderation.SemanticReview
+	if embedder != nil {
+		semanticContext, semanticCancel := context.WithTimeout(jobContext, 35*time.Second)
+		var err error
+		report, err = s.semanticReview(semanticContext, embedder, job)
+		semanticCancel()
+		if err != nil {
+			slog.Warn("semantic review unavailable", "version_id", job.input.VersionID, "error", err)
+		} else {
+			published, err := s.publishFromReference(jobContext, job, report)
+			if err != nil {
+				slog.Error("persist semantic decision", "version_id", job.input.VersionID, "error", err)
+			}
+			if published {
+				return
+			}
+		}
+	}
+	var result moderation.ReviewResult
+	var reviewErr error
+	if reviewer != nil {
+		result, reviewErr = reviewer.Review(jobContext, job.input)
+	}
+	if ctx.Err() != nil {
+		return
+	}
+	if reviewErr != nil {
+		slog.Warn("moderation review incomplete", "version_id", job.input.VersionID, "error", reviewErr)
+	}
+	result.Semantic = report
+	if err := s.finishReview(ctx, job, result, reviewErr != nil ||
+		(reviewer == nil && (report == nil || report.Status != "SEARCHED"))); err != nil {
+		slog.Error("persist moderation review", "version_id", job.input.VersionID, "error", err)
 	}
 }
 
@@ -127,6 +157,14 @@ func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
 			job.input.Method = steps[0].Type
 		}
 		job.input.MaxPoints, job.input.PolicyVersion = s.Policy.MaxPoints, s.Policy.Version
+		config, err := readReviewConfig(ctx, tx)
+		if err != nil {
+			return err
+		}
+		job.settingsVersion = config.Version
+		if s.Policy.ProhibitedCategory(job.input.Category) {
+			job.input.ProhibitedRule = moderation.ProhibitedCategoryRule
+		}
 		var token [16]byte
 		rand.Read(token[:])
 		job.token = hex.EncodeToString(token[:])
@@ -164,7 +202,14 @@ func (s Store) finishReview(ctx context.Context, job reviewJob, result moderatio
 		if err != nil || count == 0 {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status='HUMAN_REVIEW' WHERE current_version_id=?", job.input.VersionID)
+		outcome := "HUMAN_REVIEW"
+		if !failed {
+			outcome, err = s.commitAgentDecision(ctx, tx, job, result)
+			if err != nil {
+				return err
+			}
+		}
+		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE current_version_id=?", outcome, job.input.VersionID)
 		return err
 	})
 }

@@ -2,6 +2,7 @@ package storage
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"embed"
 	"fmt"
@@ -45,4 +46,16 @@ func Open(ctx context.Context, path string) (*sql.DB, error) {
 		return nil, fmt.Errorf("migrate database: %w", err)
 	}
 	return db, nil
+}
+
+// Secret keeps signed attendance tokens valid across app restarts.
+func Secret(ctx context.Context, db *sql.DB, name string) ([]byte, error) {
+	var seed [32]byte
+	rand.Read(seed[:])
+	if _, err := db.ExecContext(ctx, "INSERT INTO app_secrets(name,value) VALUES (?,?) ON CONFLICT(name) DO NOTHING", name, seed[:]); err != nil {
+		return nil, err
+	}
+	var value []byte
+	err := db.QueryRowContext(ctx, "SELECT value FROM app_secrets WHERE name=?", name).Scan(&value)
+	return value, err
 }

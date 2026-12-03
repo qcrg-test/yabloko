@@ -73,3 +73,37 @@ func valid(vector []float32) bool {
 	}
 	return norm > 0 && !math.IsInf(norm, 0) && !math.IsNaN(norm)
 }
+
+func (o Ollama) Digest(ctx context.Context) (string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(o.BaseURL, "/")+"/api/tags", nil)
+	if err != nil {
+		return "", err
+	}
+	client := o.Client
+	if client == nil {
+		client = &http.Client{Timeout: 10 * time.Second}
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("Ollama model inventory: HTTP %d", res.StatusCode)
+	}
+	var out struct {
+		Models []struct {
+			Name   string
+			Digest string
+		}
+	}
+	if err := json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&out); err != nil {
+		return "", err
+	}
+	for _, m := range out.Models {
+		if m.Name == o.Model && m.Digest != "" {
+			return m.Digest, nil
+		}
+	}
+	return "", fmt.Errorf("Ollama model %q is unavailable", o.Model)
+}

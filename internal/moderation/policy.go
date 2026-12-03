@@ -3,6 +3,7 @@ package moderation
 import (
 	_ "embed"
 	"fmt"
+	"slices"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -11,8 +12,11 @@ import (
 var demoPolicy []byte
 
 type Policy struct {
-	Version   string `yaml:"version"`
-	MaxPoints int64  `yaml:"max_points"`
+	Version              string   `yaml:"version"`
+	MaxPoints            int64    `yaml:"max_points"`
+	SemanticCategories   []string `yaml:"semantic_categories"`
+	ProhibitedCategories []string `yaml:"prohibited_categories"`
+	HardRejectCategories []string `yaml:"hard_reject_categories"`
 }
 
 type Decision struct {
@@ -50,4 +54,20 @@ func (p Policy) Duplicate(reference int64) *Decision {
 		Reason:   "В этой организации уже есть активная заявка с тем же названием, местом и временем начала",
 		Evidence: map[string]any{"rule_id": "DEMO_DUPLICATE_EVENT", "matching_version_id": reference},
 	}
+}
+
+const ProhibitedCategoryRule = "DEMO_PROHIBITED_CATEGORY"
+
+func (p Policy) HardCategoryDecision(category string) *Decision {
+	if !slices.Contains(p.HardRejectCategories, category) {
+		return nil
+	}
+	return &Decision{
+		Outcome: "REJECTED", Reason: "Демонстрационная политика запрещает сбор персональных данных",
+		Evidence: map[string]any{"rule_id": "DEMO_PERSONAL_DATA_CATEGORY", "category": category},
+	}
+}
+
+func (p Policy) ProhibitedCategory(category string) bool {
+	return slices.Contains(p.ProhibitedCategories, category) || slices.Contains(p.HardRejectCategories, category)
 }

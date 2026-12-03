@@ -22,6 +22,8 @@ type Store struct {
 	Now           func() time.Time
 	Policy        moderation.Policy
 	ReviewEnabled bool
+	UploadDir     string
+	QRSecret      []byte
 }
 
 type Account struct {
@@ -43,9 +45,11 @@ type Question struct {
 }
 
 type Step struct {
-	ID        string     `json:"id"`
-	Type      string     `json:"type"`
-	Questions []Question `json:"questions,omitempty"`
+	ID             string     `json:"id"`
+	Type           string     `json:"type"`
+	Questions      []Question `json:"questions,omitempty"`
+	PhotoRequired  bool       `json:"photo_required,omitempty"`
+	MinimumSeconds int64      `json:"minimum_seconds,omitempty"`
 }
 
 type TaskInput struct {
@@ -60,19 +64,22 @@ type TaskInput struct {
 }
 
 type Decision struct {
-	Outcome string `json:"outcome"`
-	Source  string `json:"source"`
-	Reason  string `json:"reason"`
+	Outcome      string `json:"outcome"`
+	Source       string `json:"source"`
+	Reason       string `json:"reason"`
+	AuditPending bool   `json:"audit_pending,omitempty"`
+	RuleID       string `json:"rule_id,omitempty"`
 }
 
 type Task struct {
 	TaskInput
-	ID          int64     `json:"id"`
-	VersionID   int64     `json:"version_id"`
-	Revision    int       `json:"revision"`
-	OrganizerID int64     `json:"organizer_id"`
-	Status      string    `json:"status"`
-	Decision    *Decision `json:"decision,omitempty"`
+	ID               int64     `json:"id"`
+	VersionID        int64     `json:"version_id"`
+	Revision         int       `json:"revision"`
+	OrganizerID      int64     `json:"organizer_id"`
+	Status           string    `json:"status"`
+	Decision         *Decision `json:"decision,omitempty"`
+	ReferenceTrusted bool      `json:"reference_trusted,omitempty"`
 }
 
 type scanner interface {
@@ -127,18 +134,28 @@ func validateTask(input TaskInput) bool {
 	if !textValid(input.Title, 300) || !textValid(input.Description, 5000) ||
 		!textValid(input.Category, 80) || !textValid(input.Location, 300) ||
 		input.Points < 1 || input.Points > 10000 || input.StartsAt < 1 || input.EndsAt <= input.StartsAt ||
-		len(input.Steps) != 1 {
+		len(input.Steps) == 0 || len(input.Steps) > 4 {
 		return false
 	}
-	step := input.Steps[0]
-	if !textValid(step.ID, 64) {
-		return false
+	ids, types := map[string]bool{}, map[string]bool{}
+	for _, step := range input.Steps {
+		if !uniqueID(ids, step.ID) || !uniqueID(types, step.Type) || !validStep(step) {
+			return false
+		}
 	}
+	return true
+}
+
+func validStep(step Step) bool {
 	switch step.Type {
 	case "report":
-		return len(step.Questions) == 0
+		return len(step.Questions) == 0 && step.MinimumSeconds == 0
+	case "code":
+		return len(step.Questions) == 0 && step.MinimumSeconds == 0 && !step.PhotoRequired
+	case "attendance":
+		return len(step.Questions) == 0 && !step.PhotoRequired && step.MinimumSeconds >= 1 && step.MinimumSeconds <= 86400
 	case "survey":
-		if len(step.Questions) < 1 || len(step.Questions) > 20 {
+		if step.PhotoRequired || step.MinimumSeconds != 0 || len(step.Questions) < 1 || len(step.Questions) > 20 {
 			return false
 		}
 	default:

@@ -1,2 +1,8 @@
 version: demo-v1
 max_points: 100
+semantic_categories:
+  - Городские инициативы
+prohibited_categories:
+  - Несогласованные сборы средств
+hard_reject_categories:
+  - Сбор персональных данных

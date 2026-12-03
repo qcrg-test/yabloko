@@ -1,0 +1,95 @@
+package core
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+
+	"github.com/qcrg-test/yabloko/internal/moderation"
+)
+
+func (s Store) commitAgentDecision(ctx context.Context, tx *sql.Tx, job reviewJob, result moderation.ReviewResult) (string, error) {
+	const human = "HUMAN_REVIEW"
+	if len(result.Agents) == 0 {
+		return human, nil
+	}
+	config, err := readReviewConfig(ctx, tx)
+	if err != nil || config.Version != job.settingsVersion {
+		return human, err
+	}
+	settings := config.Effective(job.input.Category)
+	if !settings.AgentApproveEnabled && !settings.AgentRejectEnabled {
+		return human, nil
+	}
+	current, err := scanSnapshot(tx.QueryRowContext(ctx, "SELECT "+snapshotColumns+" FROM "+snapshotTables+" WHERE v.id=?", job.input.VersionID))
+	if err != nil {
+		return human, err
+	}
+	outcome, reason, anchorID, threshold := human, "", int64(0), 0.0
+	prohibited := s.Policy.ProhibitedCategory(current.category)
+	if prohibited && settings.AgentRejectEnabled &&
+		result.Corroborates(current.version, "REJECT", moderation.ProhibitedCategoryRule, settings.AgentRejectThreshold) {
+		outcome, reason, threshold = "REJECTED", "Категория запрещена демонстрационной политикой, два специалиста подтвердили правило", settings.AgentRejectThreshold
+	}
+	if !prohibited && settings.AgentApproveEnabled && current.end > s.Now().Unix() &&
+		s.Policy.SemanticAllows(current.category, job.input.Method, current.points) &&
+		result.Semantic != nil && result.Semantic.Status == "SEARCHED" && result.Semantic.SettingsVersion == config.Version &&
+		result.Corroborates(current.version, "APPROVE", "", settings.AgentApproveThreshold) {
+		task, err := scanTask(tx.QueryRowContext(ctx, taskQuery+" WHERE t.current_version_id=?", current.version))
+		if err != nil {
+			return human, err
+		}
+		block, err := s.submissionDecision(ctx, tx, task, current.organization)
+		if err != nil {
+			return human, err
+		}
+		if block == nil {
+			anchorID, err = s.validAgentAnchor(ctx, tx, current, result.Semantic.Matches)
+			if err != nil {
+				return human, err
+			}
+			if anchorID != 0 {
+				outcome, reason, threshold = "PUBLISHED", "Два специалиста подтвердили условия доверенного образца", settings.AgentApproveThreshold
+			}
+		}
+	}
+	if outcome == human {
+		return human, nil
+	}
+	evidence, err := json.Marshal(struct {
+		moderation.ReviewResult
+		AnchorID  int64   `json:"anchor_id,omitempty"`
+		Threshold float64 `json:"threshold"`
+	}{result, anchorID, threshold})
+	if err != nil {
+		return human, err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO moderation_decisions(version_id,outcome,source,reason,evidence_json,
+		policy_version,settings_version,audit_pending,created_at) VALUES (?,?,'AGENT',?,?,?,?,?,?)`,
+		current.version, outcome, reason, string(evidence), s.Policy.Version, config.Version,
+		outcome == "PUBLISHED" && s.Policy.AuditSample(current.version, settings.AuditRate), s.Now().Unix())
+	return outcome, err
+}
+
+func (s Store) validAgentAnchor(ctx context.Context, tx *sql.Tx, current referenceSnapshot, matches []moderation.SemanticMatch) (int64, error) {
+	for _, match := range matches {
+		if !match.Eligible {
+			continue
+		}
+		anchor, err := scanSnapshot(tx.QueryRowContext(ctx, "SELECT "+snapshotColumns+" FROM "+snapshotTables+`
+			JOIN moderation_anchors a ON a.version_id=v.id AND a.trusted=1 AND a.policy_version=?
+			WHERE v.id=? AND t.current_version_id=v.id AND t.status IN ('PUBLISHED','COMPLETED')`,
+			s.Policy.Version, match.VersionID))
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return 0, err
+		}
+		if len(differences(current, anchor)) == 0 {
+			return anchor.version, nil
+		}
+	}
+	return 0, nil
+}

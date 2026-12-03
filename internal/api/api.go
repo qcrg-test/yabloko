@@ -13,10 +13,12 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/qcrg-test/yabloko/internal/core"
+	"github.com/qcrg-test/yabloko/internal/moderation"
 )
 
 const cookieName = "yabloko_session"
@@ -47,6 +49,7 @@ func New(store core.Store, demo bool) http.Handler {
 	r.Head("/healthz", health)
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Use(sameOrigin)
+		s.evidenceRoutes(r)
 		if demo {
 			r.Get("/demo/accounts", s.accounts)
 			r.Post("/session", s.login)
@@ -56,6 +59,31 @@ func New(store core.Store, demo bool) http.Handler {
 		r.Get("/tasks", s.tasks("resident"))
 		r.Get("/organizer/tasks", s.tasks("organizer"))
 		r.Get("/moderation/tasks", s.tasks("moderator"))
+		cancel := withInput(func(r *http.Request, a core.Account, id int64, in action) (core.Task, error) {
+			return store.CancelTask(r.Context(), a, id, in.VersionID, in.Reason)
+		})
+		r.Post("/moderation/tasks/{id}/cancel", s.require("moderator", cancel))
+		r.Post("/organizer/tasks/{id}/cancel", s.require("organizer", cancel))
+		r.Get("/moderation/stats", s.require("moderator", func(w http.ResponseWriter, r *http.Request, _ core.Account) {
+			respond(w, values(store.ModerationStats(r.Context())))
+		}))
+		r.Post("/moderation/tasks/{id}/audit", s.require("moderator", withInput(
+			func(r *http.Request, a core.Account, id int64, in action) (core.Task, error) {
+				return store.ConfirmAudit(r.Context(), a, id, in.VersionID, in.Reason)
+			})))
+		r.Get("/moderation/settings", s.require("moderator", func(w http.ResponseWriter, r *http.Request, _ core.Account) {
+			respond(w, values(store.ReviewConfig(r.Context())))
+		}))
+		r.Patch("/moderation/settings", s.require("moderator", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			var in moderation.Configuration
+			if decode(w, r, &in) {
+				respond(w, values(store.SetReviewConfig(r.Context(), a, in)))
+			}
+		}))
+		r.Patch("/moderation/tasks/{id}/trust", s.require("moderator", withInput(
+			func(r *http.Request, a core.Account, id int64, in core.ReferenceTrust) (core.ReferenceTrust, error) {
+				return store.SetReferenceTrust(r.Context(), a, id, in)
+			})))
 		r.Get("/moderation/tasks/{id}/runs", s.require("moderator", withID(func(r *http.Request, _ core.Account, id int64) (core.ReviewRun, error) {
 			return store.ReviewRun(r.Context(), id)
 		})))
@@ -89,9 +117,10 @@ func New(store core.Store, demo bool) http.Handler {
 			return store.Participations(r.Context(), a, id)
 		})))
 		r.Post("/participations/{id}/report", s.require("resident", withInput(func(r *http.Request, a core.Account, id int64, in struct {
-			Text string `json:"text"`
+			Text          string  `json:"text"`
+			AttachmentIDs []int64 `json:"attachment_ids,omitempty"`
 		}) (core.Participation, error) {
-			return store.Report(r.Context(), a.ID, id, in.Text)
+			return store.Report(r.Context(), a.ID, id, in.Text, in.AttachmentIDs)
 		})))
 		r.Post("/participations/{id}/survey", s.require("resident", withInput(func(r *http.Request, a core.Account, id int64, in struct {
 			Answers map[string]string `json:"answers"`
@@ -165,7 +194,12 @@ func sameOrigin(next http.Handler) http.Handler {
 				problem(w, 403, "forbidden", "Источник запроса запрещён")
 				return
 			}
-			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+			limit := int64(64 << 10)
+			if r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/api/v1/participations/") &&
+				strings.HasSuffix(r.URL.Path, "/attachments") {
+				limit = core.MaxPhotoBytes + (64 << 10)
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, limit)
 		}
 		next.ServeHTTP(w, r)
 	})

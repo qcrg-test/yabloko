@@ -42,7 +42,7 @@ func TestLiveReviewThroughAPI(t *testing.T) {
 	store := core.Store{DB: db, Now: time.Now, Policy: policy, ReviewEnabled: true}
 	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan struct{})
-	go func() { defer close(done); store.RunReviewWorker(ctx, reviewer) }()
+	go func() { defer close(done); store.RunReviewWorker(ctx, reviewer, nil) }()
 	defer func() { cancel(); <-done }()
 	server := httptest.NewServer(New(store, true))
 	defer server.Close()

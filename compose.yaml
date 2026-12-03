@@ -8,10 +8,14 @@ services:
     environment:
       HTTP_ADDR: "0.0.0.0:8080"
       DATABASE_PATH: "/data/yabloko.db"
+      UPLOAD_DIR: "/data/uploads"
       DEMO_MODE: "true"
       LLM_ENABLED: "${LLM_ENABLED:-true}"
       LLM_BASE_URL: "${LLM_BASE_URL:-http://ollama:11434/v1}"
       LLM_MODEL: "${LLM_MODEL:-qwen3:0.6b}"
+      EMBEDDING_ENABLED: "${EMBEDDING_ENABLED:-true}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://ollama:11434}"
+      EMBEDDING_MODEL: "${EMBEDDING_MODEL:-embeddinggemma:300m}"
     volumes:
       - app_data:/data
     healthcheck:

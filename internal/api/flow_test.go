@@ -94,6 +94,14 @@ func TestOfflineScenario(t *testing.T) {
 		t.Fatalf("points decision: %+v", capped)
 	}
 	call(resident, "GET", cappedURL, nil, 404, nil)
+	var rejected core.Task
+	call(organizer, "POST", "/tasks", core.TaskInput{Title: "Объективный запрет", Description: "Проверка демонстрационной политики",
+		Category: "Сбор персональных данных", Location: "Казань", Points: 25, StartsAt: now.Add(-time.Hour).Unix(),
+		EndsAt: now.Add(time.Hour).Unix(), Steps: []core.Step{{ID: "report", Type: "report"}}}, 200, &rejected)
+	call(organizer, "POST", fmt.Sprintf("/tasks/%d/submit", rejected.ID), map[string]int64{"version_id": rejected.VersionID}, 200, &rejected)
+	if rejected.Status != "REJECTED" || rejected.Decision == nil || rejected.Decision.Source != "RULE" {
+		t.Fatalf("hard rejection: %+v", rejected)
+	}
 	publish := func(points int64, step core.Step) core.Task {
 		t.Helper()
 		var task core.Task
