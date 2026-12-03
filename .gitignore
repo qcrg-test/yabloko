@@ -1,0 +1,6 @@
+/.private-notes.md
+.env
+.env.*
+!.env.example
+!/.agents/skills/build/
+!/.agents/skills/build/SKILL.md
