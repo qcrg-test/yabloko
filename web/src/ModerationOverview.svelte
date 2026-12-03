@@ -2,6 +2,7 @@
   export type ReviewStats = {
     pending_audit: number; semantic_publications: number; auto_publications: number; auto_rejections: number;
     days: { date: string; automatic: number; human: number }[];
+    sources?: { source: string; count: number }[];
   };
 </script>
 
@@ -10,6 +11,7 @@
     stats: ReviewStats; total: number; waiting: number; unavailable: number; open: () => void;
   } = $props();
   const dayFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const sourceNames: Record<string, string> = { RULE: 'Правила · L0', SEMANTIC: 'Аналоги · L1', AGENT: 'Агенты · L2', HUMAN: 'Модератор' };
   const max = $derived(Math.max(1, ...stats.days.flatMap((day) => [day.automatic, day.human])));
 </script>
 
@@ -44,7 +46,19 @@
   </ul>
 </section>
 
+{#if stats.sources?.length}
+  <section class="panel source-counts">
+    <h2>Распределение по контурам</h2>
+    <dl>{#each stats.sources as item (item.source)}
+      <div><dt>{sourceNames[item.source] ?? item.source}</dt><dd>{item.count}</dd></div>
+    {/each}</dl>
+  </section>
+{/if}
+
 <style>
+  .source-counts { max-width: 760px; margin-bottom: 20px; }
+  .source-counts dl { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .source-counts dd { margin: 0; font-size: 1.15rem; color: var(--primary); font-weight: 650; }
   .review-alert { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 8px; background: var(--warning-bg); color: var(--warning-ink); margin-bottom: 16px; }
   .review-alert p { margin: 0; }
   .moderation-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); margin-bottom: 16px; }

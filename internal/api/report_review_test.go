@@ -13,7 +13,7 @@ func TestReportCommentsAndExclusion(t *testing.T) {
 	organizer, resident, other := f.client(2, "organizer"), f.client(1, "resident"), f.client(4, "resident")
 	moderator, foreign := f.client(3, "moderator"), f.client(5, "organizer")
 	now := f.store.Now().Unix()
-	input := core.TaskInput{Title: "Совместный субботник", Category: "Экология", Description: "Сбор мусора", Location: "Парк", Points: 25,
+	input := core.TaskInput{Title: "Совместный субботник", Category: "Экология", WorkTypeIDs: []int64{101}, Description: "Сбор мусора", Location: "Парк", Points: 25,
 		StartsAt: now - 60, EndsAt: now + 3600, Steps: []core.Step{{ID: "report", Type: "report"}}}
 	var task core.Task
 	f.call(organizer, "POST", "/tasks", input, 200, &task)

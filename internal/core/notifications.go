@@ -41,6 +41,25 @@ func (s Store) taskNotifications(ctx context.Context, tx *sql.Tx, taskID int64, 
 	return err
 }
 
+func (s Store) taskDecisionNotification(ctx context.Context, tx *sql.Tx, version int64, status string) error {
+	title := map[string]string{
+		"PUBLISHED":         "Заявка принята",
+		"REJECTED":          "Заявка отклонена. Её можно исправить",
+		"CHANGES_REQUESTED": "Заявка требует изменений",
+	}[status]
+	if title == "" {
+		return nil
+	}
+	_, err := tx.ExecContext(ctx, `INSERT INTO resident_notifications(resident_id,task_id,kind,event_key,title,body,created_at)
+		SELECT t.organizer_id,t.id,'APPLICATION_'||?,CAST(v.id AS TEXT),?,
+			v.title||COALESCE((SELECT CASE WHEN trim(d.reason)<>'' THEN char(10)||d.reason ELSE '' END
+				FROM moderation_decisions d WHERE d.version_id=v.id AND d.outcome=? ORDER BY d.id DESC LIMIT 1),''),
+			?
+		FROM task_versions v JOIN tasks t ON t.id=v.task_id WHERE v.id=?
+		ON CONFLICT(resident_id,kind,event_key) DO NOTHING`, status, title, status, s.Now().Unix(), version)
+	return err
+}
+
 func (s Store) reviewNotification(ctx context.Context, tx *sql.Tx, p Participation, eventID int64, event, reason string) error {
 	kind, title := "", ""
 	switch event {

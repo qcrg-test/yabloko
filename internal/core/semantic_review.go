@@ -18,17 +18,30 @@ type referenceSnapshot struct {
 	version                                                            int64
 	title, description, category, location, verification, organization string
 	points, start, end, reportDue                                      int64
-	schedule                                                           string
+	schedule, workTypeIDs                                              string
+	capacity                                                           int64
+	workTypes                                                          []string
 }
 
-const snapshotColumns = "v.id,v.title,v.description,v.category,v.location,v.verification_json,u.organization,v.points,v.starts_at,v.ends_at,v.schedule,COALESCE(v.report_due_at,v.ends_at)"
+const snapshotColumns = "v.id,v.title,v.description,v.category,v.location,v.verification_json,u.organization,v.points,v.starts_at,v.ends_at,v.schedule,COALESCE(v.report_due_at,v.ends_at),v.capacity,(SELECT json_group_array(work_type_id) FROM (SELECT work_type_id FROM task_work_types WHERE version_id=v.id ORDER BY work_type_id))," + workTypeJSON
 const snapshotTables = "task_versions v JOIN tasks t ON t.id=v.task_id JOIN users u ON u.id=t.organizer_id"
 
 func scanSnapshot(row scanner) (referenceSnapshot, error) {
 	var r referenceSnapshot
+	var workJSON string
 	err := row.Scan(&r.version, &r.title, &r.description, &r.category, &r.location, &r.verification, &r.organization,
-		&r.points, &r.start, &r.end, &r.schedule, &r.reportDue)
-	return r, err
+		&r.points, &r.start, &r.end, &r.schedule, &r.reportDue, &r.capacity, &r.workTypeIDs, &workJSON)
+	if err != nil {
+		return r, err
+	}
+	var works []WorkType
+	if err := json.Unmarshal([]byte(workJSON), &works); err != nil {
+		return r, err
+	}
+	for _, work := range works {
+		r.workTypes = append(r.workTypes, work.Name)
+	}
+	return r, nil
 }
 
 func canonical(reference referenceSnapshot) string {
@@ -52,6 +65,8 @@ func differences(current, anchor referenceSnapshot) []string {
 		{"points", current.points != anchor.points},
 		{"duration", current.end-current.start != anchor.end-anchor.start},
 		{"schedule", current.schedule != anchor.schedule},
+		{"work_types", current.workTypeIDs != anchor.workTypeIDs},
+		{"capacity", current.capacity != anchor.capacity},
 		{"report_window", current.reportDue-current.end != anchor.reportDue-anchor.end},
 		{"event_day", (current.start+10800)/86400 == (anchor.start+10800)/86400},
 	}
@@ -134,7 +149,7 @@ func (s Store) semanticReview(ctx context.Context, source *semantic.Ollama, job 
 			continue
 		}
 		changed := differences(current, anchor)
-		match := moderation.SemanticMatch{VersionID: anchor.version, Title: anchor.title, Score: result.Score, ChangedFields: changed,
+		match := moderation.SemanticMatch{VersionID: anchor.version, Title: anchor.title, WorkTypes: anchor.workTypes, Score: result.Score, ChangedFields: changed,
 			Eligible: len(changed) == 0 && s.Policy.SemanticAllows(current.category, job.input.Method, current.points)}
 		report.Matches = append(report.Matches, match)
 	}
@@ -232,6 +247,8 @@ func (s Store) commitSemanticDecision(ctx context.Context, tx *sql.Tx, job revie
 	if err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, "UPDATE tasks SET status='PUBLISHED' WHERE current_version_id=?", job.input.VersionID)
-	return err
+	if _, err = tx.ExecContext(ctx, "UPDATE tasks SET status='PUBLISHED' WHERE current_version_id=?", job.input.VersionID); err != nil {
+		return err
+	}
+	return s.taskDecisionNotification(ctx, tx, job.input.VersionID, "PUBLISHED")
 }

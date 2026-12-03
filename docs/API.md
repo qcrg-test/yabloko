@@ -15,17 +15,19 @@
 | GET /demo/accounts | demo mode | Массив `{id,name,role,organization,district?}` |
 | POST /session | demo mode | `{user_id}` → аккаунт и cookie |
 | GET /me, DELETE /session | сессия | Аккаунт или 204 |
+| GET /work-types | сессия | Активные типы работ с `id,code,name,category,order`. |
+| GET /catalog | житель | Полный отфильтрованный каталог с данными о местах. |
 | GET /tasks, GET /tasks/{id} | житель | Каталог опубликованных задач и карточка. Записанный житель также может открыть отменённое или завершённое задание. |
-| GET /me/calendar?from={unix}&to={unix}&scope={all\|mine} | житель | События с `id,title,category,location,points,starts_at,ends_at,schedule,status,available,participation?`. `all` показывает опубликованные доступные задания. `mine` включает собственные записи, в том числе отменённые. Без `scope` возвращается объединение для главной и профиля. |
+| GET /me/calendar?from={unix}&to={unix}&scope={all\|mine} | житель | События с `id,title,category,location,points,starts_at,ends_at,schedule,status,capacity,occupied,work_types?,available,participation?`. `all` показывает опубликованные доступные задания. `mine` включает собственные записи, в том числе отменённые. Без `scope` возвращается объединение для главной и профиля. |
 | GET /organizer/tasks | организатор | Свои задания |
 | POST /tasks, PATCH /tasks/{id} | организатор | Поля TaskInput; PATCH отправляет полную форму черновика или новой редакции |
 | POST /tasks/{id}/submit | владелец | `{version_id}` → задача |
 | GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. `organizer_name` берётся из профиля организатора, `similarity` и `risk_verdict` — из фактического результата L1/L2 при его наличии. |
 | POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason?}`, где `reason` — необязательный комментарий. Действия `approve`, `reject`. Отклонённую заявку можно исправить и отправить новой редакцией. |
-| PATCH /moderation/tasks/{id}/event | модератор | `{version_id,description,location,starts_at,ends_at,schedule?,report_due_at?}` → согласованная новая редакция опубликованного мероприятия с уведомлением записанным жителям. |
-| POST /tasks/{id}/participations | житель | → Participation, повтор возвращает существующую запись |
-| GET /me/notifications?before={id} | житель | `{items,unread,next_before?}`. Событие содержит `id,task_id,kind,title,body,created_at,read`. |
-| PUT /me/notifications/{id}/read, PUT /me/notifications/read-all | житель | Отметка одного собственного или всех собственных уведомлений. |
+| PATCH /moderation/tasks/{id}/event | модератор | `{version_id,description,location,starts_at,ends_at,schedule?,report_due_at?,capacity?}` → согласованная новая редакция опубликованного мероприятия с уведомлением записанным жителям. |
+| POST /tasks/{id}/participations | житель | → Participation, повтор активной записи возвращает существующее участие. При полном мероприятии или прекращённом участии — 409. |
+| GET /me/notifications?before={id} | сессия | `{items,unread,next_before?}`. Событие содержит `id,task_id,kind,title,body,created_at,read`. |
+| PUT /me/notifications/{id}/read, PUT /me/notifications/read-all | сессия | Отметка одного собственного или всех собственных уведомлений. |
 | GET /me/participations | житель | Массив Participation |
 | POST /participations/{id}/report | владелец | `{text,attachment_ids?}` → Participation. Для шага с обязательным фото нужен ID загруженного вложения. |
 | POST /participations/{id}/evidence | владелец | `{kind,attachment_ids?}`, `kind=photo` или `manual`. Каждый шаг отправляется на проверку организатору. |
@@ -33,12 +35,12 @@
 | POST /participations/{id}/survey | владелец | `{answers:{"question_id":"option_id"}}` → Participation |
 | GET /organizer/participations | организатор | Участия по всем своим заданиям для кабинета и очереди отчётов. |
 | GET /organizer/tasks/{id}/participations | организатор | Очередь своего задания |
-| POST /participations/{id}/review | организатор | `{action,reason}`; action: `approve`, `return`, `reject` |
+| POST /participations/{id}/review | организатор | `{action,reason?,report_id?}`. Действия `approve` и `reject`. `return` поддерживается для прежних клиентов. |
 | GET /leaderboard?period=month\|all | житель | `{period,entries,profile,xp,place?}` |
 | PUT /me/leaderboard | житель | `{enabled}` → согласие и присвоенный псевдоним при публикации |
 | POST /organizer/tasks/{id}/complete | владелец | `{version_id}` → завершённое задание. Доступно после окончания и разбора ожидающих отчётов. |
 | POST /organizer/tasks/{id}/impact | владелец | Multipart `result`: JSON `{version_id,description,gratitude,metrics:[{label,value,unit}]}` с 1–5 показателями. Необязательные `photos` — до трёх PNG/JPEG по 5 МиБ. |
-| GET /impact | сессия | `{posts,next_before?,summary,categories}` с фильтрами `category,district,before`. Сводка и категории возвращаются на первой странице. |
+| GET /impact | сессия | `{posts,next_before?,summary,categories}` с фильтрами `category,district,before`. Флаг `demo` отмечает вымышленную демонстрационную публикацию. Сводка и категории возвращаются на первой странице. |
 | GET /impact/photos/{id} | сессия | Фото, отдельно загруженное в опубликованные итоги. |
 | PUT /impact/{id}/thanks, DELETE /impact/{id}/thanks | сессия | Установить или убрать «Спасибо». Повторы идемпотентны, ответ `{thanks,thanked}`. |
 | GET /districts | сессия | Районы по убыванию XP. Каждый результат содержит код, название, XP, число подтверждений, уникальных участников и историческое время участия. |
@@ -51,8 +53,12 @@
 | POST /rewards/{id}/redeem | житель | `{idempotency_key}` → Redemption. Ключ привязан к жителю, повтор с другой наградой даёт 409. |
 | GET /me/redemptions | житель | Массив Redemption |
 
-`TaskInput` содержит `title,description,category,points,starts_at,ends_at,schedule?,report_due_at?,location,district?,steps`. Необязательный код `district` маркирует район задания для статистики. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список из одного–четырёх разных типов `report`, `photo`, `survey`, `manual`. `photo` принимает `photo_required,photo_min,photo_max,photo_requirements`. `photo_max` от 1 до 5, `photo_min` от 0 до максимума. Обязательные фото требуют положительного минимума. Для необязательного шага минимум применяется при выборе хотя бы одного фото. Новые редакции с `code` и `attendance` отклоняются, обработчики сохранены для исторических редакций. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
+`TaskInput` содержит `title,description,category,work_type_ids,points,capacity?,starts_at,ends_at,schedule?,report_due_at?,location,district?,steps`. Необязательный код `district` маркирует район задания для статистики. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список из одного–четырёх разных типов `report`, `photo`, `survey`, `manual`. `photo` принимает `photo_required,photo_min,photo_max,photo_requirements`. `photo_max` от 1 до 5, `photo_min` от 0 до максимума. Обязательные фото требуют положительного минимума. Для необязательного шага минимум применяется при выборе хотя бы одного фото. Новые редакции с `code` и `attendance` отклоняются, обработчики сохранены для исторических редакций. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
 
+
+Поля `capacity`, `occupied` и `free?` показывают лимит, занятость и свободные места. Лимит 0 означает отсутствие ограничения. Новое задание требует минимум один активный ID в `work_type_ids` из своей категории. В ответе `work_types` содержит названия типов. Существующие заявки без классификации читаются как прежде. При изменении опубликованного мероприятия через модератора типы сохраняются в новой редакции.
+
+Каталог поддерживает `q,category,district,only_free,not_enrolled,from,to,min_points,max_points` и повторяемый параметр `work_type`. Каталог и календарь принимают `category` и `work_type`. Совпадение с одним выбранным типом достаточно, остальные группы фильтров объединяются через AND. Поиск по названию и описанию учитывает регистр кириллицы. Полное мероприятие остаётся в календаре, `available` показывает возможность записи.
 
 Границы календаря `from` и `to` передаются парой в Unix-секундах UTC, максимальный диапазон 62 дня. Событие включается при `starts_at < to && ends_at > from`. Событие, которое заканчивается на левой границе или начинается на правой, исключается. Запрос без границ поддерживается для главной и профиля.
 
@@ -66,7 +72,7 @@
 |---|---|
 | GET /moderation/tasks/{id}/runs | Модератор получает запуск проверки текущей редакции |
 | GET /moderation/settings, PATCH /moderation/settings | Версия, глобальные пороги и настройки по категории |
-| GET /moderation/stats | `{semantic_publications,pending_audit,auto_publications,auto_rejections,days}`. `days` — автоматические и ручные решения за семь дней по Казани. |
+| GET /moderation/stats | `{semantic_publications,pending_audit,auto_publications,auto_rejections,days,sources}`. `days` — автоматические и ручные решения за семь дней по Казани. `sources` содержит итоги по источникам решений. |
 | PATCH /moderation/tasks/{id}/trust | `{version_id,trusted}` для редакции, согласованной или подтверждённой аудитом человеком |
 | POST /moderation/tasks/{id}/audit | `{version_id,reason}` → подтверждение аудита публикации |
 | POST /moderation/tasks/{id}/cancel, POST /organizer/tasks/{id}/cancel | `{version_id,reason}` → отменённое задание. Начисленные баллы сохраняются. |

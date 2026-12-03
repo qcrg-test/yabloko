@@ -167,14 +167,14 @@ func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
 			WHERE status='RUNNING' AND attempts=2 AND lease_until<=?`, now.Unix()); err != nil {
 			return err
 		}
-		var methodJSON string
-		err := tx.QueryRowContext(ctx, `SELECT j.id,v.id,v.title,v.description,v.category,v.location,v.points,v.verification_json
+		var methodJSON, workJSON string
+		err := tx.QueryRowContext(ctx, `SELECT j.id,v.id,v.title,v.description,v.category,v.location,v.points,v.verification_json, `+workTypeJSON+`
 			FROM verification_jobs j JOIN task_versions v ON v.id=j.version_id
 			JOIN tasks t ON t.id=v.task_id AND t.current_version_id=v.id
 			WHERE t.status IN ('SUBMITTED','VERIFYING') AND j.attempts<2
 			AND ((j.status='QUEUED' AND j.available_at<=?) OR (j.status='RUNNING' AND j.lease_until<=?))
 			ORDER BY j.id LIMIT 1`, now.Unix(), now.Unix()).Scan(&job.id, &job.input.VersionID, &job.input.Title,
-			&job.input.Description, &job.input.Category, &job.input.Location, &job.input.Points, &methodJSON)
+			&job.input.Description, &job.input.Category, &job.input.Location, &job.input.Points, &methodJSON, &workJSON)
 		if errors.Is(err, sql.ErrNoRows) {
 			noJob = true
 			return nil
@@ -182,6 +182,14 @@ func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
 		if err != nil {
 			return err
 		}
+		var workTypes []WorkType
+		if err := json.Unmarshal([]byte(workJSON), &workTypes); err != nil {
+			return err
+		}
+		for _, work := range workTypes {
+			job.input.WorkTypes = append(job.input.WorkTypes, work.Name)
+		}
+
 		steps, err := parseSteps(methodJSON)
 		if err != nil {
 			return err
@@ -253,7 +261,9 @@ func (s Store) finishReview(ctx context.Context, job reviewJob, result moderatio
 		if _, err := tx.ExecContext(ctx, "UPDATE verification_jobs SET result_json=? WHERE id=?", string(raw), job.id); err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE current_version_id=?", outcome, job.input.VersionID)
-		return err
+		if _, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE current_version_id=?", outcome, job.input.VersionID); err != nil {
+			return err
+		}
+		return s.taskDecisionNotification(ctx, tx, job.input.VersionID, outcome)
 	})
 }

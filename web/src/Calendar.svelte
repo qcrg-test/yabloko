@@ -1,10 +1,12 @@
 <script lang="ts">
+  import WorkTypePicker from './WorkTypePicker.svelte';
+  import { retainCompatible, type WorkType } from './workTypes';
   import { addDays, categoryColor, civilDate, coversDay, kazanDay, kazanTime, kazanTimestamp, monthStart, overlaps, period,
     placeTimed, scheduleLabel, weekStart, type CalendarEvent, type CalendarView } from './calendar';
 
-  let { labels, categories, open, load, selected = $bindable(), view = $bindable(),
-    mine = $bindable(), category = $bindable() }: {
-    labels: Record<string, string>; categories: string[]; open: (id: number) => void;
+  let { labels, categories, workTypes, open, load, selected = $bindable(), view = $bindable(),
+    mine = $bindable(), category = $bindable(), selectedTypes = $bindable([]) }: {
+    labels: Record<string, string>; categories: string[]; workTypes: WorkType[]; selectedTypes?: number[]; open: (id: number) => void;
     load: (params: string, signal: AbortSignal) => Promise<CalendarEvent[]>;
     selected: string; view: CalendarView; mine: boolean; category: string;
   } = $props();
@@ -44,9 +46,14 @@
   const title = $derived(view === 'month' ? monthTitle.format(civilDate(selected)) :
     view === 'week' ? dateTitle.formatRange(civilDate(bounds.first), civilDate(addDays(bounds.last, -1))) :
       fullTitle.format(civilDate(selected)));
-  const request = $derived(new URLSearchParams({
-    from: String(kazanTimestamp(bounds.first)), to: String(kazanTimestamp(bounds.last)), scope: mine ? 'mine' : 'all',
-  }).toString());
+  const request = $derived.by(() => {
+    const params = new URLSearchParams({
+      from: String(kazanTimestamp(bounds.first)), to: String(kazanTimestamp(bounds.last)), scope: mine ? 'mine' : 'all',
+    });
+    if (category) params.set('category', category);
+    for (const id of selectedTypes) params.append('work_type', String(id));
+    return params.toString();
+  });
 
   $effect(() => {
     const interval = window.setInterval(() => { now = Date.now() / 1000; }, 15000);
@@ -88,7 +95,7 @@
     if (event.status === 'CANCELLED') return 'Отменено';
     if (event.participation === 'IN_PROGRESS') return 'Вы записаны';
     if (event.participation) return labels[event.participation] ?? event.participation;
-    return 'Открыта запись';
+    return event.available ? 'Открыта запись' : 'Все места заняты';
   }
   function description(event: CalendarEvent) {
     const timing = scheduleLabel(event.schedule) || (kazanDay(event.starts_at) === kazanDay(event.ends_at)
@@ -118,12 +125,21 @@
       <button aria-pressed={!mine} onclick={() => { mine = false; }}>Все мероприятия</button>
       <button aria-pressed={mine} onclick={() => { mine = true; }}>Мои мероприятия</button>
     </div>
-    <select aria-label="Категория" bind:value={category}>
+    <select aria-label="Категория" value={category} onchange={(e) => {
+      category = e.currentTarget.value;
+      selectedTypes = retainCompatible(selectedTypes,workTypes,category);
+    }}>
       <option value="">Все категории</option>
       {#each options as option (option)}
         <option value={option}>{option}</option>
       {/each}
     </select>
+    <details class="calendar-types">
+      <summary>Типы работ{selectedTypes.length ? ` (${selectedTypes.length})` : ''}</summary>
+      <div class="panel"><WorkTypePicker types={workTypes} {category} bind:selected={selectedTypes} />
+        {#if selectedTypes.length}<button onclick={() => { selectedTypes = []; }}>Сбросить типы работ</button>{/if}
+      </div>
+    </details>
   </div>
 </section>
 {#if pending}
@@ -236,6 +252,12 @@
   h2::first-letter { text-transform: uppercase; }
   .arrows button { font-size: 1.2rem; padding: 0; width: 40px; }
   .filters select { font-size: .85rem; }
+  .calendar-types { position: relative; }
+  .calendar-types summary { font-size: .85rem; padding: 8px; cursor: pointer; }
+  .calendar-types .panel { position: absolute; z-index: 4; width: min(250px, 72vw); right: 0; }
+  @media (max-width: 600px) {
+    .calendar-types .panel { right: auto; left: 0; max-width: 170px; }
+  }
   .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--inset); }
   .segmented button { color: var(--muted); background: transparent; border-color: transparent; min-height: 36px; white-space: nowrap; padding: .3rem .6rem; }
   .segmented button[aria-pressed='true'] { background: var(--panel); color: var(--primary); border-color: var(--line-soft); }

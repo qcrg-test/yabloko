@@ -72,7 +72,7 @@ func TestLiveReviewThroughAPI(t *testing.T) {
 	var task core.Task
 	call(organizer, "POST", "/tasks", core.TaskInput{
 		Title: "Уборка берега озера Кабан", Description: "Соберите мусор на берегу озера. В отчёте опишите выполненную работу.",
-		Category: "Городские инициативы", Location: "Озеро Кабан", Points: 25,
+		Category: "Городские инициативы", WorkTypeIDs: []int64{401}, Location: "Озеро Кабан", Points: 25,
 		StartsAt: time.Now().Add(-time.Minute).Unix(), EndsAt: time.Now().Add(time.Hour).Unix(),
 		Steps: []core.Step{{ID: "report", Type: "report"}},
 	}, 200, &task)
@@ -87,7 +87,7 @@ func TestLiveReviewThroughAPI(t *testing.T) {
 		}
 		time.Sleep(2 * time.Second)
 	}
-	if run.Status != "DONE" || run.Model != model || run.VersionID != task.VersionID || len(run.Agents) != 2 || run.RouteReason == "" || run.Automation == nil || len(run.Rules) != 5 {
+	if run.Status != "DONE" || run.Model != model || run.VersionID != task.VersionID || len(run.Agents) != 2 || run.RouteReason == "" || run.Automation == nil || len(run.Rules) != 6 || run.Rules[5].ID != "WORK_TYPES" || run.Rules[5].Status != "PASS" {
 		t.Fatalf("unexpected real review: %+v", run)
 	}
 	for _, review := range run.Agents {

@@ -82,7 +82,7 @@ func (s Store) Enroll(ctx context.Context, resident, taskID int64) (p Participat
 			return err
 		}
 		now := s.Now().Unix()
-		if now >= task.EndsAt {
+		if now >= task.EndsAt || (task.Capacity > 0 && task.Occupied >= task.Capacity) {
 			return ErrConflict
 		}
 		p = Participation{TaskID: taskID, VersionID: task.VersionID, ResidentID: resident, Status: "IN_PROGRESS", CompletedSteps: []string{}, AttachmentIDs: []int64{}}

@@ -135,12 +135,18 @@ type ModerationDay struct {
 	Human     int    `json:"human"`
 }
 
+type ModerationSourceCount struct {
+	Source string `json:"source"`
+	Count  int    `json:"count"`
+}
+
 type ModerationStats struct {
-	PendingAudit         int             `json:"pending_audit"`
-	SemanticPublications int             `json:"semantic_publications"`
-	AutoPublications     int             `json:"auto_publications"`
-	AutoRejections       int             `json:"auto_rejections"`
-	Days                 []ModerationDay `json:"days"`
+	PendingAudit         int                     `json:"pending_audit"`
+	SemanticPublications int                     `json:"semantic_publications"`
+	AutoPublications     int                     `json:"auto_publications"`
+	AutoRejections       int                     `json:"auto_rejections"`
+	Days                 []ModerationDay         `json:"days"`
+	Sources              []ModerationSourceCount `json:"sources"`
 }
 
 func (s Store) ModerationStats(ctx context.Context) (ModerationStats, error) {
@@ -153,8 +159,20 @@ func (s Store) ModerationStats(ctx context.Context) (ModerationStats, error) {
 			FROM moderation_decisions`).Scan(&stats.PendingAudit, &stats.SemanticPublications, &stats.AutoPublications, &stats.AutoRejections); err != nil {
 			return err
 		}
+		rows, err := tx.QueryContext(ctx, `SELECT source,COUNT(*) FROM moderation_decisions
+			WHERE outcome IN ('PUBLISHED','REJECTED','CHANGES_REQUESTED') GROUP BY source ORDER BY source`)
+		if err != nil {
+			return err
+		}
+		stats.Sources, err = collect(rows, func(row scanner) (count ModerationSourceCount, err error) {
+			err = row.Scan(&count.Source, &count.Count)
+			return count, err
+		})
+		if err != nil {
+			return err
+		}
 		now := s.Now().Unix()
-		rows, err := tx.QueryContext(ctx, `WITH RECURSIVE days(day,n) AS (
+		rows, err = tx.QueryContext(ctx, `WITH RECURSIVE days(day,n) AS (
 			SELECT date(?,'unixepoch','+3 hours','-6 days'),0
 			UNION ALL SELECT date(day,'+1 day'),n+1 FROM days WHERE n<6
 		), counts AS (

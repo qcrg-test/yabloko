@@ -82,6 +82,7 @@ func unit(value float64) bool {
 type SemanticMatch struct {
 	VersionID     int64    `json:"version_id"`
 	Title         string   `json:"title"`
+	WorkTypes     []string `json:"work_types,omitempty"`
 	Score         float64  `json:"score"`
 	ChangedFields []string `json:"changed_fields"`
 	Eligible      bool     `json:"eligible"`

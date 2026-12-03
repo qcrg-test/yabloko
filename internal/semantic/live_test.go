@@ -42,7 +42,7 @@ func TestLiveOllamaAndSQLite(t *testing.T) {
 	ids := make([]int64, 0, len(input))
 	for n, document := range input {
 		task, err := store.SaveTask(ctx, core.Account{ID: 2, Role: "organizer"}, 0, core.TaskInput{
-			Title: document, Description: document, Category: "Демо", Location: "Казань", Points: 25,
+			Title: document, Description: document, Category: "Городские инициативы", WorkTypeIDs: []int64{401}, Location: "Казань", Points: 25,
 			StartsAt: time.Now().Unix(), EndsAt: time.Now().Add(time.Hour).Unix(),
 			Steps: []core.Step{{ID: "report", Type: "report"}},
 		})

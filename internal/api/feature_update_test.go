@@ -22,7 +22,7 @@ func TestPhotoAndManualEvidence(t *testing.T) {
 	resident, organizer, moderator := f.client(1, "resident"), f.client(2, "organizer"), f.client(3, "moderator")
 	other := f.client(4, "resident")
 	now := f.store.Now()
-	input := core.TaskInput{Title: "Фото до и после уборки", Description: "Покажите результат", Category: "Экология",
+	input := core.TaskInput{Title: "Фото до и после уборки", Description: "Покажите результат", Category: "Экология", WorkTypeIDs: []int64{101},
 		Location: "Казань", Points: 25, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(time.Hour).Unix()}
 	for _, methods := range [][]core.Step{
 		{{ID: "old", Type: "attendance", MinimumSeconds: 60}},
@@ -137,7 +137,7 @@ func TestCalendarNotificationsAndDemoSeed(t *testing.T) {
 	resident, organizer, moderator := f.client(1, "resident"), f.client(2, "organizer"), f.client(3, "moderator")
 	other := f.client(4, "resident")
 	now := f.store.Now()
-	input := core.TaskInput{Title: "Волонтёрская встреча", Description: "Обсудить план уборки", Category: "Экология", Location: "Сквер",
+	input := core.TaskInput{Title: "Волонтёрская встреча", Description: "Обсудить план уборки", Category: "Экология", WorkTypeIDs: []int64{101}, Location: "Сквер",
 		Points: 25, StartsAt: now.Add(25 * time.Hour).Unix(), EndsAt: now.Add(26 * time.Hour).Unix(), Steps: []core.Step{{ID: "report", Type: "report"}}}
 	var task core.Task
 	f.call(organizer, "POST", "/tasks", input, 200, &task)
@@ -177,7 +177,12 @@ func TestCalendarNotificationsAndDemoSeed(t *testing.T) {
 	}
 	readPath := fmt.Sprintf("/me/notifications/%d/read", inbox.Items[0].ID)
 	f.call(other, "PUT", readPath, nil, 404, nil)
-	f.call(organizer, "GET", "/me/notifications", nil, 403, nil)
+	var ownOrganizerInbox core.Inbox
+	f.call(organizer, "GET", "/me/notifications", nil, 200, &ownOrganizerInbox)
+	if len(ownOrganizerInbox.Items) != 1 || ownOrganizerInbox.Items[0].Kind != "APPLICATION_PUBLISHED" {
+		t.Fatalf("organizer inbox: %+v", ownOrganizerInbox)
+	}
+	f.call(organizer, "PUT", readPath, nil, 404, nil)
 	f.call(resident, "PUT", readPath, nil, 200, nil)
 	f.call(resident, "PUT", readPath, nil, 200, nil)
 	f.call(resident, "GET", "/me/notifications", nil, 200, &inbox)

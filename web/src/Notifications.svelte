@@ -91,6 +91,7 @@
   .notification-menu { position: relative; }
   .bell { display: flex; align-items: center; gap: 5px; }
   .notification-popover { position: absolute; z-index: 8; top: calc(100% + 6px); right: 0; width: min(365px, calc(100vw - 32px)); max-height: 65dvh; overflow-y: auto; }
+  @media (max-width: 600px) { .notification-popover { position: fixed; top: 108px; right: 16px; } }
   .inbox { max-width: 760px; }
   .notification-list { list-style: none; margin: 0 0 10px; padding: 0; }
   .notification-list li { padding: 8px; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }

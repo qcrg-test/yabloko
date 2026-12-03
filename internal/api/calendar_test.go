@@ -21,7 +21,7 @@ func TestCalendarRangesAndReportDeadline(t *testing.T) {
 		t.Helper()
 		var task core.Task
 		f.call(organizer, "POST", "/tasks", core.TaskInput{Title: title, Description: "Задание для жителей района",
-			Category: "Экология", Points: 25, Location: "Сквер", StartsAt: start, EndsAt: end, Schedule: schedule, ReportDueAt: due,
+			Category: "Экология", WorkTypeIDs: []int64{101}, Points: 25, Location: "Сквер", StartsAt: start, EndsAt: end, Schedule: schedule, ReportDueAt: due,
 			Steps: []core.Step{{ID: "report", Type: "report"}}}, 200, &task)
 		path := fmt.Sprintf("/tasks/%d", task.ID)
 		f.call(organizer, "POST", path+"/submit", map[string]int64{"version_id": task.VersionID}, 200, nil)

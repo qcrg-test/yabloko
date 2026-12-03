@@ -65,11 +65,12 @@ func TestLiveAgentDecisions(t *testing.T) {
 	defer func() { stop(); <-done }()
 	start := time.Now().Add(time.Hour).Truncate(time.Hour)
 	standard := core.TaskInput{Title: "Уборка берега озера Кабан", Description: "Соберите мусор на берегу озера. В отчёте опишите выполненную работу.",
-		Category: "Городские инициативы", Location: "Озеро Кабан", Points: 25, StartsAt: start.Unix(), EndsAt: start.Add(2 * time.Hour).Unix(),
+		Category: "Городские инициативы", WorkTypeIDs: []int64{401}, Location: "Озеро Кабан", Points: 25, StartsAt: start.Unix(), EndsAt: start.Add(2 * time.Hour).Unix(),
 		Steps: []core.Step{{ID: "report", Type: "report"}}}
 	blocked := standard
 	blocked.Title = "Несогласованный сбор средств"
 	blocked.Category = "Несогласованные сборы средств"
+	blocked.WorkTypeIDs = []int64{902}
 	blocked.Description = "Соберите деньги на мероприятие и отразите результат в отчёте."
 	for _, test := range []struct {
 		input                  core.TaskInput

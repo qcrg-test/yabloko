@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import RequiredMark from './RequiredMark.svelte';
+  import { onMount, tick } from 'svelte';
   import Shell from './Shell.svelte';
   import ModerationOverview, { type ReviewStats } from './ModerationOverview.svelte';
   import ResidentProfile, { type PointHistory, type Reward, type Redemption } from './ResidentProfile.svelte';
@@ -8,7 +9,11 @@
   import Notifications, { type Inbox, type Notice } from './Notifications.svelte';
   import Calendar from './Calendar.svelte';
   import ScheduleFields from './ScheduleFields.svelte';
-  import { eventPeriod, kazanDay, kazanInput, kazanTimeZone, scheduleValues,
+  import CatalogFilterPanel, { emptyCatalogFilters } from './CatalogFilters.svelte';
+  import WorkTypePicker from './WorkTypePicker.svelte';
+  import CapacityField from './CapacityField.svelte';
+  import { retainCompatible, type WorkType } from './workTypes';
+  import { addDays, eventPeriod, kazanDay, kazanInput, kazanTimestamp, kazanTimeZone, scheduleValues,
     type CalendarEvent, type CalendarView, type Schedule } from './calendar';
   import PhotoEvidence from './PhotoEvidence.svelte';
   import SettingSlider from './SettingSlider.svelte';
@@ -34,11 +39,11 @@
   function isMethod(kind: StepType): kind is Method { return kind !== 'code' && kind !== 'attendance'; }
   type TaskInput = {
     title: string; description: string; location: string; category: string; district?: string;
-    points: number; starts_at: number; ends_at: number; schedule: Schedule; report_due_at?: number; steps: Step[];
+    points: number; starts_at: number; ends_at: number; schedule: Schedule; report_due_at?: number; capacity: number; work_type_ids?: number[]; steps: Step[];
   };
   type Task = TaskInput & {
     id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean; review_status?: string; review_stage?: string; organizer_name?: string; similarity?: number; risk_verdict?: string;
-    decision?: Decision;
+    decision?: Decision; occupied: number; free?: number; work_types?: WorkType[];
   };
   type Participation = { id: number; resident_id: number; task_id: number; status: string; report?: string; review_reason?: string; resident_name?: string; task_title?: string; report_at?: number;
     completed_steps: string[]; attachment_ids: number[]; report_id?: number;
@@ -81,7 +86,7 @@
   const pageTitles: Record<string, string> = {
     home: 'Город говорит спасибо', calendar: 'Календарь', profile: 'Профиль', notifications: 'Уведомления', task: 'Задание', catalog: 'Каталог заданий', participation: 'Моё участие',
     rewards: 'Магазин наград', contribution: 'Мой вклад', achievements: 'Мои достижения', leaderboard: 'Лидеры добрых дел', districts: 'Рейтинг районов', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
-    queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка заявки', impact: 'Город меняется',
+    queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка задания', impact: 'Город меняется',
   };
   const pendingStatuses = ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'];
   const dateFormat = new Intl.DateTimeFormat('ru-RU', {
@@ -91,9 +96,11 @@
   let previousPage = $state('home');
   let taskOrigin = $state('catalog');
   let nowSeconds = $state(Math.floor(Date.now() / 1000));
-  let categoryFilter = $state('');
-  let catalogQuery = $state('');
-  let onlyBookable = $state(false);
+  let catalogFilters = $state(emptyCatalogFilters());
+  let catalogTasks = $state<Task[]>([]);
+  let catalogBusy = $state(false);
+  let catalogError = $state('');
+  let workTypes = $state<WorkType[]>([]);
   let selectedReward = $state<Redemption>();
   let residentTask = $state<number>();
   let detailTask = $state<Task>();
@@ -101,6 +108,7 @@
   let calendarDate = $state(kazanDay(Date.now() / 1000));
   let calendarView = $state<CalendarView>(defaultCalendarView());
   let calendarCategory = $state('');
+  let calendarWorkTypes = $state<number[]>([]);
   let calendarPersonal = $state(false);
   let inbox = $state<Inbox>();
   let inboxVersion = 0;
@@ -109,6 +117,19 @@
   let toastTimer: ReturnType<typeof setTimeout>;
 
   const upcoming = $derived(events.filter((event) => event.participation && event.status === 'PUBLISHED' && event.starts_at >= nowSeconds).slice(0, 3));
+  function taskCover(category: string) {
+    const file = category === 'Культура' ? 'culture-demo.jpg'
+      : ['Соседские инициативы', 'Городская среда'].includes(category) ? 'neighborhood-demo.jpg'
+      : category === 'Волонтёрство' ? 'volunteer-demo.jpg' : 'park-demo.jpg';
+    return `/assets/${file}`;
+  }
+
+  function taskPreview(description: string) {
+    return (description.match(/[^.!?\n]+[.!?]?/g) ?? [])
+      .filter((line) => !/(?:отч[её]т|после встречи опишите|опишите.*вклад|подтверждени[ея]|прикрепите фото|выберите ответ)/i.test(line))
+      .map((line) => line.trim()).join(' ');
+  }
+
   function isCurrentTask(task: Task) { return task.steps.every((step) => isMethod(step.type)); }
 
 
@@ -135,6 +156,8 @@
   let error = $state('');
   let busy = $state(false);
   let refreshVersion = 0;
+  let editingEvent = $state<number>();
+  let reviewMenuOpen = $state(false);
   let reason = $state('');
   let reportComments = $state<Record<number, string>>({});
   let reviewTask = $state<number>();
@@ -156,6 +179,8 @@
   let district = $state('');
   let category = $state('Городские инициативы');
   let points = $state(25);
+  let capacity = $state(0);
+  let formWorkTypes = $state<number[]>([]);
   let start = $state(kazanInput(Date.now() / 1000).slice(0, 16));
   let end = $state(kazanInput(Date.now() / 1000 + 86400).slice(0, 16));
   let schedule = $state<Schedule>('timed');
@@ -171,6 +196,8 @@
   let previousQuestions = $state<Question[]>([]);
   let options = $state('');
 
+  const organizerActivity = $derived(participations.filter((item) => item.report_at)
+    .sort((a, b) => (b.report_at ?? 0) - (a.report_at ?? 0)).slice(0, 3));
   const readyForImpact = $derived(tasks.filter((task) => task.status === 'COMPLETED' && !task.impact_published));
   const taskCategories = $derived([...new Set(tasks.map((task) => task.category))]);
   const activeReviewTask = $derived(tasks.find((task) => task.id === reviewTask));
@@ -192,14 +219,55 @@
     }
   }));
 
-  const visibleResidentTasks = $derived(page === 'task' ? (detailTask ? [detailTask] : []) : tasks.filter((task) => {
-    if (page === 'home') return task.ends_at > nowSeconds && isCurrentTask(task);
-    if (page === 'participation') return participations.some((item) => item.task_id === task.id);
-    return (!onlyBookable || (isCurrentTask(task) && task.ends_at > nowSeconds && !participations.some((item) => item.task_id === task.id))) &&
-      (isCurrentTask(task) || participations.some((item) => item.task_id === task.id)) &&
-      (!categoryFilter || task.category === categoryFilter) &&
-      `${task.title} ${task.location} ${task.description}`.toLocaleLowerCase('ru-RU').includes(catalogQuery.trim().toLocaleLowerCase('ru-RU'));
-  }).slice(0, page === 'home' ? 3 : undefined));
+  const availableCategories = $derived([...new Set([...taskCategories, ...workTypes.map((type) => type.category)])]
+    .sort((a, b) => a.localeCompare(b, 'ru')));
+  const formCategories = $derived([...new Set(workTypes.map((type) => type.category))]);
+  const activeCatalogFilters = $derived([
+    catalogFilters.category,
+    ...workTypes.filter((work) => catalogFilters.types.includes(work.id)).map((work) => work.name),
+    catalogFilters.onlyFree ? 'Со свободными местами' : '',
+    catalogFilters.notEnrolled ? 'Без моей записи' : '',
+    districts.find((item) => item.code === catalogFilters.district)?.name ?? '',
+    catalogFilters.date ? new Intl.DateTimeFormat('ru-RU', { timeZone: kazanTimeZone, dateStyle: 'medium' })
+      .format(kazanTimestamp(catalogFilters.date) * 1000) : '',
+    catalogFilters.minimum ? `От ${catalogFilters.minimum} баллов` : '',
+    catalogFilters.maximum ? `До ${catalogFilters.maximum} баллов` : '',
+  ].filter(Boolean));
+  const visibleResidentTasks = $derived(page === 'task' ? (detailTask ? [detailTask] : []) : page === 'catalog'
+    ? catalogTasks : tasks.filter((task) => page === 'home' ? task.ends_at > nowSeconds && isCurrentTask(task)
+      : participations.some((item) => item.task_id === task.id)).slice(0, page === 'home' ? 3 : undefined));
+
+  $effect(() => {
+    if (page !== 'catalog' || me?.role !== 'resident') return;
+    const filters = catalogFilters;
+    const params = new URLSearchParams();
+    if (filters.query.trim()) params.set('q', filters.query.trim());
+    if (filters.category) params.set('category', filters.category);
+    for (const id of filters.types) params.append('work_type', String(id));
+    if (filters.onlyFree) params.set('only_free', 'true');
+    if (filters.notEnrolled) params.set('not_enrolled', 'true');
+    if (filters.district) params.set('district', filters.district);
+    if (filters.minimum) params.set('min_points', String(filters.minimum));
+    if (filters.maximum) params.set('max_points', String(filters.maximum));
+    if (filters.date) {
+      params.set('from', String(kazanTimestamp(filters.date)));
+      params.set('to', String(kazanTimestamp(addDays(filters.date, 1))));
+    }
+    const controller = new AbortController();
+    catalogBusy = true;
+    catalogError = '';
+    const timeout = window.setTimeout(async () => {
+      try {
+        const result = await api<Task[]>('/catalog?' + params, 'GET', undefined, controller.signal);
+        if (!controller.signal.aborted) catalogTasks = result;
+      } catch {
+        if (!controller.signal.aborted) catalogError = 'Не удалось загрузить задания. Проверьте значения фильтров.';
+      } finally {
+        if (!controller.signal.aborted) catalogBusy = false;
+      }
+    }, 140);
+    return () => { window.clearTimeout(timeout); controller.abort(); };
+  });
 
   function initialPage(role?: Account['role']) {
     return role === 'resident' ? 'home' : 'overview';
@@ -210,9 +278,9 @@
     if (next === 'task' && page !== 'task' && page !== 'accounts') taskOrigin = page;
     page = next;
     nowSeconds = Math.floor(Date.now() / 1000);
-    if (next !== 'review' && next !== 'accounts') { reviewTask = undefined; reviewRun = undefined; }
+    if (next !== 'review' && next !== 'accounts') { reviewTask = undefined; reviewRun = undefined; editingEvent = undefined; reviewMenuOpen = false; }
     error = '';
-    if (['overview', 'reports', 'home', 'profile', 'contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
+    if (['overview', 'reports', 'home', 'catalog', 'profile', 'contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
       void run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); });
     }
@@ -292,6 +360,14 @@
     });
   }
 
+  function canEditEvent(task: Task) {
+    return task.status === 'PUBLISHED' && !task.decision?.audit_pending && isCurrentTask(task) && task.ends_at > nowSeconds;
+  }
+
+  function canTrust(task: Task) {
+    return ['PUBLISHED', 'COMPLETED'].includes(task.status) && task.decision?.source === 'HUMAN';
+  }
+
   function showToast(message: string) {
     toast = message;
     clearTimeout(toastTimer);
@@ -327,6 +403,12 @@
   function openNotice(item: Notice) {
     void run(async () => {
       if (!item.read) await api(`/me/notifications/${item.id}/read`, 'PUT');
+      if (me?.role === 'organizer') {
+        navigate('tasks');
+        await tick();
+        document.getElementById(`organizer-task-${item.task_id}`)?.scrollIntoView({ block: 'center' });
+        return;
+      }
       detailTask = await api<Task>(`/tasks/${item.task_id}`);
       residentTask = item.task_id;
       navigate('task');
@@ -351,8 +433,9 @@
 
   async function refresh() {
     if (!me) return;
+    if (!workTypes.length) workTypes = await api('/work-types');
+    if (me.role !== 'moderator') await refreshInbox(true);
     if (me.role === 'resident') {
-      await refreshInbox(true);
       [tasks, participations, rewards, redemptions, { balance }] = await Promise.all([
         api<Task[]>('/tasks'), api<Participation[]>('/me/participations'), api<Reward[]>('/rewards'),
         api<Redemption[]>('/me/redemptions'), api<{balance: number}>('/me/points'),
@@ -375,7 +458,7 @@
     }
     if (page === 'impact') feed = await api(impactPath());
     if (page === 'home' && me.role === 'resident') feed = await api('/impact');
-    if (page === 'districts' || (['create', 'impact'].includes(page) && !districts.length)) districts = await api('/districts');
+    if (page === 'districts' || (['create', 'impact', 'catalog'].includes(page) && !districts.length)) districts = await api('/districts');
   }
 
   async function run(action: () => Promise<unknown>, refreshAfter = true) {
@@ -476,7 +559,7 @@
   });
 
   $effect(() => {
-    if (me?.role !== 'resident') return;
+    if (!me || me.role === 'moderator') return;
     const timer = setInterval(() => {
       if (!busy) void refreshInbox(true).catch(() => undefined);
     }, 10000);
@@ -498,8 +581,8 @@
       queueCategory = queueRisk = '';
       page = initialPage(me.role);
       previousPage = page;
-      categoryFilter = catalogQuery = '';
-      onlyBookable = false;
+      catalogFilters = emptyCatalogFilters();
+      catalogTasks = [];
       selectedReward = undefined;
       contribution = undefined;
       board = undefined;
@@ -515,6 +598,7 @@
       calendarDate = kazanDay(Date.now() / 1000);
       calendarView = defaultCalendarView();
       calendarCategory = '';
+      calendarWorkTypes = [];
       calendarPersonal = false;
       inbox = undefined;
       latestNotice = undefined;
@@ -579,6 +663,8 @@
     navigate('create');
     ({ title, description, location, category, points } = task);
     district = task.district ?? '';
+    capacity = task.capacity;
+    formWorkTypes = [...(task.work_type_ids ?? [])];
     start = kazanInput(task.starts_at);
     end = kazanInput(task.ends_at);
     schedule = task.schedule;
@@ -620,10 +706,13 @@
       });
       survey.questions = [{ id: initial?.id ?? 'question', text: question, options: variants }, ...previousQuestions.slice(1)];
     }
-    const form: TaskInput = { title, description, location, category, district, points,
+    if (!formWorkTypes.length) throw new Error('Выберите хотя бы один тип предполагаемых работ.');
+    const form: TaskInput = { title, description, location, category, district, points, capacity, work_type_ids: formWorkTypes,
       ...scheduleValues(start, end, deadline, schedule), steps };
     await api(editing ? `/tasks/${editing}` : '/tasks', editing ? 'PATCH' : 'POST', form);
     editing = undefined;
+    capacity = 0;
+    formWorkTypes = [];
     schedule = 'timed';
     deadline = '';
     start = kazanInput(Date.now() / 1000).slice(0, 16);
@@ -674,6 +763,15 @@
   }
 </script>
 
+{#snippet taskWorkAndSeats(task: Task)}
+  {#if task.work_types?.length}
+    <ul class="task-work-types" aria-label="Типы предполагаемых работ">
+      {#each task.work_types as work (work.id)}<li class="badge">{work.name}</li>{/each}
+    </ul>
+  {/if}
+  <p class="metadata">Участников: {task.occupied}{task.capacity ? ` из ${task.capacity} · Свободно: ${task.free}` : ' · Без ограничения'}</p>
+{/snippet}
+
 {#snippet reportHistory(item: Participation)}
   {#if item.review_history?.length}
     <details class="report-history">
@@ -681,7 +779,7 @@
       <ul>
         {#each item.review_history as entry (entry.id)}
           <li>
-            <strong>{entry.action === 'APPROVED' ? 'Принято' : 'Запрошено исправление'}</strong>
+            <strong>{entry.action === 'APPROVED' ? 'Принято' : entry.action === 'REJECTED' ? 'Отклонено' : 'Запрошено исправление'}</strong>
             <small class="subtle">{dateFormat.format(entry.created_at * 1000)}</small>
             {#if entry.comment}<p>{entry.comment}</p>{/if}
           </li>
@@ -692,7 +790,7 @@
 {/snippet}
 
 {#snippet accountsMenu()}
-  {#if me?.role === 'resident'}
+  {#if me && me.role !== 'moderator'}
     <Notifications {inbox} openTask={openNotice} mark={markNotice} markAll={() => markNotice()}
       openAll={() => navigate('notifications')} />
   {/if}
@@ -752,6 +850,9 @@
       </label>
     </div>
     <ImpactFeed {feed} {busy} react={reactToImpact} loadNext={moreImpact} />
+  {:else if page === 'notifications'}
+    <div class="page-heading"><h1>Уведомления</h1></div>
+    <Notifications {inbox} full openTask={openNotice} mark={markNotice} markAll={() => markNotice()} loadMore={moreNotices} />
   {:else if me.role === 'organizer'}
     <div class="page-heading">
       <div><h1>{page === 'overview' ? 'Кабинет организатора' : editing && page === 'create' ? 'Редактирование задания' : pageTitles[page]}</h1>
@@ -767,12 +868,12 @@
         <div class="card stat"><strong>{organizerResidents}</strong><span>Участников</span></div>
         <div class="card stat"><strong>{reviewReports}</strong><span>Отчётов на проверке</span></div>
         <div class="card stat"><strong>{pendingTasks.length}</strong><span>Заявок на модерации</span></div>
-        <div class="card stat"><strong>{tasks.filter((task) => task.status === 'CHANGES_REQUESTED').length}</strong><span>Требуют доработки</span></div>
+        <div class="card stat"><strong>{tasks.filter((task) => ['CHANGES_REQUESTED', 'REJECTED'].includes(task.status)).length}</strong><span>Требуют доработки</span></div>
       </div>
-      {#if tasks.some((task) => task.status === 'CHANGES_REQUESTED')}
+      {#if tasks.some((task) => ['CHANGES_REQUESTED', 'REJECTED'].includes(task.status))}
         <section class="stack returned-tasks">
           <h2>Возвращённые заявки</h2>
-          {#each tasks.filter((task) => task.status === 'CHANGES_REQUESTED') as task (task.id)}
+          {#each tasks.filter((task) => ['CHANGES_REQUESTED', 'REJECTED'].includes(task.status)) as task (task.id)}
             <article><h3>{task.title}</h3>
               {#if task.decision?.reason}<p>{task.decision.reason}</p>{/if}
               <button onclick={() => edit(task)} disabled={busy}>Исправить заявку</button>
@@ -781,6 +882,16 @@
         </section>
       {/if}
     {/if}
+    {#if page === 'overview' && organizerActivity.length}
+      <section class="panel organizer-activity">
+        <h2>Недавняя активность</h2>
+        <ul>{#each organizerActivity as item (item.id)}
+          <li><strong>{item.resident_name ?? 'Участник'}</strong> · {item.task_title}
+            <small class="subtle">{item.report_at ? dateFormat.format(item.report_at * 1000) : ''}</small>
+          </li>
+        {/each}</ul>
+      </section>
+    {/if}
     {#if page === 'create'}
     <section>
       <form class="editor" onsubmit={(e) => { e.preventDefault(); void run(saveTask); }}>
@@ -788,14 +899,22 @@
         <fieldset>
           <legend>Основная информация и категория</legend>
 
-        <label>Название <input bind:value={title} required /></label>
-        <label>Условия <textarea bind:value={description} required></textarea></label>
-        <label>Категория <input bind:value={category} required /></label>
-        <label>Баллы <input type="number" min="1" max="10000" bind:value={points} required /></label>
+        <label><span>Название <RequiredMark /></span> <input bind:value={title} required aria-required="true" /></label>
+        <label><span>Условия <RequiredMark /></span> <textarea bind:value={description} required aria-required="true"></textarea></label>
+        <label><span>Категория <RequiredMark /></span>
+          <select value={category} required aria-required="true" onchange={(e) => {
+            category = e.currentTarget.value;
+            formWorkTypes = retainCompatible(formWorkTypes, workTypes, category);
+          }}>
+            {#each formCategories as kind (kind)}<option value={kind}>{kind}</option>{/each}
+          </select>
+        </label>
+        <WorkTypePicker types={workTypes} {category} bind:selected={formWorkTypes} required />
+        <label><span>Баллы <RequiredMark /></span> <input type="number" min="1" max="10000" bind:value={points} required aria-required="true" /></label>
         </fieldset>
         <fieldset>
           <legend>Дата, место и условия участия</legend>
-        <label>Место <input bind:value={location} required /></label>
+        <label><span>Место <RequiredMark /></span> <input bind:value={location} required aria-required="true" /></label>
         <label>Район задания
           <select bind:value={district}>
             <option value="">Не указан</option>
@@ -805,6 +924,7 @@
           </select>
         </label>
         <ScheduleFields bind:start bind:end bind:schedule bind:deadline />
+        <CapacityField bind:capacity />
         </fieldset>
         <fieldset>
           <legend>Конструктор подтверждения</legend>
@@ -827,14 +947,14 @@
           <fieldset>
             <legend>Фотографии</legend>
             <label><span><input type="checkbox" bind:checked={photoRequired} /> Фотографии обязательны</span></label>
-            <label>Минимум фотографий <input type="number" min={photoRequired ? 1 : 0} max={photoMax ?? 5} bind:value={photoMin} required /></label>
-            <label>Максимум фотографий <input type="number" min={Math.max(1, photoMin ?? 0)} max="5" bind:value={photoMax} required /></label>
+            <label><span>Минимум фотографий <RequiredMark /></span> <input type="number" min={photoRequired ? 1 : 0} max={photoMax ?? 5} bind:value={photoMin} required aria-required="true" /></label>
+            <label><span>Максимум фотографий <RequiredMark /></span> <input type="number" min={Math.max(1, photoMin ?? 0)} max="5" bind:value={photoMax} required aria-required="true" /></label>
             <label>Требования к фотографиям <textarea bind:value={photoRequirements} maxlength="650" placeholder="Например, приложите фотографии участка до и после уборки"></textarea></label>
           </fieldset>
         {/if}
         {#if method === 'survey' || additionalMethods.includes('survey')}
-          <label>Вопрос <input bind:value={question} required /></label>
-          <label>Варианты ответа, по одному на строку <textarea bind:value={options} required></textarea></label>
+          <label><span>Вопрос <RequiredMark /></span> <input bind:value={question} required aria-required="true" /></label>
+          <label><span>Варианты ответа, по одному на строку <RequiredMark /></span> <textarea bind:value={options} required aria-required="true"></textarea></label>
         {/if}
         </fieldset>
         <aside class="inset builder-preview" aria-label="Предварительный просмотр">
@@ -855,9 +975,10 @@
     <section class="stack">
       {#if page === 'overview'}<div class="page-heading"><h2>Недавние задания</h2><button onclick={() => navigate('tasks')}>Все задания</button></div>{/if}
       {#each (page === 'overview' ? tasks.filter((task) => task.status !== 'CHANGES_REQUESTED').slice(0, 6) : tasks) as task (task.id)}
-        <article>
+        <article id={`organizer-task-${task.id}`}>
           <div class="card-top"><h3>{task.title}</h3><span class="badge">{verificationStatus(task)}</span></div>
           <p class="metadata"><Icon name="pin" size={16} />{task.location} · {task.points} баллов</p>
+          {@render taskWorkAndSeats(task)}
           {#if task.decision?.reason}<p class="subtle">{task.decision.reason}</p>{/if}
           {#if task.status === 'REJECTED'}<p class="subtle">Заявку можно исправить и отправить повторно.</p>{/if}
           <div class="actions card-actions">
@@ -955,6 +1076,22 @@
       </section>
     {/if}
   {:else if me.role === 'moderator'}
+    {#if page === 'review' && activeReviewTask}
+      {@const task = activeReviewTask}
+      <div class="review-toolbar">
+        <button class="status-link back-link" onclick={() => navigate('queue')}><Icon name="arrow-left" size={16} /> К очереди</button>
+          <details class="review-menu" bind:open={reviewMenuOpen}>
+            <summary aria-label="Настройки" title="Настройки"><Icon name="ellipsis" size={20} /></summary>
+            <div class="panel">
+              <button disabled={busy || !canEditEvent(task)}
+                onclick={() => { editingEvent = task.version_id; reviewMenuOpen = false; }}>Изменить мероприятие</button>
+              <button disabled={busy || !canTrust(task)} onclick={() => { reviewMenuOpen = false; trust(task); }}>
+                {task.reference_trusted ? 'Отозвать доверие' : 'Доверять как образцу'}
+              </button>
+            </div>
+          </details>
+      </div>
+    {/if}
     <div class="page-heading">
       <div><h1>{page === 'overview' ? 'Кабинет модератора' : pageTitles[page]}</h1>
         {#if page === 'overview'}<p>{me.name} · решения по заявкам организаторов</p>{/if}
@@ -1025,12 +1162,6 @@
       {/if}
       {:else if page === 'review' && activeReviewTask}
         {@const task = activeReviewTask}
-        <div class="actions">
-          <button class="status-link back-link" onclick={() => navigate('queue')}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            К очереди
-          </button>
-        </div>
         <div class="review-layout">
           <div class="stack">
             <article>
@@ -1040,21 +1171,20 @@
               <p class="metadata"><Icon name="pin" size={16} />{task.location}</p>
               <p>{eventPeriod(task)}</p>
               <p class="points">+{task.points} баллов</p>
+              {@render taskWorkAndSeats(task)}
               <h3>Подтверждение участия</h3>
               <ol>{#each task.steps.filter((step) => isMethod(step.type)) as step (step.id)}<li>{methodNames[step.type]}{step.photo_required ? ' с обязательным фото' : ''}</li>{/each}</ol>
             </article>
-            {#if task.status === 'PUBLISHED' && !task.decision?.audit_pending && isCurrentTask(task) && task.ends_at > nowSeconds}
+            {#if editingEvent === task.version_id && canEditEvent(task)}
               <article>
                 {#key task.version_id}
-                  <EventEditor {task} {busy} save={(input) => run(async () => {
+                  <EventEditor {task} {busy} close={() => { editingEvent = undefined; }} save={(input) => run(async () => {
                     await api(`/moderation/tasks/${task.id}/event`, 'PATCH', input);
+                    editingEvent = undefined;
                     showToast('Изменения опубликованы');
                   })} />
                 {/key}
               </article>
-            {/if}
-            {#if ['PUBLISHED', 'COMPLETED'].includes(task.status) && task.decision?.source === 'HUMAN'}
-              <div><button disabled={busy} onclick={() => trust(task)}>{task.reference_trusted ? 'Отозвать доверие' : 'Доверять как образцу'}</button></div>
             {/if}
           </div>
           {#if reviewRun?.version_id === task.version_id}
@@ -1163,39 +1293,41 @@
     {#if page === 'profile'}
       <ResidentProfile account={me} {balance} {events} {redemptions} {rewards} history={pointHistory} {labels} {busy}
         open={openResidentTask} more={morePoints} contribution={() => navigate('contribution')} />
-    {:else if page === 'notifications'}
-      <Notifications {inbox} full openTask={openNotice} mark={markNotice} markAll={() => markNotice()} loadMore={moreNotices} />
     {:else if page === 'calendar'}
-      <Calendar {labels} categories={taskCategories} open={openResidentTask} load={loadCalendar}
-        bind:selected={calendarDate} bind:view={calendarView} bind:mine={calendarPersonal} bind:category={calendarCategory} />
+      <Calendar {labels} categories={availableCategories} {workTypes} open={openResidentTask} load={loadCalendar}
+        bind:selected={calendarDate} bind:view={calendarView} bind:mine={calendarPersonal} bind:category={calendarCategory} bind:selectedTypes={calendarWorkTypes} />
     {:else if ['catalog', 'home', 'participation', 'task'].includes(page)}
-    <section>
+    <section class:catalog-layout={page === 'catalog'}>
       {#if page === 'home'}<div class="page-heading"><h2>Доступные задания</h2><button onclick={() => navigate('catalog')}>Найти задание</button></div>{/if}
       {#if page === 'catalog'}
-        <div class="panel catalog-filters">
-          <label>Поиск заданий <input type="search" bind:value={catalogQuery} placeholder="Название, место или описание" /></label>
-          <label><span><input type="checkbox" bind:checked={onlyBookable} /> Только с открытой записью</span></label>
-        </div>
-        {#if taskCategories.length}
-          <div class="chips" aria-label="Категории заданий">
-            <button aria-pressed={categoryFilter === ''} onclick={() => { categoryFilter = ''; }}>Все</button>
-            {#each taskCategories as kind (kind)}
-              <button aria-pressed={categoryFilter === kind} onclick={() => { categoryFilter = kind; }}>{kind}</button>
-            {/each}
+        <CatalogFilterPanel bind:filters={catalogFilters} categories={availableCategories} {workTypes} {districts} />
+      {/if}
+      <div>
+      {#if page === 'catalog'}
+        {#if activeCatalogFilters.length}
+          <div class="actions catalog-active" aria-label="Активные фильтры">
+            {#each activeCatalogFilters as filter}<span class="badge info">{filter}</span>{/each}
+            <button class="status-link" onclick={() => { catalogFilters = emptyCatalogFilters(); }}>Сбросить</button>
           </div>
         {/if}
+        {#if catalogBusy}<p class="subtle" role="status">Загружаем задания…</p>{/if}
+        {#if catalogError}<p class="error" role="alert">{catalogError}</p>{/if}
       {/if}
       <div class="card-grid">
       {#each visibleResidentTasks as task (task.id)}
         {@const participation = participations.find((item) => item.task_id === task.id)}
         <article class="task-card">
+          {#if page !== 'task'}
+            <img class="task-cover" src={taskCover(task.category)} alt="" width="1040" height="693" loading="lazy" />
+          {/if}
           <div class="card-body">
           <div class="card-top"><span class="badge teal">{task.category}</span><span class="points">+{task.points} баллов</span></div>
           {#if page !== 'task'}<h3>{task.title}</h3>{/if}
-          <p>{task.description}</p>
+          {#if page === 'task'}<p>{task.description}</p>
+          {:else if taskPreview(task.description)}<p class="task-preview">{taskPreview(task.description)}</p>{/if}
           <p class="metadata"><Icon name="pin" size={16} />{eventPeriod(task)} · {task.location}</p>
-          {#if task.report_due_at}<p class="subtle">Отчёт до {dateFormat.format(task.report_due_at * 1000)}</p>{/if}
-          <p class="metadata">Подтверждение · {task.steps.filter((step) => isMethod(step.type)).map((step) => methodNames[step.type]).join(' → ')}</p>
+          {@render taskWorkAndSeats(task)}
+          {#if page === 'task' && task.report_due_at}<p class="subtle">Отчёт до {dateFormat.format(task.report_due_at * 1000)}</p>{/if}
           <div class="card-actions">
           {#if task.status === 'CANCELLED'}
             <span class="badge danger">Мероприятие отменено</span>
@@ -1204,6 +1336,9 @@
             {#if participation}<p>{labels[participation.status] ?? participation.status}</p>{/if}
           {:else if !participation && (task.ends_at <= nowSeconds || !isCurrentTask(task))}
             <span class="badge">Запись завершена</span>
+          {:else if !participation && task.free === 0}
+            <span class="badge warning">Все места заняты</span>
+            {#if page !== 'task'}<button onclick={() => openResidentTask(task.id)} disabled={busy}>Подробнее</button>{/if}
           {:else if !participation && page !== 'task'}
             <div class="actions task-summary"><span class="badge info">Открыта запись</span>
               <button class="primary" onclick={() => openResidentTask(task.id)} disabled={busy}>Подробнее</button></div>
@@ -1223,16 +1358,16 @@
                 <button onclick={() => exitParticipation(participation, 'withdraw')} disabled={busy}>Отменить участие</button>
               {/if}
             {/if}
-            {#if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && task.starts_at > nowSeconds}
+            {#if page === 'task' && ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && task.starts_at > nowSeconds}
               <p class="subtle">Подтверждение откроется к началу мероприятия.</p>
-            {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && (task.report_due_at || task.ends_at) <= nowSeconds}
+            {:else if page === 'task' && ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && (task.report_due_at || task.ends_at) <= nowSeconds}
               <p class="subtle">Срок подтверждения истёк.</p>
-            {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && residentTask !== task.id}
+            {:else if page !== 'task' && ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status)}
               <button onclick={() => openResidentTask(task.id)}>Продолжить</button>
             {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status)}
               {@const step = task.steps.find((candidate) => !participation.completed_steps.includes(candidate.id))}
               {#if step?.type === 'report'}
-                <label>Отчёт <textarea bind:value={reports[participation.id]}></textarea></label>
+                <label><span>Отчёт <RequiredMark /></span> <textarea bind:value={reports[participation.id]} required aria-required="true"></textarea></label>
                 {#if step.photo_required}
                   {#if reports[participation.id]?.trim()}
                     <PhotoEvidence minimum={1} maximum={5} required busy={photoSubmission === participation.id}
@@ -1257,8 +1392,8 @@
                   void run(() => api(`/participations/${participation.id}/survey`, 'POST', { answers: selectedAnswers }));
                 }}>
                   {#each step.questions ?? [] as item (item.id)}
-                    <label>{item.text}
-                      <select required bind:value={answers[`${participation.id}:${item.id}`]}>
+                    <label><span>{item.text} <RequiredMark /></span>
+                      <select required aria-required="true" bind:value={answers[`${participation.id}:${item.id}`]}>
                         <option value="">Выберите ответ</option>
                         {#each item.options as option (option.id)}<option value={option.id}>{option.text}</option>{/each}
                       </select>
@@ -1287,6 +1422,7 @@
       {:else}
         <p class="inset">{page === 'participation' ? 'У вас пока нет участий.' : 'Подходящих заданий пока нет.'}</p>
       {/each}
+      </div>
       </div>
     </section>
     {#if page === 'home'}

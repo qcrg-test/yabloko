@@ -64,7 +64,7 @@ func TestLiveSemanticDecisions(t *testing.T) {
 	defer func() { stop(); <-done }()
 	day := time.Now().Add(time.Hour).Truncate(time.Hour)
 	standard := core.TaskInput{Title: "Уборка берега озера Кабан", Description: "Соберите мусор на берегу озера. В отчёте опишите выполненную работу.",
-		Category: "Городские инициативы", Location: "Озеро Кабан", Points: 25, StartsAt: day.Unix(), EndsAt: day.Add(2 * time.Hour).Unix(),
+		Category: "Городские инициативы", WorkTypeIDs: []int64{401}, Location: "Озеро Кабан", Points: 25, StartsAt: day.Unix(), EndsAt: day.Add(2 * time.Hour).Unix(),
 		Steps: []core.Step{{ID: "report", Type: "report"}}}
 	submit := func(input core.TaskInput) (core.Task, core.ReviewRun) {
 		t.Helper()

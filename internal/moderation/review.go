@@ -9,6 +9,7 @@ import (
 type ReviewInput struct {
 	VersionID      int64
 	Title          string
+	WorkTypes      []string
 	Description    string
 	Category       string
 	Location       string

@@ -61,6 +61,11 @@ func (s Store) SeedDemoReferences(ctx context.Context) error {
 				start.Unix(), start.Add(2*time.Hour).Unix(), fixture.location, string(method)).Scan(&version); err != nil {
 				return err
 			}
+			if n == 0 {
+				if err := setWorkTypes(ctx, tx, version, category, []int64{401}); err != nil {
+					return err
+				}
+			}
 			if _, err := tx.ExecContext(ctx, "UPDATE tasks SET current_version_id=? WHERE id=?", version, task); err != nil {
 				return err
 			}

@@ -10,6 +10,10 @@ import (
 //go:embed all:dist
 var bundle embed.FS
 
+func DemoImpactPhoto(category string) (fs.File, error) {
+	return bundle.Open("dist/assets/" + category + "-demo.jpg")
+}
+
 func Serve(api http.Handler) http.Handler {
 	assets, err := fs.Sub(bundle, "dist")
 	if err != nil {

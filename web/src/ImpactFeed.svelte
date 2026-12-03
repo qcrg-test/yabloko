@@ -3,7 +3,7 @@
   export type ImpactPost = ImpactReaction & {
     id: number; title: string; category: string; organization: string; district?: string; created_at: number;
     description: string; gratitude: string; metrics: { label: string; value: number; unit: string }[];
-    participants: number; time_seconds: number; photo_ids: number[];
+    participants: number; time_seconds: number; photo_ids: number[]; demo?: boolean;
   };
   export type Feed = { posts: ImpactPost[]; next_before?: number; summary?: {posts: number; participants: number; time_seconds: number}; categories?: string[] };
 </script>
@@ -23,7 +23,7 @@
     {#each feed.posts as post (post.id)}
       <article class="impact-card">
         <div class="card-top">
-          <span class="badge teal">{post.category}</span>
+          <div class="actions"><span class="badge teal">{post.category}</span>{#if post.demo}<span class="badge">Демо</span>{/if}</div>
           <time class="subtle" datetime={new Date(post.created_at * 1000).toISOString()}>{dateFormat.format(post.created_at * 1000)}</time>
         </div>
         <h2>{post.title}</h2>
@@ -33,7 +33,7 @@
           <div class="impact-photos" class:single={post.photo_ids.length === 1}>
             {#each post.photo_ids as id, i (id)}
               <a href={`/api/v1/impact/photos/${id}`} target="_blank" rel="noreferrer">
-                <img loading="lazy" src={`/api/v1/impact/photos/${id}`} alt={`Фото результата ${i + 1} · ${post.title}`} />
+                <img loading="lazy" src={`/api/v1/impact/photos/${id}`} alt={post.demo ? `Иллюстрация · ${post.title}` : `Фото результата ${i + 1} · ${post.title}`} />
               </a>
             {/each}
           </div>

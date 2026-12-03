@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RequiredMark from './RequiredMark.svelte';
   type CompletedTask = { id: number; version_id: number; title: string };
   type Metric = { label: string; value?: number; unit: string };
 
@@ -25,19 +26,19 @@
 
 <form class="editor impact-editor" onsubmit={submit}>
   <h2>Опубликовать итоги</h2>
-  <label>Завершённое задание
-    <select value={task?.id ?? ''} onchange={(e) => { selected = Number(e.currentTarget.value); }} required>
+  <label><span>Завершённое задание <RequiredMark /></span>
+    <select value={task?.id ?? ''} onchange={(e) => { selected = Number(e.currentTarget.value); }} required aria-required="true">
       {#each tasks as item (item.id)}<option value={item.id}>{item.title}</option>{/each}
     </select>
   </label>
-  <label>Описание результата <textarea bind:value={description} maxlength="2500" required></textarea></label>
+  <label><span>Описание результата <RequiredMark /></span> <textarea bind:value={description} maxlength="2500" required aria-required="true"></textarea></label>
   <fieldset>
     <legend>Измеримые результаты организатора</legend>
     {#each metrics as metric, i}
       <div class="metric-fields">
-        <label>Показатель <input bind:value={metric.label} maxlength="80" placeholder="Например, собрано отходов" required /></label>
-        <label>Значение <input type="number" bind:value={metric.value} min="0" max="1000000000" step="any" required /></label>
-        <label>Единица <input bind:value={metric.unit} maxlength="32" placeholder="кг" required /></label>
+        <label><span>Показатель <RequiredMark /></span> <input bind:value={metric.label} maxlength="80" placeholder="Например, собрано отходов" required aria-required="true" /></label>
+        <label><span>Значение <RequiredMark /></span> <input type="number" bind:value={metric.value} min="0" max="1000000000" step="any" required aria-required="true" /></label>
+        <label><span>Единица <RequiredMark /></span> <input bind:value={metric.unit} maxlength="32" placeholder="кг" required aria-required="true" /></label>
         {#if metrics.length > 1}
           <button type="button" aria-label={`Удалить показатель ${i + 1}`} onclick={() => { metrics.splice(i, 1); }}>Удалить</button>
         {/if}
@@ -47,7 +48,7 @@
       <button type="button" onclick={() => { metrics.push({ label: '', unit: '' }); }}>Добавить показатель</button>
     {/if}
   </fieldset>
-  <label>Благодарность участникам <textarea bind:value={gratitude} maxlength="500" required></textarea></label>
+  <label><span>Благодарность участникам <RequiredMark /></span> <textarea bind:value={gratitude} maxlength="500" required aria-required="true"></textarea></label>
   <label>Фотографии результата <input type="file" accept="image/png,image/jpeg" multiple bind:files={photos} /></label>
   <p class="subtle">До 3 снимков JPEG или PNG, каждый до 5 МиБ. Загружайте только фотографии, которые можно показывать в ленте.</p>
   {#if photoProblem}<p class="error" role="alert">Выберите до трёх файлов размером не более 5 МиБ каждый.</p>{/if}

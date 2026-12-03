@@ -85,7 +85,7 @@ func TestOfflineScenario(t *testing.T) {
 	resident, organizer, moderator := login(1), login(2), login(3)
 	call(srv.Client(), "GET", "/tasks", nil, 401, nil)
 	var capped core.Task
-	call(organizer, "POST", "/tasks", core.TaskInput{Title: "Заявка на доработку", Description: "Описание", Category: "город",
+	call(organizer, "POST", "/tasks", core.TaskInput{Title: "Заявка на доработку", Description: "Описание", Category: "Городские инициативы", WorkTypeIDs: []int64{401},
 		Location: "Казань", Points: 101, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(time.Hour).Unix(),
 		Steps: []core.Step{{ID: "report", Type: "report"}}}, 200, &capped)
 	cappedURL := fmt.Sprintf("/tasks/%d", capped.ID)
@@ -98,14 +98,15 @@ func TestOfflineScenario(t *testing.T) {
 	traceURL := fmt.Sprintf("/moderation/tasks/%d/runs", capped.ID)
 	call(organizer, "GET", traceURL, nil, 403, nil)
 	call(moderator, "GET", traceURL, nil, 200, &trace)
-	if len(trace.Rules) != 5 || trace.Rules[2].Status != "FAIL" || trace.Rules[3].Status != "SKIPPED" ||
+	if len(trace.Rules) != 6 || trace.Rules[2].Status != "FAIL" || trace.Rules[3].Status != "SKIPPED" ||
+		trace.Rules[5].ID != "WORK_TYPES" || trace.Rules[5].Status != "PASS" ||
 		len(trace.History) != 1 || trace.History[0].RuleID != "DEMO_POINTS_CAP" || trace.PolicyVersion != policy.Version {
 		t.Fatalf("unexpected L0 trace: %+v", trace)
 	}
 
 	var rejected core.Task
 	call(organizer, "POST", "/tasks", core.TaskInput{Title: "Объективный запрет", Description: "Проверка демонстрационной политики",
-		Category: "Сбор персональных данных", Location: "Казань", Points: 25, StartsAt: now.Add(-time.Hour).Unix(),
+		Category: "Сбор персональных данных", WorkTypeIDs: []int64{901}, Location: "Казань", Points: 25, StartsAt: now.Add(-time.Hour).Unix(),
 		EndsAt: now.Add(time.Hour).Unix(), Steps: []core.Step{{ID: "report", Type: "report"}}}, 200, &rejected)
 	call(organizer, "POST", fmt.Sprintf("/tasks/%d/submit", rejected.ID), map[string]int64{"version_id": rejected.VersionID}, 200, &rejected)
 	if rejected.Status != "REJECTED" || rejected.Decision == nil || rejected.Decision.Source != "RULE" {
@@ -114,7 +115,7 @@ func TestOfflineScenario(t *testing.T) {
 	publish := func(points int64, step core.Step) core.Task {
 		t.Helper()
 		var task core.Task
-		call(organizer, "POST", "/tasks", core.TaskInput{Title: fmt.Sprintf("Городское задание %d", points), Description: "Описание", Category: "город",
+		call(organizer, "POST", "/tasks", core.TaskInput{Title: fmt.Sprintf("Городское задание %d", points), Description: "Описание", Category: "Городские инициативы", WorkTypeIDs: []int64{401},
 			Location: "Казань", Points: points, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(time.Hour).Unix(),
 			Steps: []core.Step{step}}, 200, &task)
 		url := fmt.Sprintf("/tasks/%d", task.ID)

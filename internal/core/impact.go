@@ -44,6 +44,7 @@ type ImpactPost struct {
 	Participants int64   `json:"participants"`
 	TimeSeconds  int64   `json:"time_seconds"`
 	PhotoIDs     []int64 `json:"photo_ids"`
+	Demo         bool    `json:"demo,omitempty"`
 }
 
 type ImpactSummary struct {
@@ -174,7 +175,7 @@ func impactPublishable(ctx context.Context, db queryRower, organizer, taskID, ve
 }
 
 const impactQuery = `SELECT i.id,i.task_id,i.version_id,v.title,v.category,u.organization,COALESCE((SELECT name FROM city_districts WHERE code=v.district_code),''),i.description,
-	i.metrics_json,i.gratitude,i.created_at,
+	i.metrics_json,i.gratitude,i.created_at,i.demo,
 	(SELECT COUNT(*) FROM participations p WHERE p.task_id=i.task_id AND p.status='REWARDED'),
 	(SELECT COALESCE(SUM(at.seconds),0) FROM participations p JOIN confirmed_participation_time at ON at.participation_id=p.id
 		WHERE p.task_id=i.task_id),
@@ -186,7 +187,7 @@ const impactQuery = `SELECT i.id,i.task_id,i.version_id,v.title,v.category,u.org
 func scanImpact(row scanner) (post ImpactPost, err error) {
 	var metrics, photos string
 	err = row.Scan(&post.ID, &post.TaskID, &post.VersionID, &post.Title, &post.Category, &post.Organization, &post.District,
-		&post.Description, &metrics, &post.Gratitude, &post.CreatedAt, &post.Participants, &post.TimeSeconds,
+		&post.Description, &metrics, &post.Gratitude, &post.CreatedAt, &post.Demo, &post.Participants, &post.TimeSeconds,
 		&post.Thanks, &post.Thanked, &photos)
 	if err != nil {
 		return post, missing(err)
@@ -205,7 +206,9 @@ func (s Store) ImpactFeed(ctx context.Context, userID int64, filter ImpactFilter
 		return page, ErrInvalid
 	}
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
-		rows, err := tx.QueryContext(ctx, impactQuery+" WHERE "+conditions+" AND (?=0 OR i.id<?) ORDER BY i.id DESC LIMIT ?",
+		rows, err := tx.QueryContext(ctx, impactQuery+" WHERE "+conditions+`
+			AND (?=0 OR (i.created_at,i.id)<(SELECT created_at,id FROM impact_posts WHERE id=?))
+			ORDER BY i.created_at DESC,i.id DESC LIMIT ?`,
 			userID, filter.Category, filter.Category, filter.District, filter.District, filter.Before, filter.Before, pageSize+1)
 		if err != nil {
 			return err

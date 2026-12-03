@@ -208,3 +208,31 @@ main article, .panel { min-width: 0; }
 .report-history ul { margin-block: 4px 12px; }
 .report-history li small { margin-inline-start: 8px; }
 .report-queue textarea { min-height: 0; resize: vertical; }
+
+.catalog-layout { display: grid; grid-template-columns: minmax(230px, 260px) minmax(0, 1fr); align-items: start; gap: 18px; }
+.catalog-layout .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.catalog-layout .task-card { width: 100%; margin: 0; display: flex; flex-direction: column; }
+.catalog-layout .card-body { flex: 1; display: flex; flex-direction: column; }
+.catalog-layout .card-actions { margin-top: auto; }
+.task-work-types { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 0; list-style: none; }
+.task-preview { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.required-mark { color: var(--danger-ink); }
+@media (max-width: 760px) {
+  .catalog-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .catalog-layout .card-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.review-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.review-toolbar .back-link { display: inline-flex; align-items: center; gap: 7px; line-height: 1.25; }
+.review-toolbar .back-link svg { flex: none; }
+.review-menu { position: relative; }
+.review-menu summary { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); cursor: pointer; list-style: none; }
+.review-menu summary::-webkit-details-marker { display: none; }
+.review-menu .panel { display: grid; position: absolute; right: 0; z-index: 4; width: max-content; min-width: 194px; padding: 6px; }
+.review-menu button { text-align: left; border: 0; }
+
+.task-cover { display: block; width: 100%; height: auto; aspect-ratio: 2.45; object-fit: cover; background: var(--inset); }
+.catalog-active { margin-bottom: 8px; }
+.catalog-active button { min-height: 28px; }
+.organizer-activity { margin-block: 16px; }
+.organizer-activity li small { display: block; }

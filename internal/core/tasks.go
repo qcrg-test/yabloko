@@ -12,7 +12,7 @@ import (
 )
 
 const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.title, v.description,
-	v.category, v.points, v.starts_at, v.ends_at, v.schedule, COALESCE(v.report_due_at,0), v.location, COALESCE(v.district_code,''), v.verification_json,
+	v.category, v.points, v.starts_at, v.ends_at, v.schedule, COALESCE(v.report_due_at,0), v.location, COALESCE(v.district_code,''), v.verification_json,v.capacity,` + occupiedSeats + `,` + workTypeJSON + `,
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
  EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id), COALESCE(j.status,''),
@@ -27,20 +27,42 @@ const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.ti
 
 func scanTask(row scanner) (Task, error) {
 	var task Task
-	var raw string
+	var raw, workJSON string
 	var outcome, source, reason sql.NullString
 	var auditPending bool
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
-		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw,
+		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw, &task.Capacity, &task.Occupied, &workJSON,
 		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.Similarity, &task.RiskVerdict)
 	if err != nil {
 		return task, missing(err)
 	}
+	if err := json.Unmarshal([]byte(workJSON), &task.WorkTypes); err != nil {
+		return task, err
+	}
+	for _, work := range task.WorkTypes {
+		task.WorkTypeIDs = append(task.WorkTypeIDs, work.ID)
+	}
+	task.updateFree()
 	task.Steps, err = parseSteps(raw)
 	if outcome.Valid {
 		task.Decision = &Decision{Outcome: outcome.String, Source: source.String, Reason: reason.String, AuditPending: auditPending, RuleID: ruleID}
 	}
+	return task, err
+}
+
+func (task *Task) updateFree() {
+	task.Free = nil
+	if task.Capacity > 0 {
+		free := max(0, task.Capacity-task.Occupied)
+		task.Free = &free
+	}
+}
+
+func scanPublicTask(row scanner) (Task, error) {
+	task, err := scanTask(row)
+	task.Decision, task.Similarity, task.ReferenceTrusted = nil, nil, false
+	task.ReviewStatus, task.ReviewStage, task.RiskVerdict = "", "", ""
 	return task, err
 }
 
@@ -87,7 +109,7 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 	if input.Schedule == "" {
 		input.Schedule = "timed"
 	}
-	if !validateTask(input) {
+	if !validateTask(input) || (id == 0 && len(input.WorkTypeIDs) == 0) {
 		return task, ErrInvalid
 	}
 	steps, err := json.Marshal(input.Steps)
@@ -95,6 +117,13 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		return task, err
 	}
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		compatible, err := compatibleWorkTypes(ctx, tx, input.Category, input.WorkTypeIDs)
+		if err != nil {
+			return err
+		}
+		if !compatible {
+			return ErrInvalid
+		}
 		if input.District != "" {
 			var exists bool
 			if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM city_districts WHERE code=?)", input.District).Scan(&exists); err != nil {
@@ -115,6 +144,12 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 			if err != nil {
 				return err
 			}
+			if len(input.WorkTypeIDs) == 0 && (len(current.WorkTypes) > 0 || input.Category != current.Category) {
+				return ErrInvalid
+			}
+			if input.Capacity > 0 && input.Capacity < current.Occupied {
+				return ErrConflict
+			}
 			switch current.Status {
 			case "DRAFT", "CHANGES_REQUESTED", "REJECTED":
 				revision = current.Revision + 1
@@ -123,18 +158,21 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 			}
 		}
 		var version int64
-		err := tx.QueryRowContext(ctx, `INSERT INTO task_versions
-			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at)
-			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,''),?,NULLIF(?,0)) RETURNING id`, id, revision, input.Title, input.Description,
-			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District, input.Schedule, input.ReportDueAt).Scan(&version)
+		err = tx.QueryRowContext(ctx, `INSERT INTO task_versions
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at,capacity)
+			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,''),?,NULLIF(?,0),?) RETURNING id`, id, revision, input.Title, input.Description,
+			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District, input.Schedule, input.ReportDueAt, input.Capacity).Scan(&version)
 		if err != nil {
+			return err
+		}
+		if err := setWorkTypes(ctx, tx, version, input.Category, input.WorkTypeIDs); err != nil {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx, "UPDATE tasks SET status='DRAFT',current_version_id=? WHERE id=?", version, id); err != nil {
 			return err
 		}
-		task = Task{TaskInput: input, ID: id, VersionID: version, Revision: revision, OrganizerID: actor.ID, Status: "DRAFT"}
-		return nil
+		task, err = scanTask(tx.QueryRowContext(ctx, taskQuery+" WHERE t.id=?", id))
+		return err
 	})
 	return task, err
 }
@@ -147,6 +185,13 @@ func (s Store) SubmitTask(ctx context.Context, actor Account, id, version int64)
 		}
 		if task.VersionID != version || task.Status != "DRAFT" || task.EndsAt <= s.Now().Unix() {
 			return ErrConflict
+		}
+		compatible, err := compatibleWorkTypes(ctx, tx, task.Category, task.WorkTypeIDs)
+		if err != nil {
+			return err
+		}
+		if !compatible {
+			return ErrInvalid
 		}
 		task.Status = "SUBMITTED"
 		decision, checks, err := s.evaluateSubmission(ctx, tx, task, actor.Organization)
@@ -195,8 +240,10 @@ func (s Store) SubmitTask(ctx context.Context, actor Account, id, version int64)
 				return err
 			}
 		}
-		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE id=?", task.Status, id)
-		return err
+		if _, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE id=?", task.Status, id); err != nil {
+			return err
+		}
+		return s.taskDecisionNotification(ctx, tx, version, task.Status)
 	})
 	return task, err
 }
@@ -232,7 +279,10 @@ func (s Store) DecideTask(ctx context.Context, actor Account, id, version int64,
 			WHERE version_id=? AND status IN ('QUEUED','RUNNING')`, version); err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE id=?", outcome, id)
+		if _, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE id=?", outcome, id); err != nil {
+			return err
+		}
+		err = s.taskDecisionNotification(ctx, tx, version, outcome)
 		task.Status = outcome
 		task.Decision = &Decision{Outcome: outcome, Source: "HUMAN", Reason: reason}
 		return err
@@ -253,6 +303,16 @@ func (s Store) evaluateSubmission(ctx context.Context, tx *sql.Tx, task Task, or
 		{ID: "DEMO_DUPLICATE_EVENT", Status: "SKIPPED", Detail: "Поиск активного задания с тем же названием, местом и временем в организации"},
 		{ID: moderation.ProhibitedCategoryRule, Status: "SKIPPED", Detail: "Запрет публикации в указанной категории"},
 	}
+	workCheck := RuleCheck{ID: "WORK_TYPES", Status: "SKIPPED", Detail: "В исторической редакции типы работ не указаны"}
+	if len(task.WorkTypes) > 0 {
+		names := make([]string, 0, len(task.WorkTypes))
+		for _, work := range task.WorkTypes {
+			names = append(names, work.Name)
+		}
+		workCheck.Status, workCheck.Detail = "PASS", strings.Join(names, ", ")
+	}
+	checks = append(checks, workCheck)
+
 	if decision := s.Policy.HardCategoryDecision(task.Category); decision != nil {
 		checks[1].Status, checks[1].Detail = "FAIL", decision.Reason
 		return decision, checks, nil

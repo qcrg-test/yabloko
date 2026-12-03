@@ -59,6 +59,30 @@ func run() error {
 		return err
 	}
 	store := core.Store{DB: db, Now: time.Now, Policy: policy, QRSecret: secret, UploadDir: env("UPLOAD_DIR", "uploads")}
+	if demo {
+		photo, err := web.DemoImpactPhoto("park")
+		if err == nil {
+			defer photo.Close()
+		}
+		if err := store.SeedDemoImpact(ctx, photo); err != nil {
+			return err
+		}
+		for _, fixture := range []struct{ title, image string }{
+			{"Книжный обмен в библиотеке", "culture"},
+			{"Соседская мастерская", "neighborhood"},
+			{"Тёплый день в приюте", "volunteer"},
+		} {
+			photo, err := web.DemoImpactPhoto(fixture.image)
+			if err != nil {
+				continue
+			}
+			err = store.AddDemoImpactPhoto(ctx, fixture.title, photo)
+			photo.Close()
+			if err != nil {
+				return err
+			}
+		}
+	}
 	if demo && os.Getenv("DEMO_REFERENCES_ENABLED") != "false" {
 		if err := store.SeedDemoReferences(ctx); err != nil {
 			return err

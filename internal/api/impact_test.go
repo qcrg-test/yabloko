@@ -26,7 +26,7 @@ func TestImpactFeed(t *testing.T) {
 	now := f.store.Now()
 	var task core.Task
 	inputTask := core.TaskInput{Title: "Уборка двора", Description: "Соберите мусор во дворе.",
-		Category: "Экология", District: "kirovsky", Points: 25, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
+		Category: "Экология", WorkTypeIDs: []int64{101}, District: "kirovsky", Points: 25, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
 		Location: "Казань", Steps: []core.Step{{ID: "report", Type: "report"}}}
 	f.call(organizer, "POST", "/tasks", inputTask, 200, &task)
 	legacy := append(inputTask.Steps, core.Step{ID: "qr", Type: "attendance", MinimumSeconds: 60})

@@ -9,7 +9,7 @@
     rules: { id: string; status: string; detail: string }[];
     history: DecisionRecord[];
     semantic?: { status: string; model: string; threshold: number; settings_version: number; selected_version_id?: number;
-      matches: { version_id: number; title: string; score: number; eligible: boolean; changed_fields: string[] }[] };
+      matches: { version_id: number; title: string; work_types?: string[]; score: number; eligible: boolean; changed_fields: string[] }[] };
     automation?: { settings_version: number; approve_enabled: boolean; approve_threshold: number; reject_enabled: boolean; reject_threshold: number };
     agents: { name: string; status: string; verdict?: string; summary?: string; duration_ms?: number; evidence_id?: string;
       score?: number; rule_id?: string; events: { tool: string; evidence_id: string }[] }[];
@@ -23,7 +23,7 @@
   const fields: Record<string, string> = {
     title: 'название', description: 'условия', category: 'категория', location: 'место',
     verification: 'подтверждение', organization: 'организация', points: 'баллы', duration: 'длительность',
-    event_day: 'тот же день',
+    event_day: 'тот же день', schedule: 'расписание', capacity: 'вместимость', work_types: 'типы работ', report_window: 'срок отчёта',
   };
   const labels: Record<string, string> = {
     NONE: 'Проверка не запускалась', QUEUED: 'В очереди', RUNNING: 'Проверка выполняется', DONE: 'Проверка завершена',
@@ -101,6 +101,7 @@
           <li>
             <div>
               <strong>{match.title}</strong> <span class="subtle">#{match.version_id}</span>
+              {#if match.work_types?.length}<p class="subtle">{match.work_types.join(' · ')}</p>{/if}
               <p>{match.eligible ? 'Условия совместимы' : 'Условия несовместимы'}
                 {#if match.changed_fields.length} · Отличия: {match.changed_fields.map((field) => fields[field] ?? field).join(', ')}{/if}
               </p>

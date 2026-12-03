@@ -57,17 +57,19 @@ type Step struct {
 }
 
 type TaskInput struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Category    string `json:"category"`
-	Points      int64  `json:"points"`
-	StartsAt    int64  `json:"starts_at"`
-	EndsAt      int64  `json:"ends_at"`
-	Schedule    string `json:"schedule"`
-	ReportDueAt int64  `json:"report_due_at,omitempty"`
-	Location    string `json:"location"`
-	District    string `json:"district,omitempty"`
-	Steps       []Step `json:"steps"`
+	Title       string  `json:"title"`
+	Description string  `json:"description"`
+	Category    string  `json:"category"`
+	Points      int64   `json:"points"`
+	Capacity    int64   `json:"capacity"`
+	WorkTypeIDs []int64 `json:"work_type_ids,omitempty"`
+	StartsAt    int64   `json:"starts_at"`
+	EndsAt      int64   `json:"ends_at"`
+	Schedule    string  `json:"schedule"`
+	ReportDueAt int64   `json:"report_due_at,omitempty"`
+	Location    string  `json:"location"`
+	District    string  `json:"district,omitempty"`
+	Steps       []Step  `json:"steps"`
 }
 
 type Decision struct {
@@ -80,19 +82,22 @@ type Decision struct {
 
 type Task struct {
 	TaskInput
-	ID               int64     `json:"id"`
-	VersionID        int64     `json:"version_id"`
-	Revision         int       `json:"revision"`
-	OrganizerID      int64     `json:"organizer_id"`
-	Status           string    `json:"status"`
-	Decision         *Decision `json:"decision,omitempty"`
-	ReferenceTrusted bool      `json:"reference_trusted,omitempty"`
-	ReviewStatus     string    `json:"review_status,omitempty"`
-	ReviewStage      string    `json:"review_stage,omitempty"`
-	OrganizerName    string    `json:"organizer_name,omitempty"`
-	Similarity       *float64  `json:"similarity,omitempty"`
-	RiskVerdict      string    `json:"risk_verdict,omitempty"`
-	ImpactPublished  bool      `json:"impact_published,omitempty"`
+	Occupied         int64      `json:"occupied"`
+	Free             *int64     `json:"free,omitempty"`
+	WorkTypes        []WorkType `json:"work_types,omitempty"`
+	ID               int64      `json:"id"`
+	VersionID        int64      `json:"version_id"`
+	Revision         int        `json:"revision"`
+	OrganizerID      int64      `json:"organizer_id"`
+	Status           string     `json:"status"`
+	Decision         *Decision  `json:"decision,omitempty"`
+	ReferenceTrusted bool       `json:"reference_trusted,omitempty"`
+	ReviewStatus     string     `json:"review_status,omitempty"`
+	ReviewStage      string     `json:"review_stage,omitempty"`
+	OrganizerName    string     `json:"organizer_name,omitempty"`
+	Similarity       *float64   `json:"similarity,omitempty"`
+	RiskVerdict      string     `json:"risk_verdict,omitempty"`
+	ImpactPublished  bool       `json:"impact_published,omitempty"`
 }
 
 type scanner interface {
@@ -146,7 +151,7 @@ func uniqueID(seen map[string]bool, id string) bool {
 func validateTask(input TaskInput) bool {
 	if !textValid(input.Title, 300) || !textValid(input.Description, 5000) ||
 		!textValid(input.Category, 80) || !textValid(input.Location, 300) ||
-		input.Points < 1 || input.Points > 10000 || !validSchedule(input.StartsAt, input.EndsAt, input.Schedule, input.ReportDueAt) ||
+		input.Capacity < 0 || input.Points < 1 || input.Points > 10000 || !validSchedule(input.StartsAt, input.EndsAt, input.Schedule, input.ReportDueAt) ||
 		len(input.Steps) == 0 || len(input.Steps) > 4 {
 		return false
 	}

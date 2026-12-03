@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RequiredMark from './RequiredMark.svelte';
   import { addDays, type Schedule } from './calendar';
 
   let { schedule = $bindable(), start = $bindable(), end = $bindable(), deadline = $bindable() }: {
@@ -22,15 +23,15 @@
   </select>
 </label>
 {#if schedule === 'timed'}
-  <label>Начало по Казани <input type="datetime-local" step="1" bind:value={start} required /></label>
-  <label>Окончание по Казани <input type="datetime-local" step="1" bind:value={end} required /></label>
+  <label><span>Начало по Казани <RequiredMark /></span> <input type="datetime-local" step="1" bind:value={start} required aria-required="true" /></label>
+  <label><span>Окончание по Казани <RequiredMark /></span> <input type="datetime-local" step="1" bind:value={end} required aria-required="true" /></label>
 {:else}
-  <label>Дата начала по Казани
-    <input type="date" value={start.slice(0, 10)} required
+  <label><span>Дата начала по Казани <RequiredMark /></span>
+    <input type="date" value={start.slice(0, 10)} required aria-required="true"
       oninput={(e) => { start = e.currentTarget.value ? e.currentTarget.value + 'T00:00' : ''; }} />
   </label>
-  <label>Последний день по Казани
-    <input type="date" value={end ? addDays(end.slice(0, 10), -1) : ''} required
+  <label><span>Последний день по Казани <RequiredMark /></span>
+    <input type="date" value={end ? addDays(end.slice(0, 10), -1) : ''} required aria-required="true"
       oninput={(e) => { end = e.currentTarget.value ? addDays(e.currentTarget.value, 1) + 'T00:00' : ''; }} />
   </label>
 {/if}

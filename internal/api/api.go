@@ -96,9 +96,25 @@ func New(store core.Store, demo bool) http.Handler {
 		r.Get("/tasks/{id}", s.require("resident", withID(func(r *http.Request, a core.Account, id int64) (core.Task, error) {
 			return store.ResidentTask(r.Context(), a.ID, id)
 		})))
+		r.Get("/work-types", s.require("", func(w http.ResponseWriter, r *http.Request, _ core.Account) {
+			respond(w, values(store.WorkTypes(r.Context())))
+		}))
+		r.Get("/catalog", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			filter, err := catalogFilter(r.URL.Query())
+			if err != nil {
+				respond(w, reply{err: err})
+				return
+			}
+			respond(w, values(store.Catalog(r.Context(), a.ID, filter)))
+		}))
 		r.Get("/me/calendar", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			params := r.URL.Query()
-			filter := core.CalendarQuery{Scope: params.Get("scope")}
+			taskFilter, err := taskFilters(params)
+			if err != nil {
+				respond(w, reply{err: err})
+				return
+			}
+			filter := core.CalendarQuery{Scope: params.Get("scope"), TaskFilters: taskFilter}
 			if params.Has("from") || params.Has("to") {
 				from, fromErr := strconv.ParseInt(params.Get("from"), 10, 64)
 				to, toErr := strconv.ParseInt(params.Get("to"), 10, 64)

@@ -1,3 +1,5 @@
+import type { WorkType } from './workTypes';
+
 export type CalendarView = 'day' | 'week' | 'month';
 export type Schedule = 'timed' | 'all_day' | 'untimed';
 
@@ -13,6 +15,9 @@ export type CalendarEvent = {
   status: string;
   participation?: string;
   available: boolean;
+  capacity: number;
+  occupied: number;
+  work_types?: WorkType[];
 };
 
 export const kazanTimeZone = 'Europe/Moscow';
