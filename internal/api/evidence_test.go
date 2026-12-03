@@ -74,7 +74,7 @@ func TestMixedVerification(t *testing.T) {
 	}
 	resident, organizer, moderator := login(1), login(2), login(3)
 	var task core.Task
-	input := core.TaskInput{Title: "Составное задание", Description: "Проверка всех шагов",
+	input := core.TaskInput{Customer: "Тестовый заказчик", Title: "Составное задание", Description: "Проверка всех шагов",
 		Location: "Казань", Category: "Городские инициативы", WorkTypeIDs: []int64{401}, Points: 25, StartsAt: now().Add(-time.Hour).Unix(), EndsAt: now().Add(time.Hour).Unix(),
 		Steps: []core.Step{
 			{ID: "enter", Type: "code"},

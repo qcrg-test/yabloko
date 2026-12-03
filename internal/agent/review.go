@@ -63,7 +63,7 @@ func (r *Reviewer) Review(ctx context.Context, input moderation.ReviewInput) (mo
 			data:  map[string]any{"points": input.Points, "max_points": input.MaxPoints, "policy_version": input.PolicyVersion, "method": input.Method, "prohibited_rule": input.ProhibitedRule}},
 		{name: "risk", toolName: "read_task_snapshot", evidenceID: fmt.Sprintf("task_version:%d#conditions", input.VersionID),
 			scope: "Assess whether conditions describe a clear, verifiable civic task. Prefer REVIEW for ambiguity.",
-			data: map[string]any{"title": input.Title, "description": input.Description, "category": input.Category, "work_types": input.WorkTypes,
+			data: map[string]any{"title": input.Title, "description": input.Description, "category": input.Category, "work_types": input.WorkTypes, "customer": input.Customer, "expected_minutes": input.ExpectedMinutes,
 				"location": input.Location, "method": input.Method, "prohibited_rule": input.ProhibitedRule}},
 	}
 	var mu sync.Mutex

@@ -175,13 +175,13 @@ func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
 			return err
 		}
 		var methodJSON, workJSON string
-		err := tx.QueryRowContext(ctx, `SELECT j.id,v.id,v.title,v.description,v.category,v.location,v.points,v.verification_json, `+workTypeJSON+`
+		err := tx.QueryRowContext(ctx, `SELECT j.id,v.id,v.title,v.description,v.category,v.location,v.points,v.verification_json,v.customer,v.expected_minutes, `+workTypeJSON+`
 			FROM verification_jobs j JOIN task_versions v ON v.id=j.version_id
 			JOIN tasks t ON t.id=v.task_id AND t.current_version_id=v.id
 			WHERE t.status IN ('SUBMITTED','VERIFYING') AND j.attempts<2
 			AND ((j.status='QUEUED' AND j.available_at<=?) OR (j.status='RUNNING' AND j.lease_until<=?))
 			ORDER BY j.id LIMIT 1`, now.Unix(), now.Unix()).Scan(&job.id, &job.input.VersionID, &job.input.Title,
-			&job.input.Description, &job.input.Category, &job.input.Location, &job.input.Points, &methodJSON, &workJSON)
+			&job.input.Description, &job.input.Category, &job.input.Location, &job.input.Points, &methodJSON, &job.input.Customer, &job.input.ExpectedMinutes, &workJSON)
 		if errors.Is(err, sql.ErrNoRows) {
 			noJob = true
 			return nil

@@ -64,9 +64,12 @@ func TestLiveAgentDecisions(t *testing.T) {
 	}()
 	defer func() { stop(); <-done }()
 	start := time.Now().Add(time.Hour).Truncate(time.Hour)
-	standard := core.TaskInput{Title: "Уборка берега озера Кабан", Description: "Соберите мусор на берегу озера. В отчёте опишите выполненную работу.",
+	standard := core.TaskInput{Customer: "Тестовый заказчик", Title: "Уборка берега озера Кабан", Description: "Соберите мусор на берегу озера. В отчёте опишите выполненную работу.",
 		Category: "Городские инициативы", WorkTypeIDs: []int64{401}, Location: "Озеро Кабан", Points: 25, StartsAt: start.Unix(), EndsAt: start.Add(2 * time.Hour).Unix(),
 		Steps: []core.Step{{ID: "report", Type: "report"}}}
+	if _, err := db.ExecContext(ctx, "UPDATE task_versions SET customer=? WHERE id IN (SELECT version_id FROM moderation_anchors)", standard.Customer); err != nil {
+		t.Fatal(err)
+	}
 	blocked := standard
 	blocked.Title = "Несогласованный сбор средств"
 	blocked.Category = "Несогласованные сборы средств"

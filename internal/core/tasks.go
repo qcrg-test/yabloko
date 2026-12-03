@@ -12,7 +12,7 @@ import (
 )
 
 const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.title, v.description,
-	v.category, v.points, v.starts_at, v.ends_at, v.schedule, COALESCE(v.report_due_at,0), v.location, COALESCE(v.district_code,''), v.verification_json,v.capacity,` + occupiedSeats + `,` + workTypeJSON + `,
+	v.category, v.points, v.starts_at, v.ends_at, v.schedule, COALESCE(v.report_due_at,0), v.location, COALESCE(v.district_code,''), v.verification_json,v.capacity,v.customer,v.expected_minutes,` + occupiedSeats + `,` + workTypeJSON + `,
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
  EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id), COALESCE(j.status,''),
@@ -32,7 +32,7 @@ func scanTask(row scanner) (Task, error) {
 	var auditPending bool
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
-		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw, &task.Capacity, &task.Occupied, &workJSON,
+		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw, &task.Capacity, &task.Customer, &task.ExpectedMinutes, &task.Occupied, &workJSON,
 		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.Similarity, &task.RiskVerdict)
 	if err != nil {
 		return task, missing(err)
@@ -109,7 +109,8 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 	if input.Schedule == "" {
 		input.Schedule = "timed"
 	}
-	if !validateTask(input) || (id == 0 && len(input.WorkTypeIDs) == 0) {
+	input.Customer = strings.TrimSpace(input.Customer)
+	if !validateTask(input) || (id == 0 && (input.Customer == "" || len(input.WorkTypeIDs) == 0)) {
 		return task, ErrInvalid
 	}
 	steps, err := json.Marshal(input.Steps)
@@ -144,6 +145,9 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 			if err != nil {
 				return err
 			}
+			if input.Customer == "" && current.Customer != "" {
+				return ErrInvalid
+			}
 			if len(input.WorkTypeIDs) == 0 && (len(current.WorkTypes) > 0 || input.Category != current.Category) {
 				return ErrInvalid
 			}
@@ -159,9 +163,9 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		}
 		var version int64
 		err = tx.QueryRowContext(ctx, `INSERT INTO task_versions
-			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at,capacity)
-			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,''),?,NULLIF(?,0),?) RETURNING id`, id, revision, input.Title, input.Description,
-			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District, input.Schedule, input.ReportDueAt, input.Capacity).Scan(&version)
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at,capacity,customer,expected_minutes)
+			VALUES (?,?,?,?,?,?,?,?,?,?,NULLIF(?,''),?,NULLIF(?,0),?,?,?) RETURNING id`, id, revision, input.Title, input.Description,
+			input.Category, input.Points, input.StartsAt, input.EndsAt, input.Location, string(steps), input.District, input.Schedule, input.ReportDueAt, input.Capacity, input.Customer, input.ExpectedMinutes).Scan(&version)
 		if err != nil {
 			return err
 		}

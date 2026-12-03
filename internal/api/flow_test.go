@@ -85,7 +85,7 @@ func TestOfflineScenario(t *testing.T) {
 	resident, organizer, moderator := login(1), login(2), login(3)
 	call(srv.Client(), "GET", "/tasks", nil, 401, nil)
 	var capped core.Task
-	call(organizer, "POST", "/tasks", core.TaskInput{Title: "Заявка на доработку", Description: "Описание", Category: "Городские инициативы", WorkTypeIDs: []int64{401},
+	call(organizer, "POST", "/tasks", core.TaskInput{Customer: "Тестовый заказчик", Title: "Заявка на доработку", Description: "Описание", Category: "Городские инициативы", WorkTypeIDs: []int64{401},
 		Location: "Казань", Points: 101, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(time.Hour).Unix(),
 		Steps: []core.Step{{ID: "report", Type: "report"}}}, 200, &capped)
 	cappedURL := fmt.Sprintf("/tasks/%d", capped.ID)
@@ -110,7 +110,7 @@ func TestOfflineScenario(t *testing.T) {
 	}
 
 	var rejected core.Task
-	call(organizer, "POST", "/tasks", core.TaskInput{Title: "Объективный запрет", Description: "Проверка демонстрационной политики",
+	call(organizer, "POST", "/tasks", core.TaskInput{Customer: "Тестовый заказчик", Title: "Объективный запрет", Description: "Проверка демонстрационной политики",
 		Category: "Сбор персональных данных", WorkTypeIDs: []int64{901}, Location: "Казань", Points: 25, StartsAt: now.Add(-time.Hour).Unix(),
 		EndsAt: now.Add(time.Hour).Unix(), Steps: []core.Step{{ID: "report", Type: "report"}}}, 200, &rejected)
 	call(organizer, "POST", fmt.Sprintf("/tasks/%d/submit", rejected.ID), map[string]int64{"version_id": rejected.VersionID}, 200, &rejected)
@@ -120,7 +120,7 @@ func TestOfflineScenario(t *testing.T) {
 	publish := func(points int64, step core.Step) core.Task {
 		t.Helper()
 		var task core.Task
-		call(organizer, "POST", "/tasks", core.TaskInput{Title: fmt.Sprintf("Городское задание %d", points), Description: "Описание", Category: "Городские инициативы", WorkTypeIDs: []int64{401},
+		call(organizer, "POST", "/tasks", core.TaskInput{Customer: "Тестовый заказчик", Title: fmt.Sprintf("Городское задание %d", points), Description: "Описание", Category: "Городские инициативы", WorkTypeIDs: []int64{401},
 			Location: "Казань", Points: points, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(time.Hour).Unix(),
 			Steps: []core.Step{step}}, 200, &task)
 		url := fmt.Sprintf("/tasks/%d", task.ID)

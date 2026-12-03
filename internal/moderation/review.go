@@ -7,17 +7,19 @@ import (
 )
 
 type ReviewInput struct {
-	VersionID      int64
-	Title          string
-	WorkTypes      []string
-	Description    string
-	Category       string
-	Location       string
-	Points         int64
-	MaxPoints      int64
-	PolicyVersion  string
-	Method         string
-	ProhibitedRule string
+	VersionID       int64
+	Title           string
+	Customer        string
+	ExpectedMinutes int64
+	WorkTypes       []string
+	Description     string
+	Category        string
+	Location        string
+	Points          int64
+	MaxPoints       int64
+	PolicyVersion   string
+	Method          string
+	ProhibitedRule  string
 }
 
 type ToolEvent struct {

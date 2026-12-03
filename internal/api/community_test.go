@@ -105,7 +105,7 @@ func (f *communityTest) client(id int64, role string) *http.Client {
 func (f *communityTest) publish(organizer, moderator *http.Client, title string, points int64, district string) (task core.Task) {
 	f.t.Helper()
 	now := f.store.Now()
-	f.call(organizer, "POST", "/tasks", core.TaskInput{Title: title, Description: "Открытое городское задание",
+	f.call(organizer, "POST", "/tasks", core.TaskInput{Customer: "Тестовый заказчик", Title: title, Description: "Открытое городское задание",
 		Category: "Экология", WorkTypeIDs: []int64{101}, District: district, Points: points, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
 		Location: "Казань", Steps: []core.Step{{ID: "survey", Type: "survey", Questions: []core.Question{
 			{ID: "visit", Text: "Участвовали?", Options: []core.Option{{ID: "yes", Text: "Да"}, {ID: "no", Text: "Нет"}}},

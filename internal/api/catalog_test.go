@@ -6,18 +6,74 @@ import (
 	"image"
 	"image/png"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/qcrg-test/yabloko/internal/core"
 	"github.com/qcrg-test/yabloko/internal/storage"
 )
 
+func TestTaskCustomerAcrossRevisions(t *testing.T) {
+	f := newCommunityTest(t)
+	organizer, moderator, resident := f.client(2, "organizer"), f.client(3, "moderator"), f.client(1, "resident")
+	day := (f.store.Now().Unix()+10800)/86400*86400 - 10800
+	input := core.TaskInput{Title: "Уборка по договорённости", Description: "Сбор мусора", Category: "Экология",
+		WorkTypeIDs: []int64{101}, Location: "Казань", Points: 25, StartsAt: day, EndsAt: day + 86400,
+		Schedule: "untimed", ExpectedMinutes: 90, Steps: []core.Step{{ID: "report", Type: "report"}}}
+	for _, invalid := range []string{"", "   ", strings.Repeat("я", 301)} {
+		input.Customer = invalid
+		f.call(organizer, "POST", "/tasks", input, 400, nil)
+	}
+	input.Customer = "  Вымышленный комитет  "
+	var task core.Task
+	f.call(organizer, "POST", "/tasks", input, 200, &task)
+	if task.Customer != "Вымышленный комитет" || task.ExpectedMinutes != 90 {
+		t.Fatalf("unexpected draft: %+v", task)
+	}
+	previous := task.VersionID
+	path := fmt.Sprintf("/tasks/%d", task.ID)
+	f.call(organizer, "POST", path+"/submit", map[string]int64{"version_id": previous}, 200, nil)
+	f.call(moderator, "POST", "/moderation"+path+"/decision", action{VersionID: previous, Action: "reject"}, 200, nil)
+	input.Customer = ""
+	f.call(organizer, "PATCH", path, input, 400, nil)
+	input.Customer = "Другая вымышленная организация"
+	f.call(resident, "PATCH", path, input, 403, nil)
+	f.call(organizer, "PATCH", path, input, 200, &task)
+	if task.VersionID == previous || task.Status != "DRAFT" || task.Customer != input.Customer {
+		t.Fatalf("expected a new draft: %+v", task)
+	}
+	f.call(organizer, "POST", path+"/submit", map[string]int64{"version_id": task.VersionID}, 200, nil)
+	f.call(moderator, "POST", "/moderation"+path+"/decision", action{VersionID: task.VersionID, Action: "approve"}, 200, nil)
+	f.call(resident, "GET", path, nil, 200, &task)
+	if task.Customer != input.Customer || task.OrganizerName == "" || task.OrganizerName == task.Customer || task.ExpectedMinutes != 90 {
+		t.Fatalf("unexpected resident detail: %+v", task)
+	}
+	f.call(moderator, "PATCH", "/moderation"+path+"/event", core.EventUpdate{
+		VersionID: task.VersionID, Description: task.Description, Location: "Другое место",
+		StartsAt: task.StartsAt, EndsAt: task.EndsAt,
+	}, 200, &task)
+	if task.Customer != input.Customer || task.ExpectedMinutes != 90 {
+		t.Fatalf("event edit lost customer or expected duration: %+v", task)
+	}
+	var oldCustomer string
+	if err := f.store.DB.QueryRowContext(t.Context(), "SELECT customer FROM task_versions WHERE id=?", previous).Scan(&oldCustomer); err != nil || oldCustomer != "Вымышленный комитет" {
+		t.Fatalf("previous customer=%q, err=%v", oldCustomer, err)
+	}
+
+	f.call(organizer, "POST", "/tasks", input, 200, &task)
+	if _, err := f.store.DB.ExecContext(t.Context(), "UPDATE task_versions SET customer='' WHERE id=?", task.VersionID); err != nil {
+		t.Fatal(err)
+	}
+	input.Customer = ""
+	f.call(organizer, "PATCH", fmt.Sprintf("/tasks/%d", task.ID), input, 200, nil)
+}
+
 func TestCatalogCapacityAndVersionedWorkTypes(t *testing.T) {
 	f := newCommunityTest(t)
 	organizer, moderator, resident := f.client(2, "organizer"), f.client(3, "moderator"), f.client(1, "resident")
 	a, b := f.client(4, "resident"), f.client(5, "resident")
 	now := f.store.Now().Unix()
-	input := core.TaskInput{Title: "Уборка в Парке", Category: "Экология", Description: "Собираем мусор вдоль дорожек",
+	input := core.TaskInput{Customer: "Тестовый заказчик", Title: "Уборка в Парке", Category: "Экология", Description: "Собираем мусор вдоль дорожек",
 		Location: "Казань", District: "vakhitovsky", Points: 25, Capacity: 2, StartsAt: now - 60, EndsAt: now + 3600,
 		Steps: []core.Step{{ID: "report", Type: "report"}}}
 	f.call(organizer, "POST", "/tasks", input, 400, nil)

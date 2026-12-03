@@ -20,7 +20,7 @@ func TestCalendarRangesAndReportDeadline(t *testing.T) {
 	makeEvent := func(title, schedule string, start, end, due int64) (core.Task, string) {
 		t.Helper()
 		var task core.Task
-		f.call(organizer, "POST", "/tasks", core.TaskInput{Title: title, Description: "Задание для жителей района",
+		f.call(organizer, "POST", "/tasks", core.TaskInput{Customer: "Тестовый заказчик", Title: title, Description: "Задание для жителей района",
 			Category: "Экология", WorkTypeIDs: []int64{101}, Points: 25, Location: "Сквер", StartsAt: start, EndsAt: end, Schedule: schedule, ReportDueAt: due,
 			Steps: []core.Step{{ID: "report", Type: "report"}}}, 200, &task)
 		path := fmt.Sprintf("/tasks/%d", task.ID)

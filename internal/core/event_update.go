@@ -54,6 +54,9 @@ func (s Store) UpdatePublishedEvent(ctx context.Context, actor Account, id int64
 		if input.Schedule != "" {
 			task.Schedule = input.Schedule
 		}
+		if task.Schedule != "untimed" {
+			task.ExpectedMinutes = 0
+		}
 		if input.ReportDueAt != nil {
 			task.ReportDueAt = *input.ReportDueAt
 		}
@@ -77,9 +80,9 @@ func (s Store) UpdatePublishedEvent(ctx context.Context, actor Account, id int64
 		}
 		task.Revision++
 		if err := tx.QueryRowContext(ctx, `INSERT INTO task_versions
-			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at,capacity)
-			SELECT task_id,?,title,?,category,points,?,?,?,verification_json,district_code,?,NULLIF(?,0),? FROM task_versions WHERE id=?
-			RETURNING id`, task.Revision, task.Description, task.StartsAt, task.EndsAt, task.Location, task.Schedule, task.ReportDueAt, task.Capacity, current.VersionID).
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,schedule,report_due_at,capacity,customer,expected_minutes)
+			SELECT task_id,?,title,?,category,points,?,?,?,verification_json,district_code,?,NULLIF(?,0),?,customer,? FROM task_versions WHERE id=?
+			RETURNING id`, task.Revision, task.Description, task.StartsAt, task.EndsAt, task.Location, task.Schedule, task.ReportDueAt, task.Capacity, task.ExpectedMinutes, current.VersionID).
 			Scan(&task.VersionID); err != nil {
 			return err
 		}

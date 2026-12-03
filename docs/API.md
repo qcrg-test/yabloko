@@ -20,7 +20,7 @@
 | GET /tasks, GET /tasks/{id} | житель | Каталог опубликованных задач и карточка. Записанный житель также может открыть отменённое или завершённое задание. |
 | GET /me/calendar?from={unix}&to={unix}&scope={all\|mine} | житель | События с `id,title,category,location,points,starts_at,ends_at,schedule,status,capacity,occupied,work_types?,available,participation?`. `all` показывает опубликованные доступные задания. `mine` включает собственные записи, в том числе отменённые. Без `scope` возвращается объединение для главной и профиля. |
 | GET /organizer/tasks | организатор | Свои задания |
-| POST /tasks, PATCH /tasks/{id} | организатор | Поля TaskInput; PATCH отправляет полную форму черновика или новой редакции |
+| POST /tasks, PATCH /tasks/{id} | организатор | Полная форма TaskInput. Поле `customer` хранится в редакции и обязательно для новых заданий. Старые записи без заказчика можно редактировать. `expected_minutes` — необязательная оценка для `untimed`; она не ограничивает выполнение. |
 | POST /tasks/{id}/submit | владелец | `{version_id}` → задача |
 | GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. `organizer_name` берётся из профиля организатора, `similarity` и `risk_verdict` — из фактического результата L1/L2 при его наличии. |
 | POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason?}`, где `reason` — необязательный комментарий. Действия `approve`, `reject`. Отклонённую заявку можно исправить и отправить новой редакцией. |

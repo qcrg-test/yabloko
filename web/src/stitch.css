@@ -95,9 +95,6 @@ main { margin-inline: auto; max-width: 1360px; padding: 24px clamp(16px, 3vw, 32
 }
 main article, .panel { min-width: 0; }
 .inset { background: var(--inset); border-radius: var(--radius); padding: 12px; }
-.card-grid .task-card { padding: 0; overflow: hidden; }
-.card-body { padding: var(--space); }
-.card-image { display: block; width: 100%; aspect-ratio: 2.65; }
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: .85rem; }
 .badge { display: inline-block; padding: 3px 8px; border-radius: var(--radius); font-size: .78rem; font-weight: 650; background: var(--inset); color: var(--primary); }
 .badge.teal { background: var(--teal-bg); color: var(--teal-ink); }
@@ -182,7 +179,7 @@ main article, .panel { min-width: 0; }
 }
 .decision-actions { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .decision-actions h3 { font-size: 1rem; }
-.back-link { margin: 0 0 6px; padding-inline-start: 0; }
+.subpage-toolbar, .review-toolbar { margin-bottom: 8px; }
 .catalog-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 12px; }
 .catalog-filters label { margin: 0; }
 .catalog-filters label:first-child { flex: 1 1 230px; }
@@ -217,7 +214,6 @@ main article, .panel { min-width: 0; }
 .catalog-layout { display: grid; grid-template-columns: minmax(230px, 260px) minmax(0, 1fr); align-items: start; gap: 18px; }
 .catalog-layout .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 .catalog-layout .task-card { width: 100%; margin: 0; display: flex; flex-direction: column; }
-.catalog-layout .card-body { flex: 1; display: flex; flex-direction: column; }
 .catalog-layout .card-actions { margin-top: auto; }
 .task-work-types { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 0; list-style: none; }
 .task-preview { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -228,15 +224,37 @@ main article, .panel { min-width: 0; }
 }
 
 .review-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.review-toolbar .back-link { display: inline-flex; align-items: center; gap: 7px; line-height: 1.25; }
-.review-toolbar .back-link svg { flex: none; }
 .review-menu { position: relative; }
 .review-menu summary { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); cursor: pointer; list-style: none; }
 .review-menu summary::-webkit-details-marker { display: none; }
 .review-menu .panel { display: grid; position: absolute; right: 0; z-index: 4; width: max-content; min-width: 194px; padding: 6px; }
 .review-menu button { text-align: left; border: 0; }
 
-.task-cover { display: block; width: 100%; height: auto; aspect-ratio: 2.45; object-fit: cover; background: var(--inset); }
+.task-detail-layout {
+  display: grid; grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  gap: var(--space); align-items: start;
+}
+.task-start { grid-column: 2; grid-row: 1 / span 2; }
+.task-evidence { grid-column: 1; scroll-margin-top: 16px; }
+.task-parties {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  padding: 14px; background: var(--inset); border-radius: var(--radius);
+}
+.task-description { white-space: pre-wrap; }
+.task-start dl { margin: 14px 0 16px; display: grid; gap: 12px; }
+.task-start dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.task-parties dt, .task-start dt { font-size: .875rem; color: var(--muted); }
+.task-parties dd, .task-start dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.task-start dd { font-variant-numeric: tabular-nums; }
+.task-reward { border-top: 1px solid var(--line); padding-top: 12px; }
+.task-reward dd { display: inline-flex; align-items: center; gap: 6px; }
+.task-start button { width: 100%; min-height: 44px; }
+.task-start button:disabled { opacity: 1; background: var(--inset); color: var(--muted); border-color: var(--line); }
+.task-evidence > button:not(:first-child) { margin-top: 10px; }
+@media (max-width: 760px) {
+  .task-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .task-start, .task-evidence { grid-column: auto; grid-row: auto; }
+}
 .catalog-active { margin-bottom: 8px; }
 .catalog-active button { min-height: 28px; }
 .organizer-activity { margin-block: 16px; }

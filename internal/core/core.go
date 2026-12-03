@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/qcrg-test/yabloko/internal/moderation"
 )
@@ -57,19 +58,21 @@ type Step struct {
 }
 
 type TaskInput struct {
-	Title       string  `json:"title"`
-	Description string  `json:"description"`
-	Category    string  `json:"category"`
-	Points      int64   `json:"points"`
-	Capacity    int64   `json:"capacity"`
-	WorkTypeIDs []int64 `json:"work_type_ids,omitempty"`
-	StartsAt    int64   `json:"starts_at"`
-	EndsAt      int64   `json:"ends_at"`
-	Schedule    string  `json:"schedule"`
-	ReportDueAt int64   `json:"report_due_at,omitempty"`
-	Location    string  `json:"location"`
-	District    string  `json:"district,omitempty"`
-	Steps       []Step  `json:"steps"`
+	Customer        string  `json:"customer,omitempty"`
+	ExpectedMinutes int64   `json:"expected_minutes,omitempty"`
+	Title           string  `json:"title"`
+	Description     string  `json:"description"`
+	Category        string  `json:"category"`
+	Points          int64   `json:"points"`
+	Capacity        int64   `json:"capacity"`
+	WorkTypeIDs     []int64 `json:"work_type_ids,omitempty"`
+	StartsAt        int64   `json:"starts_at"`
+	EndsAt          int64   `json:"ends_at"`
+	Schedule        string  `json:"schedule"`
+	ReportDueAt     int64   `json:"report_due_at,omitempty"`
+	Location        string  `json:"location"`
+	District        string  `json:"district,omitempty"`
+	Steps           []Step  `json:"steps"`
 }
 
 type Decision struct {
@@ -151,7 +154,8 @@ func uniqueID(seen map[string]bool, id string) bool {
 func validateTask(input TaskInput) bool {
 	if !textValid(input.Title, 300) || !textValid(input.Description, 5000) ||
 		!textValid(input.Category, 80) || !textValid(input.Location, 300) ||
-		input.Capacity < 0 || input.Points < 1 || input.Points > 10000 || !validSchedule(input.StartsAt, input.EndsAt, input.Schedule, input.ReportDueAt) ||
+		utf8.RuneCountInString(input.Customer) > 300 || input.ExpectedMinutes < 0 ||
+		(input.ExpectedMinutes > 0 && input.Schedule != "untimed") || input.Capacity < 0 || input.Points < 1 || input.Points > 10000 || !validSchedule(input.StartsAt, input.EndsAt, input.Schedule, input.ReportDueAt) ||
 		len(input.Steps) == 0 || len(input.Steps) > 4 {
 		return false
 	}

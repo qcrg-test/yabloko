@@ -25,7 +25,7 @@ func TestImpactFeed(t *testing.T) {
 	otherResident, otherOrganizer := f.client(4, "resident"), f.client(5, "organizer")
 	now := f.store.Now()
 	var task core.Task
-	inputTask := core.TaskInput{Title: "Уборка двора", Description: "Соберите мусор во дворе.",
+	inputTask := core.TaskInput{Customer: "Тестовый заказчик", Title: "Уборка двора", Description: "Соберите мусор во дворе.",
 		Category: "Экология", WorkTypeIDs: []int64{101}, District: "kirovsky", Points: 25, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
 		Location: "Казань", Steps: []core.Step{{ID: "report", Type: "report"}}}
 	f.call(organizer, "POST", "/tasks", inputTask, 200, &task)

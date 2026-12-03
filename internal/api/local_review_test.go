@@ -70,7 +70,7 @@ func TestLiveReviewThroughAPI(t *testing.T) {
 	}
 	organizer, moderator := login(2), login(3)
 	var task core.Task
-	call(organizer, "POST", "/tasks", core.TaskInput{
+	call(organizer, "POST", "/tasks", core.TaskInput{Customer: "Тестовый заказчик",
 		Title: "Уборка берега озера Кабан", Description: "Соберите мусор на берегу озера. В отчёте опишите выполненную работу.",
 		Category: "Городские инициативы", WorkTypeIDs: []int64{401}, Location: "Озеро Кабан", Points: 25,
 		StartsAt: time.Now().Add(-time.Minute).Unix(), EndsAt: time.Now().Add(time.Hour).Unix(),

@@ -24,7 +24,8 @@
   const fields: Record<string, string> = {
     title: 'название', description: 'условия', category: 'категория', location: 'место',
     verification: 'подтверждение', organization: 'организация', points: 'баллы', duration: 'длительность',
-    event_day: 'тот же день', schedule: 'расписание', capacity: 'вместимость', work_types: 'типы работ', report_window: 'срок отчёта',
+    event_day: 'тот же день', schedule: 'расписание', capacity: 'вместимость', work_types: 'типы работ',
+    report_window: 'срок отчёта', customer: 'заказчик', expected_minutes: 'ожидаемое время выполнения',
   };
   const labels: Record<string, string> = {
     NONE: 'Проверка не запускалась', QUEUED: 'В очереди', RUNNING: 'Проверка выполняется', DONE: 'Проверка завершена',
