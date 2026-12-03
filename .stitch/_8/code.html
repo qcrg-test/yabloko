@@ -467,12 +467,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </div>
 
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Типы отчётов для автоматической проверки</span>
+                <div class="flex flex-wrap gap-gutter-xs">
+                  <label class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-surface-container-low cursor-pointer">
+                    <input type="radio" name="ai-report-scope" value="text" class="border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <span class="font-label text-label-sm text-light-on-surface">Текстовый отчёт</span>
+                  </label>
+                  <label class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                    <input type="radio" name="ai-report-scope" value="photo" class="border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <span class="font-label text-label-sm text-light-on-surface">Фотоотчёт</span>
+                  </label>
+                  <label class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-surface-container-low cursor-pointer">
+                    <input type="radio" name="ai-report-scope" value="both" checked class="border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <span class="font-label text-label-sm text-light-on-surface">Текст и фотографии</span>
+                  </label>
+                  <label class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                    <input type="radio" name="ai-report-scope" value="combined" class="border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <span class="font-label text-label-sm text-light-on-surface">Комбинированные способы подтверждения</span>
+                  </label>
+                </div>
+              </div>
+
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
                   Критерии проверки <span class="text-light-error" aria-hidden="true">*</span>
                 </span>
                 <textarea id="input-verify-criteria" rows="3" required placeholder="Опишите, каким требованиям должен соответствовать отчёт участника" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">Участник должен прикрепить минимум 1 фото посадки саженцев или убранного участка и описать выполненную работу.</textarea>
                 <span class="field-error hidden font-label text-label-sm text-light-error">Укажите критерии проверки отчёта</span>
+              </label>
+
+              <!-- Photo Verification Criteria (shown when photo evidence & AI verification are enabled) -->
+              <label id="photo-criteria-wrap" class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+                  Критерии проверки фотографий <span class="text-light-error" aria-hidden="true">*</span>
+                </span>
+                <textarea id="input-photo-criteria" rows="2" required placeholder="Опишите, что должно быть видно на фотографиях для подтверждения выполнения задания" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">На фотографиях должны быть видны высаженные саженцы или собранные мешки с отходами на территории мероприятия.</textarea>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  ИИ анализирует содержимое фотографий и сопоставляет его с критериями задания
+                </span>
+                <span class="field-error hidden font-label text-label-sm text-light-error">Укажите критерии проверки фотографий</span>
               </label>
 
               <!-- Threshold Settings for Automatic Mode -->
@@ -723,13 +757,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const inputRej = document.getElementById('input-reject-threshold');
       const sliderRej = document.getElementById('slider-reject-threshold');
 
+      const photoCriteriaWrap = document.getElementById('photo-criteria-wrap');
+      const inputPhotoCriteria = document.getElementById('input-photo-criteria');
+
+      function updatePhotoCriteriaVisibility() {
+        const show = Boolean(chkAiVerify && chkAiVerify.checked && chkPhoto && chkPhoto.checked);
+        if (photoCriteriaWrap) photoCriteriaWrap.classList.toggle('hidden', !show);
+        if (inputPhotoCriteria) inputPhotoCriteria.required = show;
+      }
+
+      if (chkPhoto) {
+        chkPhoto.addEventListener('change', updatePhotoCriteriaVisibility);
+      }
+
       if (chkAiVerify && aiVerifyPanel) {
         chkAiVerify.addEventListener('change', () => {
           const on = chkAiVerify.checked;
           aiVerifyPanel.classList.toggle('hidden', !on);
           if (inputCriteria) inputCriteria.required = on;
+          updatePhotoCriteriaVisibility();
         });
       }
+      updatePhotoCriteriaVisibility();
 
       document.querySelectorAll('input[name="verify-mode"]').forEach((radio) => {
         radio.addEventListener('change', () => {

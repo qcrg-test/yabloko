@@ -346,7 +346,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <div class="grid grid-cols-2 gap-gutter-md">
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXq0Bw1GrA28TU_jwMhmUWd5rIQ3mR1LS8iB-fx4b-rVkLPZIVLMdGZxho9BH00zSdSIAQ4iFIB6TUFLtha7fPP_BbWYijXbT4sw6hMvM4ycZiBMGNbILGb93bleuNGWgtXk_E1MdUeQ3nRQrJAbxuKxsM2yCZ_5Iyx603jRGkytwhtwMXGsGZtJ5wQjc0LDBzHZa0CrBceCGyLpiMgyZ6dpLYqAXInUhLEpoftBd9JfOAq_fR2TluRRrI" alt="Фотография результата уборки берега Казанки" class="w-full h-32 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDKdQRvC1n543oo027HIkHGX-qEvi8-oO5k2wO10uPCDhakgceq4WGzN9-O-JAvcAjJGLaeCKbvLn1TZMtELefOEU0vzQeXc2UdXwdmbLQMk046L3yvHY6Nos6RQmhsLK3WZrosDaULpoWwxsRy7oKUcf9L2AFS2tgvnarerKZCAp6ZEusJBsJUWEj67wnQzUynm5Wi5zACdMtB63Awxh8_EU-Z4NRBfGs96Fb3ZbSFM0DZwPCfvpiU4jLN" alt="Фотография результата уборки берега Казанки" class="w-full h-32 object-cover">
                 <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">До и после · 11:42</figcaption>
               </figure>
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
@@ -418,6 +418,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </div>
                 </dl>
 
+                <!-- Photo Analysis Subsection -->
+                <div class="border-t border-light-surface-container-high pt-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                    <span class="font-title text-title-md text-light-on-surface">Анализ фотографий</span>
+                    <div class="flex flex-wrap gap-gutter-xs" aria-label="Статусы анализа фотографий">
+                      <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">Ожидает анализа</span>
+                      <span class="px-gutter-xs py-0.5 rounded bg-info-container text-on-info-container font-label text-label-sm">Фотография анализируется</span>
+                      <span class="px-gutter-xs py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Критерии подтверждены</span>
+                      <span class="px-gutter-xs py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm">Критерии не подтверждены</span>
+                      <span class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Недостаточно доказательств</span>
+                      <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm">Не удалось проанализировать</span>
+                    </div>
+                  </div>
+
+                  <!-- Photo 1 Analysis -->
+                  <div class="bg-light-surface-container-low rounded-md p-gutter-md border border-light-outline-variant flex flex-col sm:flex-row gap-gutter-md">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDKdQRvC1n543oo027HIkHGX-qEvi8-oO5k2wO10uPCDhakgceq4WGzN9-O-JAvcAjJGLaeCKbvLn1TZMtELefOEU0vzQeXc2UdXwdmbLQMk046L3yvHY6Nos6RQmhsLK3WZrosDaULpoWwxsRy7oKUcf9L2AFS2tgvnarerKZCAp6ZEusJBsJUWEj67wnQzUynm5Wi5zACdMtB63Awxh8_EU-Z4NRBfGs96Fb3ZbSFM0DZwPCfvpiU4jLN" alt="Анализируемое фото 1" class="w-full sm:w-28 h-24 object-cover rounded border border-light-outline-variant shrink-0">
+                    <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs font-body text-body-md">
+                      <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                        <span class="font-label text-label-md text-light-on-surface">Фото 1 · До и после</span>
+                        <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Критерии подтверждены</span>
+                      </div>
+                      <p class="text-light-on-surface-variant"><strong>Что видно:</strong> Береговая линия, участники в перчатках с мешками раздельного сбора.</p>
+                      <p class="text-light-on-surface-variant"><strong>Совпало:</strong> Наличие мешков с отходами, участие людей на берегу. <strong>Не совпало:</strong> —. <strong>Нельзя проверить:</strong> Точный вес собранного.</p>
+                      <p class="text-light-on-surface-variant"><strong>Несоответствия:</strong> Не выявлены. <strong>Рекомендация:</strong> Фото 1 подтверждает факт уборки.</p>
+                    </div>
+                  </div>
+
+                  <!-- Photo 2 Analysis -->
+                  <div class="bg-light-surface-container-low rounded-md p-gutter-md border border-light-outline-variant flex flex-col sm:flex-row gap-gutter-md">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOBDLJAotkTCRYNs6iv_Wsd2SXIWAg7SfX9J6VJY4-ifAau0lM0eh79HbkqoYJPt7mcIygXbrGvPaDKcE244Eva50YRk4cMjOzLXelGZ1_8xoVtrtkhwH-cjPbFayihvvZGHJPFwMY2c7gGow1-hxm2PcyljCw-82fYyizpAERiwl77IedY4bAoBKlAsVy4HgxVyX_Hko60yzFcXwz5ohWBz_qW2s9MiSCUYhQuhqg3gfPqIMeRIoXAYT8AtE" alt="Анализируемое фото 2" class="w-full sm:w-28 h-24 object-cover rounded border border-light-outline-variant shrink-0">
+                    <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs font-body text-body-md">
+                      <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                        <span class="font-label text-label-md text-light-on-surface">Фото 2 · Раздельный сбор</span>
+                        <span class="px-gutter-sm py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Недостаточно доказательств</span>
+                      </div>
+                      <p class="text-light-on-surface-variant"><strong>Что видно:</strong> Группа волонтёров с инвентарём в зелёной парковой зоне.</p>
+                      <p class="text-light-on-surface-variant"><strong>Совпало:</strong> Волонтёрская активность. <strong>Не совпало:</strong> Не видна точка приёма у опоры №4. <strong>Нельзя проверить:</strong> Привязка к набережной.</p>
+                      <p class="text-light-on-surface-variant"><strong>Несоответствия:</strong> Ландшафт похож на парк, а не на берег Казанки. <strong>Рекомендация:</strong> Требуется ручная проверка организатором.</p>
+                    </div>
+                  </div>
+                </div>
+
                 <!-- Scores, Thresholds, Tools, Duration, Final Decision -->
                 <div class="border-t border-light-surface-container-high pt-gutter-sm grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
                   <div>
@@ -481,7 +524,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <div class="grid grid-cols-2 gap-gutter-md">
               <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXq0Bw1GrA28TU_jwMhmUWd5rIQ3mR1LS8iB-fx4b-rVkLPZIVLMdGZxho9BH00zSdSIAQ4iFIB6TUFLtha7fPP_BbWYijXbT4sw6hMvM4ycZiBMGNbILGb93bleuNGWgtXk_E1MdUeQ3nRQrJAbxuKxsM2yCZ_5Iyx603jRGkytwhtwMXGsGZtJ5wQjc0LDBzHZa0CrBceCGyLpiMgyZ6dpLYqAXInUhLEpoftBd9JfOAq_fR2TluRRrI" alt="Фотография участка берега" class="w-full h-32 object-cover">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDKdQRvC1n543oo027HIkHGX-qEvi8-oO5k2wO10uPCDhakgceq4WGzN9-O-JAvcAjJGLaeCKbvLn1TZMtELefOEU0vzQeXc2UdXwdmbLQMk046L3yvHY6Nos6RQmhsLK3WZrosDaULpoWwxsRy7oKUcf9L2AFS2tgvnarerKZCAp6ZEusJBsJUWEj67wnQzUynm5Wi5zACdMtB63Awxh8_EU-Z4NRBfGs96Fb3ZbSFM0DZwPCfvpiU4jLN" alt="Фотография участка берега" class="w-full h-32 object-cover">
                 <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Участок у дамбы · 11:10</figcaption>
               </figure>
             </div>
