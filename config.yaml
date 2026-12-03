@@ -1,0 +1,8 @@
+semantic_auto_enabled: true
+semantic_approve_threshold: 0.92
+agent_auto_approve_enabled: true
+agent_approve_threshold: 0.90
+agent_auto_reject_enabled: true
+agent_reject_threshold: 0.95
+post_approval_audit_rate: 0.05
+semantic_top_k: 5
