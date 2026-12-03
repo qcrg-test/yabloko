@@ -234,6 +234,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <option value="Спорт">Спорт</option>
             <option value="Культура">Культура</option>
           </select>
+
+          <!-- Work Types Filter -->
+          <label for="work-filter" class="sr-only">Типы предполагаемых работ</label>
+          <select id="work-filter" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface">
+            <option value="all" selected>Все виды работ</option>
+            <option value="Уборка территории">Уборка территории</option>
+            <option value="Посадка растений">Посадка растений</option>
+            <option value="Сбор вторсырья">Сбор вторсырья</option>
+            <option value="Уход за животными">Уход за животными</option>
+            <option value="Навигация гостей">Навигация гостей</option>
+          </select>
         </div>
       </section>
 

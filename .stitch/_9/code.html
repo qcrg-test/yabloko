@@ -239,104 +239,256 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </header>
 
-      <main class="flex-1 p-gutter-xl max-w-[1360px] w-full mx-auto flex flex-col gap-gutter-lg">
+      <main class="flex-1 p-gutter-xl max-w-[1360px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
 
-        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-                <tr>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Участник</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Задание</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Доказательства</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Детерминированные проверки</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Дата</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Статус</th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Действия</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-light-surface-container-high">
-                <tr class="hover:bg-light-surface-container-low">
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-lg text-light-on-surface">Айгуль Хайруллина</td>
-                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Уборка берега Казанки</td>
-                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-primary underline cursor-pointer">Фото (2 мешка)</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-success">QR 94 мин · Гео OK</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">7 дек, 11:49</td>
-                  <td class="px-gutter-lg py-gutter-md">
-                    <span class="row-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
-                  </td>
-                  <td class="px-gutter-lg py-gutter-md">
-                    <div class="flex items-center gap-gutter-xs">
-                      <button type="button" class="act-approve px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container whitespace-nowrap">Подтвердить</button>
-                      <button type="button" class="act-rework px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low whitespace-nowrap">На доработку</button>
-                      <button type="button" class="act-reject px-gutter-sm py-gutter-xs rounded bg-light-error text-light-on-error font-label text-label-sm hover:opacity-90 whitespace-nowrap">Отклонить</button>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr class="hover:bg-light-surface-container-low">
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-lg text-light-on-surface">Тимур Галимов</td>
-                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Уборка берега Казанки</td>
-                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-primary underline cursor-pointer">Фото (1 файл)</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-warning">QR 62 мин (&lt; 90 мин)</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">7 дек, 11:18</td>
-                  <td class="px-gutter-lg py-gutter-md">
-                    <span class="row-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
-                  </td>
-                  <td class="px-gutter-lg py-gutter-md">
-                    <div class="flex items-center gap-gutter-xs">
-                      <button type="button" class="act-approve px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container whitespace-nowrap">Подтвердить</button>
-                      <button type="button" class="act-rework px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low whitespace-nowrap">На доработку</button>
-                      <button type="button" class="act-reject px-gutter-sm py-gutter-xs rounded bg-light-error text-light-on-error font-label text-label-sm hover:opacity-90 whitespace-nowrap">Отклонить</button>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr class="hover:bg-light-surface-container-low">
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-lg text-light-on-surface">Елена Смирнова</td>
-                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface">Субботник в парке Горького</td>
-                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-primary underline cursor-pointer">Фото и отчёт</td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-md text-success">QR 110 мин · Гео OK</td>
-                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">6 дек, 12:05</td>
-                  <td class="px-gutter-lg py-gutter-md">
-                    <span class="row-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Подтверждено</span>
-                  </td>
-                  <td class="px-gutter-lg py-gutter-md font-label text-label-sm text-light-on-surface-variant">Начислено 250 б.</td>
-                </tr>
-              </tbody>
-            </table>
+        <!-- Left Column: Reports Queue (5 cols) -->
+        <section aria-label="Список отчётов" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Входящие отчёты</h2>
+            <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">3 из 7</span>
           </div>
-        </div>
+
+          <div class="divide-y divide-light-surface-container-high">
+            <button type="button" data-report-id="0" class="report-row w-full text-left px-gutter-lg py-gutter-md bg-light-surface-container-low border-l-4 border-light-primary flex flex-col gap-gutter-xs hover:bg-light-surface-container transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Айгуль Хайруллина</span>
+                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
+              <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="text-success font-label text-label-sm">QR 94 мин · Гео OK</span>
+                <span>7 дек, 11:49</span>
+              </div>
+            </button>
+
+            <button type="button" data-report-id="1" class="report-row w-full text-left px-gutter-lg py-gutter-md border-l-4 border-transparent flex flex-col gap-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Тимур Галимов</span>
+                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
+              <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="text-warning font-label text-label-sm">QR 62 мин (&lt; 90 мин)</span>
+                <span>7 дек, 11:18</span>
+              </div>
+            </button>
+
+            <button type="button" data-report-id="2" class="report-row w-full text-left px-gutter-lg py-gutter-md border-l-4 border-transparent flex flex-col gap-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Елена Смирнова</span>
+                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Принято</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">Субботник в парке Горького</p>
+              <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="text-success font-label text-label-sm">QR 110 мин · Гео OK</span>
+                <span>6 дек, 12:05</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Column: Report Details (7 cols) -->
+        <section aria-labelledby="detail-participant" class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- Header: Participant Name, Status, Submission Date -->
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h2 id="detail-participant" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Айгуль Хайруллина</h2>
+                <span id="detail-status" class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
+              </div>
+              <p id="detail-task" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Уборка берега Казанки · +300 баллов
+              </p>
+            </div>
+            <div class="text-right">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Дата отправки</span>
+              <p id="detail-date" class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">7 декабря 2026, 11:49</p>
+            </div>
+          </div>
+
+          <!-- Verification Results -->
+          <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Результаты проверки</span>
+            <div id="detail-checks" class="flex flex-wrap gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">QR Check-in/out: 94 мин</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Геолокация подтверждена</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm">Фотоотчёт: 2 из 5</span>
+            </div>
+          </div>
+
+          <!-- Text Report -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Текстовый отчёт</h3>
+            <p id="detail-text" class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty" data-design-text-token="body-md">
+              Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.
+            </p>
+          </div>
+
+          <!-- Attached Photographs -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Прикреплённые фотографии</h3>
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJ8l_uBeq9UdFwV75XLj03Hgzs1VK_DwfaQbVxc2Visj9TFJGHTSn-GmCffaeiWKkfiFRU9EP54oON7zZ212GKp6-4IibSKzo-0PD8130dJbLN1hLZ1ah5th2oJEzb68IWl4Q1GZLt3rBr3n-1LgmsiRYkxKxIH3yx28qYxey-3DVRC6RzYZ268K9hmiXomnDr4a4YnuPY8q2nSqEes9mBl7Tiwg5TFM9HCfpT8UDYzW-P0pXGfAj-eeFg" alt="Фотография результата уборки берега Казанки" class="w-full h-36 object-cover">
+                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">До и после · 11:42</figcaption>
+              </figure>
+              <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCk4m85N2MYhiu7EAXYF_w_e5urI2HYtr87yI6oMMYEivRB71HIu16mSCXLyF5rbeNHPSgJFgVN3Xpyss6RPUFMrSjB26jIdNEKYcph2CbN2srqDSjoNrOS8hPGyeSC_9G9UT3dDLFmTzdM_2t743uIihvxF5cpfF5r-beLqnXSrnoz4wE-1ct9GN4MvolpkTQiXVvLFn5Gtdv1ISSE499K12pPxJRJn7s3F98SSsT-0Z1aG4pN1IlBrNe4D0U" alt="Собранные мешки раздельного сбора" class="w-full h-36 object-cover">
+                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Раздельный сбор · 11:46</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Comment & Actions -->
+          <form class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Комментарий</span>
+              <textarea id="report-comment" rows="2" placeholder="Добавьте комментарий при необходимости" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+            </label>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <button type="button" id="btn-report-accept" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-success text-on-success hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change">
+                  <span data-design-text-token="label-lg">Принять</span>
+                </button>
+                <button type="button" id="btn-report-reject" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Отклонить</span>
+                </button>
+              </div>
+
+              <!-- Visually Separated Exclusion Action -->
+              <div class="pl-gutter-md border-l border-light-outline-variant">
+                <button type="button" id="btn-open-exclude" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-md transition-colors duration-state-change">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 19h-6"></path></svg>
+                  <span data-design-text-token="label-md">Исключить участника</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                При отклонении житель сможет отредактировать отчёт и отправить его повторно.
+              </p>
+              <span id="report-feedback" class="hidden font-label text-label-md text-success" role="status"></span>
+            </div>
+          </form>
+
+        </section>
 
       </main>
     </div>
   </div>
 
+  <!-- Participant Exclusion Confirmation Dialog -->
+  <div id="exclude-dialog" role="dialog" aria-modal="true" aria-labelledby="exclude-dialog-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/50 p-gutter-lg">
+    <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
+      <h2 id="exclude-dialog-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+        Исключить участника?
+      </h2>
+      <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+        Участие пользователя в мероприятии будет прекращено. Новые баллы за это задание не будут начислены.
+      </p>
+      <div class="pt-gutter-sm flex items-center justify-end gap-gutter-sm">
+        <button type="button" id="btn-exclude-cancel" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">
+          Отмена
+        </button>
+        <button type="button" id="btn-exclude-confirm" class="px-gutter-lg py-gutter-sm rounded bg-light-error text-light-on-error hover:opacity-90 font-label text-label-lg">
+          Исключить
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    document.querySelectorAll('tbody tr').forEach((row) => {
-      const statusEl = row.querySelector('.row-status');
-      const approveBtn = row.querySelector('.act-approve');
-      const reworkBtn = row.querySelector('.act-rework');
-      const rejectBtn = row.querySelector('.act-reject');
-      if (approveBtn) {
-        approveBtn.addEventListener('click', () => {
-          statusEl.textContent = 'Подтверждено';
-          statusEl.className = 'row-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap';
+    (function () {
+      const rows = document.querySelectorAll('.report-row');
+      const detailStatus = document.getElementById('detail-status');
+      const feedback = document.getElementById('report-feedback');
+      const excludeDialog = document.getElementById('exclude-dialog');
+      let activeIndex = 0;
+
+      const reports = [
+        {
+          name: 'Айгуль Хайруллина',
+          task: 'Уборка берега Казанки · +300 баллов',
+          date: '7 декабря 2026, 11:49',
+          status: 'Ожидает проверки',
+          statusCls: 'bg-warning-container text-on-warning-container',
+          text: 'Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.'
+        },
+        {
+          name: 'Тимур Галимов',
+          task: 'Уборка берега Казанки · +300 баллов',
+          date: '7 декабря 2026, 11:18',
+          status: 'Ожидает проверки',
+          statusCls: 'bg-warning-container text-on-warning-container',
+          text: 'Помогал с сортировкой пластиковых бутылок и выносом мешков к контейнерам.'
+        },
+        {
+          name: 'Елена Смирнова',
+          task: 'Субботник в парке Горького · +250 баллов',
+          date: '6 декабря 2026, 12:05',
+          status: 'Принято',
+          statusCls: 'bg-success-container text-on-success-container',
+          text: 'Убрана центральная аллея и высажены кустарники согласно плану.'
+        }
+      ];
+
+      function selectReport(idx) {
+        activeIndex = idx;
+        const r = reports[idx];
+        document.getElementById('detail-participant').textContent = r.name;
+        document.getElementById('detail-task').textContent = r.task;
+        document.getElementById('detail-date').textContent = r.date;
+        document.getElementById('detail-text').textContent = r.text;
+        detailStatus.textContent = r.status;
+        detailStatus.className = 'px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + r.statusCls;
+        feedback.classList.add('hidden');
+        rows.forEach((row, i) => {
+          row.classList.toggle('bg-light-surface-container-low', i === idx);
+          row.classList.toggle('border-light-primary', i === idx);
+          row.classList.toggle('border-transparent', i !== idx);
         });
       }
-      if (reworkBtn) {
-        reworkBtn.addEventListener('click', () => {
-          statusEl.textContent = 'На доработке';
-          statusEl.className = 'row-status px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap';
-        });
+
+      rows.forEach((row, idx) => {
+        row.addEventListener('click', () => selectReport(idx));
+      });
+
+      function updateCurrentStatus(text, cls, msg) {
+        reports[activeIndex].status = text;
+        reports[activeIndex].statusCls = cls;
+        detailStatus.textContent = text;
+        detailStatus.className = 'px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + cls;
+        const rowBadge = rows[activeIndex].querySelector('.row-status');
+        rowBadge.textContent = text;
+        rowBadge.className = 'row-status px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + cls;
+        feedback.textContent = msg;
+        feedback.classList.remove('hidden');
       }
-      if (rejectBtn) {
-        rejectBtn.addEventListener('click', () => {
-          statusEl.textContent = 'Отклонено';
-          statusEl.className = 'row-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap';
-        });
-      }
-    });
+
+      document.getElementById('btn-report-accept').addEventListener('click', () => {
+        updateCurrentStatus('Принято', 'bg-success-container text-on-success-container', 'Отчёт принят, баллы начислены');
+      });
+
+      document.getElementById('btn-report-reject').addEventListener('click', () => {
+        updateCurrentStatus('Отклонено', 'bg-light-error-container text-light-on-error-container', 'Отчёт отклонён, житель сможет отправить его повторно');
+      });
+
+      document.getElementById('btn-open-exclude').addEventListener('click', () => {
+        excludeDialog.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-exclude-cancel').addEventListener('click', () => {
+        excludeDialog.classList.add('hidden');
+      });
+
+      document.getElementById('btn-exclude-confirm').addEventListener('click', () => {
+        excludeDialog.classList.add('hidden');
+        updateCurrentStatus('Исключён', 'bg-light-error-container text-light-on-error-container', 'Участник исключён из мероприятия');
+      });
+    })();
   </script>
 
 

@@ -217,11 +217,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Selected Date & Compact Filters -->
-      <div class="flex items-center justify-between gap-gutter-sm">
-        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Среда, 3 декабря</h2>
-        <div class="flex items-center gap-gutter-xs">
-          <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Все</button>
-          <button type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Мои</button>
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Среда, 3 декабря</h2>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Все</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Мои</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-xs">
+          <select aria-label="Категория" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface">
+            <option selected>Все категории</option>
+            <option>Экология</option>
+            <option>Волонтёрство</option>
+            <option>Опросы</option>
+            <option>Культура</option>
+          </select>
+          <select aria-label="Виды работ" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface">
+            <option selected>Все виды работ</option>
+            <option>Уборка территории</option>
+            <option>Посадка растений</option>
+            <option>Сбор вторсырья</option>
+          </select>
         </div>
       </div>
 

@@ -244,19 +244,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <main class="flex-1 p-gutter-xl max-w-[1360px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
 
         <!-- Form Column (8 cols) -->
-        <form id="task-builder-form" class="lg:col-span-8 flex flex-col gap-gutter-lg">
+        <form id="task-builder-form" class="lg:col-span-8 flex flex-col gap-gutter-lg" novalidate>
+
+          <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">
+            <span class="text-light-error" aria-hidden="true">*</span> Обязательные поля
+          </p>
 
           <!-- 1. Basic Info & Category -->
           <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
             <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">1. Основная информация и категория</h2>
             <label class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Название задания</span>
-              <input id="input-title" type="text" value="Высадка деревьев у озера Лебяжье" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Название мероприятия <span class="text-light-error" aria-hidden="true">*</span></span>
+              <input id="input-title" type="text" required value="Высадка деревьев у озера Лебяжье" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <span class="field-error hidden font-label text-label-sm text-light-error">Заполните обязательное поле</span>
             </label>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
               <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Категория</span>
-                <select id="input-category" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Категория <span class="text-light-error" aria-hidden="true">*</span></span>
+                <select id="input-category" required class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
                   <option value="Экология" selected>Экология</option>
                   <option value="Волонтёрство">Волонтёрство</option>
                   <option value="Спорт">Спорт</option>
@@ -264,22 +269,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <option value="Опросы">Опросы</option>
                   <option value="Культура">Культура</option>
                 </select>
+                <span class="field-error hidden font-label text-label-sm text-light-error">Выберите категорию</span>
               </label>
               <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Количество баллов</span>
-                <input id="input-points" type="number" value="250" min="10" max="500" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Количество баллов <span class="text-light-error" aria-hidden="true">*</span></span>
+                <input id="input-points" type="number" required value="250" min="10" max="500" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <span class="field-error hidden font-label text-label-sm text-light-error">Укажите количество баллов</span>
               </label>
             </div>
+
+            <!-- Work Types (Contextual to Category) -->
+            <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-light-surface-container-high">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Типы предполагаемых работ <span class="text-light-error" aria-hidden="true">*</span></span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Выберите, какие работы предстоит выполнить участникам</span>
+
+              <!-- Selected Removable Chips -->
+              <div id="selected-work-chips" class="flex flex-wrap gap-gutter-xs mt-gutter-xs" aria-label="Выбранные типы работ"></div>
+
+              <!-- Available Work Types for Selected Category -->
+              <div id="available-work-options" class="flex flex-wrap gap-gutter-xs pt-gutter-xs"></div>
+              <span id="work-types-error" class="hidden font-label text-label-sm text-light-error">Выберите хотя бы один тип работ</span>
+            </div>
+
             <label class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Описание</span>
-              <textarea id="input-desc" rows="3" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">Посадка саженцев сосны и берёзы в лесопарковой зоне озера Лебяжье. Инвентарь и саженцы выдаются организаторами.</textarea>
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Описание <span class="text-light-error" aria-hidden="true">*</span></span>
+              <textarea id="input-desc" rows="3" required class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">Посадка саженцев сосны и берёзы в лесопарковой зоне озера Лебяжье. Инвентарь и саженцы выдаются организаторами.</textarea>
+              <span class="field-error hidden font-label text-label-sm text-light-error">Добавьте описание мероприятия</span>
             </label>
           </section>
 
-          <!-- 2. Date, Time, Location & Conditions -->
+          <!-- 2. Date, Time, Location & Capacity -->
           <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
-              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">2. Дата, место и условия участия</h2>
+              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">2. Дата, место и участники</h2>
               <label class="inline-flex items-center gap-gutter-xs cursor-pointer">
                 <input id="chk-all-day" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
                 <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Весь день</span>
@@ -287,12 +309,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
               <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Дата и время начала</span>
-                <input id="input-start-dt" type="datetime-local" value="2026-12-14T10:00" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Дата и время начала <span class="text-light-error" aria-hidden="true">*</span></span>
+                <input id="input-start-dt" type="datetime-local" required value="2026-12-14T10:00" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface">
+                <span class="field-error hidden font-label text-label-sm text-light-error">Укажите дату и время начала</span>
               </label>
               <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Дата и время окончания</span>
-                <input id="input-end-dt" type="datetime-local" value="2026-12-14T13:00" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Дата и время окончания <span class="text-light-error" aria-hidden="true">*</span></span>
+                <input id="input-end-dt" type="datetime-local" required value="2026-12-14T13:00" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface">
+                <span class="field-error hidden font-label text-label-sm text-light-error">Укажите дату и время окончания</span>
               </label>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
@@ -301,13 +325,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <input id="input-deadline" type="datetime-local" value="2026-12-16T23:59" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface">
               </label>
               <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Место проведения</span>
-                <input id="input-location" type="text" value="Лесопарк Лебяжье, вход №2" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Место проведения <span class="text-light-error" aria-hidden="true">*</span></span>
+                <input id="input-location" type="text" required value="Лесопарк Лебяжье, вход №2" class="req-field w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
+                <span class="field-error hidden font-label text-label-sm text-light-error">Укажите место проведения</span>
               </label>
             </div>
+
+            <!-- Event Capacity Settings -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-start pt-gutter-xs border-t border-light-surface-container-high">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Максимальное количество участников</span>
+                <input id="input-capacity" type="number" value="30" min="1" max="5000" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Укажите количество доступных мест на мероприятии</span>
+              </label>
+              <div class="md:pt-6">
+                <label class="inline-flex items-center gap-gutter-sm cursor-pointer bg-light-surface-container-low rounded px-gutter-md py-gutter-sm">
+                  <input id="chk-unlimited" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Без ограничения</span>
+                </label>
+              </div>
+            </div>
+
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Условия участия</span>
-              <input type="text" value="От 14 лет, удобная одежда по погоде, до 30 участников" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
+              <input type="text" value="От 14 лет, удобная одежда по погоде" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
             </label>
           </section>
 
@@ -399,19 +440,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <aside aria-label="Предварительный просмотр" class="lg:col-span-4 flex flex-col gap-gutter-md">
           <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Предварительный просмотр</h2>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCad87D3G1mh2nKcy3gJ791zPN_RTyu3XLPOX0AOmFXJy0aKnyTmx98H1NyJ3Y7TV1joQ-N1V0bF8CEOYouoFRu7zjaHidEEYn3GTOlQfcLmcjpX4-s8TxbbC5ZSN5tFeJuPfXGR7bq6IMbO3xDOa3_TTlEdhm98QY3MgeRMH-JehgQCWmVT-y2Nw8NQabOUxB_AiE7OLH9GanvSaeY-6tqjIf5eIGgH860GxXJsaEjgqxEgx0iDTNIAI4v6AE" alt="Превью задания" class="w-full h-36 object-cover">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCk4m85N2MYhiu7EAXYF_w_e5urI2HYtr87yI6oMMYEivRB71HIu16mSCXLyF5rbeNHPSgJFgVN3Xpyss6RPUFMrSjB26jIdNEKYcph2CbN2srqDSjoNrOS8hPGyeSC_9G9UT3dDLFmTzdM_2t743uIihvxF5cpfF5r-beLqnXSrnoz4wE-1ct9GN4MvolpkTQiXVvLFn5Gtdv1ISSE499K12pPxJRJn7s3F98SSsT-0Z1aG4pN1IlBrNe4D0U" alt="Превью задания" class="w-full h-36 object-cover">
             <div class="p-gutter-lg flex flex-col gap-gutter-sm">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span id="prev-cat" class="px-gutter-sm py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Экология</span>
                 <span id="prev-pts" class="font-label text-label-md text-light-primary tabular-nums shrink-0 whitespace-nowrap" data-design-text-token="label-md">+250 баллов</span>
               </div>
               <h3 id="prev-title" class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Высадка деревьев у озера Лебяжье</h3>
+              <div id="prev-work-types" class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Посадка растений</span>
+                <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Уборка территории</span>
+              </div>
               <p id="prev-desc" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
                 Посадка саженцев сосны и берёзы в лесопарковой зоне озера Лебяжье. Инвентарь и саженцы выдаются организаторами.
               </p>
               <p id="prev-meta" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">
                 14 декабря, 10:00–13:00 · Лесопарк Лебяжье, вход №2
               </p>
+              <div class="pt-gutter-xs border-t border-light-surface-container-high flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-xs font-label text-label-sm">
+                  <span id="prev-cap-text" class="text-light-on-surface tabular-nums">0 из 30 участников</span>
+                  <span id="prev-cap-free" class="text-light-secondary tabular-nums">30 свободных мест</span>
+                </div>
+                <div id="prev-cap-bar-wrap" class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div class="h-full bg-light-secondary rounded-full w-0"></div>
+                </div>
+              </div>
             </div>
           </article>
         </aside>
@@ -426,16 +480,107 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const status = document.getElementById('builder-status');
       const chkPhoto = document.getElementById('chk-photo');
       const photoPanel = document.getElementById('photo-settings-panel');
+      const inputCap = document.getElementById('input-capacity');
+      const chkUnlimited = document.getElementById('chk-unlimited');
+      const prevCapText = document.getElementById('prev-cap-text');
+      const prevCapFree = document.getElementById('prev-cap-free');
+      const prevCapBarWrap = document.getElementById('prev-cap-bar-wrap');
+
+      const workTypesByCategory = {
+        'Экология': ['Уборка территории', 'Посадка растений', 'Сбор вторсырья', 'Уход за зелёными насаждениями'],
+        'Волонтёрство': ['Уход за животными', 'Помощь приюту', 'Социальное сопровождение', 'Выдача гуманитарной помощи'],
+        'Спорт': ['Помощь на трассе', 'Регистрация участников', 'Пункт питания', 'Награждение'],
+        'Городская среда': ['Благоустройство двора', 'Покраска малых форм', 'Мониторинг инфраструктуры'],
+        'Опросы': ['Городской опрос', 'Оценка проекта благоустройства'],
+        'Культура': ['Навигация гостей', 'Помощь на мастер-классах', 'Подготовка площадки']
+      };
+
+      const catSelect = document.getElementById('input-category');
+      const selectedChipsEl = document.getElementById('selected-work-chips');
+      const availableOptionsEl = document.getElementById('available-work-options');
+      const prevWorkEl = document.getElementById('prev-work-types');
+      const workErrEl = document.getElementById('work-types-error');
+      let selectedWorkTypes = ['Посадка растений', 'Уборка территории'];
+
+      function renderWorkTypes() {
+        const options = workTypesByCategory[catSelect.value] || [];
+        selectedWorkTypes = selectedWorkTypes.filter((w) => options.includes(w));
+
+        selectedChipsEl.innerHTML = '';
+        selectedWorkTypes.forEach((wt) => {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm';
+          chip.innerHTML = '<span>' + wt + '</span><button type="button" aria-label="Убрать ' + wt + '" class="hover:opacity-80 font-bold leading-none">&times;</button>';
+          chip.querySelector('button').addEventListener('click', () => {
+            selectedWorkTypes = selectedWorkTypes.filter((x) => x !== wt);
+            renderWorkTypes();
+          });
+          selectedChipsEl.appendChild(chip);
+        });
+
+        availableOptionsEl.innerHTML = '';
+        options.filter((wt) => !selectedWorkTypes.includes(wt)).forEach((wt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-primary font-label text-label-sm';
+          btn.textContent = '+ ' + wt;
+          btn.addEventListener('click', () => {
+            selectedWorkTypes.push(wt);
+            workErrEl.classList.add('hidden');
+            renderWorkTypes();
+          });
+          availableOptionsEl.appendChild(btn);
+        });
+
+        prevWorkEl.innerHTML = '';
+        selectedWorkTypes.slice(0, 2).forEach((wt) => {
+          const tag = document.createElement('span');
+          tag.className = 'px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant';
+          tag.textContent = wt;
+          prevWorkEl.appendChild(tag);
+        });
+        if (selectedWorkTypes.length > 2) {
+          const more = document.createElement('span');
+          more.className = 'font-label text-label-sm text-light-on-surface-variant';
+          more.textContent = '+' + (selectedWorkTypes.length - 2);
+          prevWorkEl.appendChild(more);
+        }
+      }
+
+      renderWorkTypes();
 
       chkPhoto.addEventListener('change', () => {
         photoPanel.classList.toggle('hidden', !chkPhoto.checked);
       });
 
+      function updateCapacityPreview() {
+        if (chkUnlimited.checked) {
+          inputCap.disabled = true;
+          inputCap.classList.add('bg-light-surface-container-low', 'text-light-on-surface-variant');
+          prevCapText.textContent = '0 участников';
+          prevCapFree.textContent = 'Без ограничения';
+          prevCapBarWrap.classList.add('hidden');
+        } else {
+          inputCap.disabled = false;
+          inputCap.classList.remove('bg-light-surface-container-low', 'text-light-on-surface-variant');
+          const cap = Math.max(1, parseInt(inputCap.value, 10) || 30);
+          prevCapText.textContent = '0 из ' + cap + ' участников';
+          prevCapFree.textContent = cap + ' свободных мест';
+          prevCapBarWrap.classList.remove('hidden');
+        }
+      }
+
+      chkUnlimited.addEventListener('change', updateCapacityPreview);
+      inputCap.addEventListener('input', updateCapacityPreview);
+
       document.getElementById('input-title').addEventListener('input', (e) => {
-        document.getElementById('prev-title').textContent = e.target.value || 'Название задания';
+        document.getElementById('prev-title').textContent = e.target.value || 'Название мероприятия';
       });
-      document.getElementById('input-category').addEventListener('change', (e) => {
+      catSelect.addEventListener('change', (e) => {
         document.getElementById('prev-cat').textContent = e.target.value;
+        const firstDefault = (workTypesByCategory[e.target.value] || [])[0];
+        selectedWorkTypes = firstDefault ? [firstDefault] : [];
+        renderWorkTypes();
       });
       document.getElementById('input-points').addEventListener('input', (e) => {
         document.getElementById('prev-pts').textContent = '+' + (e.target.value || 0) + ' баллов';
@@ -446,11 +591,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        let hasError = false;
+        form.querySelectorAll('.req-field').forEach((field) => {
+          const errEl = field.parentElement.querySelector('.field-error');
+          const empty = !String(field.value || '').trim();
+          field.classList.toggle('border-light-error', empty);
+          field.classList.toggle('border-light-outline-variant', !empty);
+          if (errEl) errEl.classList.toggle('hidden', !empty);
+          if (empty) hasError = true;
+        });
+        if (selectedWorkTypes.length === 0) {
+          workErrEl.classList.remove('hidden');
+          hasError = true;
+        } else {
+          workErrEl.classList.add('hidden');
+        }
+        if (hasError) {
+          status.textContent = 'Проверьте обязательные поля формы.';
+          status.className = 'font-label text-label-md text-light-error';
+          status.classList.remove('hidden');
+          return;
+        }
         status.textContent = 'Заявка отправлена. Статус: Проверка по правилам.';
+        status.className = 'font-label text-label-md text-success';
         status.classList.remove('hidden');
       });
+
       document.getElementById('btn-save-draft').addEventListener('click', () => {
         status.textContent = 'Черновик сохранён.';
+        status.className = 'font-label text-label-md text-success';
         status.classList.remove('hidden');
       });
     })();

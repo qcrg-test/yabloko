@@ -1,0 +1,570 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог заданий (Desktop) — Город говорит спасибо</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Моя Казань</p>
+            <p class="font-title text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Город говорит спасибо</p>
+          </div>
+        </div>
+
+        <nav aria-label="Основная навигация" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../resident-home/ResidentHome.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Главная</a>
+          <a href="./ResidentCatalogDesktop.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary font-label text-label-lg">Задания</a>
+          <a href="../calendar-desktop/CalendarDesktop.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Календарь</a>
+          <a href="../community-feed/CommunityFeed.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Лента</a>
+          <a href="../resident-rewards/ResidentRewards.html" class="px-gutter-md py-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Награды</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../notifications-panel/NotificationsPanel.html" aria-label="Уведомления: 3 непрочитанных" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+          <span class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-tertiary text-light-on-tertiary font-label text-label-sm tabular-nums flex items-center justify-center">3</span>
+        </a>
+        <a href="../demo-account-selector/DemoAccountSelector.html" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface hover:bg-light-surface-container shrink-0 whitespace-nowrap">
+          Житель: Айгуль Сафина
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-xl max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Compact Left Sidebar Filters (3 cols) -->
+      <aside aria-label="Фильтры каталога" class="lg:col-span-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm border-b border-light-surface-container-high pb-gutter-sm">
+          <h2 class="font-title text-title-md text-light-on-surface">Фильтры</h2>
+          <button type="button" id="desk-reset" class="font-label text-label-sm text-light-primary hover:underline">Сбросить фильтры</button>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Поиск</span>
+          <input id="desk-search" type="search" placeholder="Название или место..." class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Категория</span>
+          <select id="desk-category" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
+            <option value="all" selected>Все категории</option>
+            <option value="Экология">Экология</option>
+            <option value="Волонтёрство">Волонтёрство</option>
+            <option value="Спорт">Спорт</option>
+            <option value="Городская среда">Городская среда</option>
+            <option value="Опросы">Опросы</option>
+            <option value="Культура">Культура</option>
+          </select>
+        </label>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Типы предполагаемых работ</span>
+          <div id="desk-work-options" class="flex flex-col gap-gutter-xs"></div>
+        </div>
+
+        <label class="inline-flex items-center gap-gutter-sm cursor-pointer pt-gutter-xs border-t border-light-surface-container-high">
+          <input id="desk-available" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+          <span class="font-label text-label-md text-light-on-surface">Только со свободными местами</span>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Район</span>
+          <select id="desk-district" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
+            <option value="all" selected>Все районы</option>
+            <option value="Вахитовский">Вахитовский</option>
+            <option value="Советский">Советский</option>
+            <option value="Онлайн">Онлайн</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Формат</span>
+          <select id="desk-format" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
+            <option value="all" selected>Очно и онлайн</option>
+            <option value="offline">Очно</option>
+            <option value="online">Онлайн</option>
+          </select>
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface">Дата</span>
+            <input id="desk-date" type="date" class="w-full px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface">Баллы от</span>
+            <input id="desk-points" type="number" placeholder="0" min="0" step="50" class="w-full px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface tabular-nums">
+          </label>
+        </div>
+      </aside>
+
+      <!-- Right Area: Header, Active Chips & Task Grid (9 cols) -->
+      <section aria-labelledby="desk-catalog-heading" class="lg:col-span-9 flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <h1 id="desk-catalog-heading" class="font-headline text-headline-lg text-light-on-surface">Каталог заданий</h1>
+            <span id="desk-count" class="font-label text-label-md text-light-on-surface-variant tabular-nums">5 заданий</span>
+          </div>
+          <a href="../calendar-desktop/CalendarDesktop.html" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Календарь мероприятий</a>
+        </div>
+
+        <!-- Removable Active Filter Chips -->
+        <div id="desk-active-bar" class="hidden flex-wrap items-center gap-gutter-xs">
+          <div id="desk-active-chips" class="flex flex-wrap items-center gap-gutter-xs"></div>
+          <button type="button" id="desk-reset-inline" class="font-label text-label-sm text-light-primary hover:underline">Сбросить фильтры</button>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg">
+
+          <!-- Card 1 -->
+          <article data-category="Экология" data-works="Уборка территории,Посадка растений" data-district="Вахитовский" data-format="offline" data-available="true" data-points="250" class="desk-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCk4m85N2MYhiu7EAXYF_w_e5urI2HYtr87yI6oMMYEivRB71HIu16mSCXLyF5rbeNHPSgJFgVN3Xpyss6RPUFMrSjB26jIdNEKYcph2CbN2srqDSjoNrOS8hPGyeSC_9G9UT3dDLFmTzdM_2t743uIihvxF5cpfF5r-beLqnXSrnoz4wE-1ct9GN4MvolpkTQiXVvLFn5Gtdv1ISSE499K12pPxJRJn7s3F98SSsT-0Z1aG4pN1IlBrNe4D0U" alt="Субботник в парке Горького" class="w-full h-36 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Экология</span>
+                  <span class="font-label text-label-md text-light-primary tabular-nums">+250 баллов</span>
+                </div>
+                <h2 class="font-title text-title-md text-light-on-surface">Субботник в парке Горького</h2>
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Уборка территории</span>
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Посадка растений</span>
+                </div>
+                <p class="font-label text-label-md text-light-on-surface-variant">6 декабря, 10:00 · Парк им. Горького</p>
+                <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs font-label text-label-sm">
+                    <span class="text-light-on-surface tabular-nums">18 из 30 участников</span>
+                    <span class="text-light-secondary tabular-nums">12 свободных мест</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                    <div class="h-full bg-light-secondary rounded-full w-3/5"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-surface-container-high flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">Открыта запись</span>
+              <a href="../resident-task-detail/ResidentTaskDetail.html" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Записаться</a>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article data-category="Экология" data-works="Уборка территории,Сбор вторсырья,Уход за зелёными насаждениями" data-district="Вахитовский" data-format="offline" data-available="true" data-points="300" class="desk-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJ8l_uBeq9UdFwV75XLj03Hgzs1VK_DwfaQbVxc2Visj9TFJGHTSn-GmCffaeiWKkfiFRU9EP54oON7zZ212GKp6-4IibSKzo-0PD8130dJbLN1hLZ1ah5th2oJEzb68IWl4Q1GZLt3rBr3n-1LgmsiRYkxKxIH3yx28qYxey-3DVRC6RzYZ268K9hmiXomnDr4a4YnuPY8q2nSqEes9mBl7Tiwg5TFM9HCfpT8UDYzW-P0pXGfAj-eeFg" alt="Уборка берега Казанки" class="w-full h-36 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Экология</span>
+                  <span class="font-label text-label-md text-light-primary tabular-nums">+300 баллов</span>
+                </div>
+                <h2 class="font-title text-title-md text-light-on-surface">Уборка берега Казанки</h2>
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Уборка территории</span>
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Сбор вторсырья</span>
+                  <span class="font-label text-label-sm text-light-on-surface-variant">+1</span>
+                </div>
+                <p class="font-label text-label-md text-light-on-surface-variant">7 декабря, 10:00 · Кремлёвская набережная</p>
+                <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs font-label text-label-sm">
+                    <span class="text-light-on-surface tabular-nums">24 из 30 участников</span>
+                    <span class="text-light-secondary tabular-nums">6 свободных мест</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                    <div class="h-full bg-light-secondary rounded-full w-4/5"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-surface-container-high flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm">Вы участвуете</span>
+              <a href="../resident-task-detail/ResidentTaskDetail.html" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Подробнее</a>
+            </div>
+          </article>
+
+          <!-- Card 3 (Capacity Reached -> Disabled) -->
+          <article data-category="Волонтёрство" data-works="Уход за животными,Помощь приюту" data-district="Советский" data-format="offline" data-available="false" data-points="200" class="desk-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjipVNkcvhL8OIwuul9HYzaVH1Y1KuwDj4XVcOsbYKcLclsI25cQhXoPQyQuQOx11gWBh3Sal9d4nzKffW26TLHDD2DkieMGf0h8YnII5mjN88EJpwDZmL6Al9whEyM-Z_etW6PpUcyzKuWXYZyI4qbJwJSM3yAq_T-dgO1nw1ibzK2ST7OHAWFw5pn6Bfxakuc7ENWNU1x_V_aRasFGqdzlZNGW8VNXog9EIunM2g66y6EoMVQMGo" alt="Помощь приюту для животных" class="w-full h-36 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-primary font-label text-label-sm">Волонтёрство</span>
+                  <span class="font-label text-label-md text-light-primary tabular-nums">+200 баллов</span>
+                </div>
+                <h2 class="font-title text-title-md text-light-on-surface">Помощь приюту для животных</h2>
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Уход за животными</span>
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Помощь приюту</span>
+                </div>
+                <p class="font-label text-label-md text-light-on-surface-variant">8 декабря, 12:00 · Приют «Добрый друг»</p>
+                <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs font-label text-label-sm">
+                    <span class="text-light-on-surface tabular-nums">20 из 20 участников</span>
+                    <span class="text-light-error">Все места заняты</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                    <div class="h-full bg-light-error rounded-full w-full"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-surface-container-high flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm">Все места заняты</span>
+              <button type="button" disabled class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-md cursor-not-allowed">Мест нет</button>
+            </div>
+          </article>
+
+          <!-- Card 4 (Unlimited) -->
+          <article data-category="Культура" data-works="Навигация гостей,Помощь на мастер-классах" data-district="Вахитовский" data-format="offline" data-available="true" data-points="350" class="desk-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCGT53BMCJJSJh98EKzgDGTTr88YnhckvrtWnM_F8ay-qvf1z58Sq_JX5Hxz-DoV7w9oguyUsRYjdfKTreC1CfRF54Kmt2u_ZBkhxteRCMpYJJ6hhaRfVNtaMnsNIlP2grXmxD8zvmk96W17M2AV3iSva7Wt9IbCf5ELO10RYiS51m6HyzOkdTYbQdsNcCQRTBPL5oXZQPuUxclA9q34k2D7xgfPoQng-kq3O4IOjLfZtb9VCbF" alt="Волонтёрство на городском фестивале" class="w-full h-36 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm">Культура</span>
+                  <span class="font-label text-label-md text-light-primary tabular-nums">+350 баллов</span>
+                </div>
+                <h2 class="font-title text-title-md text-light-on-surface">Волонтёрство на городском фестивале</h2>
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Навигация гостей</span>
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Помощь на мастер-классах</span>
+                </div>
+                <p class="font-label text-label-md text-light-on-surface-variant">14 декабря, 14:00 · Площадь у озера Кабан</p>
+                <p class="font-label text-label-sm text-light-on-surface tabular-nums pt-gutter-xs">24 участника</p>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-surface-container-high flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">Открыта запись</span>
+              <a href="../resident-task-detail/ResidentTaskDetail.html" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Записаться</a>
+            </div>
+          </article>
+
+          <!-- Card 5 (Online Unlimited) -->
+          <article data-category="Опросы" data-works="Городской опрос" data-district="Онлайн" data-format="online" data-available="true" data-points="50" class="desk-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm">Опросы</span>
+                <span class="font-label text-label-md text-light-primary tabular-nums">+50 баллов</span>
+              </div>
+              <h2 class="font-title text-title-md text-light-on-surface">Опрос о благоустройстве двора</h2>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Городской опрос</span>
+              </div>
+              <p class="font-label text-label-md text-light-on-surface-variant">До 20 декабря · Онлайн в сервисе</p>
+              <p class="font-label text-label-sm text-light-on-surface tabular-nums pt-gutter-xs">148 участников</p>
+            </div>
+            <div class="pt-gutter-sm border-t border-light-surface-container-high flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Доступно сейчас</span>
+              <a href="../resident-task-detail/ResidentTaskDetail.html" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Подробнее</a>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Empty Results State -->
+        <div id="desk-empty" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+          <p class="font-title text-title-md text-light-on-surface">Подходящих заданий не найдено</p>
+          <p class="font-body text-body-md text-light-on-surface-variant">Попробуйте изменить параметры поиска или сбросить выбранные фильтры.</p>
+          <button type="button" id="desk-empty-reset" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Сбросить фильтры</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const worksByCat = {
+        'all': ['Уборка территории', 'Посадка растений', 'Сбор вторсырья', 'Уход за животными', 'Навигация гостей', 'Городской опрос'],
+        'Экология': ['Уборка территории', 'Посадка растений', 'Сбор вторсырья', 'Уход за зелёными насаждениями'],
+        'Волонтёрство': ['Уход за животными', 'Помощь приюту'],
+        'Культура': ['Навигация гостей', 'Помощь на мастер-классах'],
+        'Опросы': ['Городской опрос']
+      };
+
+      const cards = document.querySelectorAll('.desk-card');
+      const searchEl = document.getElementById('desk-search');
+      const catEl = document.getElementById('desk-category');
+      const workBox = document.getElementById('desk-work-options');
+      const availEl = document.getElementById('desk-available');
+      const distEl = document.getElementById('desk-district');
+      const fmtEl = document.getElementById('desk-format');
+      const ptsEl = document.getElementById('desk-points');
+      const countEl = document.getElementById('desk-count');
+      const emptyEl = document.getElementById('desk-empty');
+      const activeBar = document.getElementById('desk-active-bar');
+      const activeChips = document.getElementById('desk-active-chips');
+
+      let selectedWorks = [];
+
+      function renderWorkCheckboxes() {
+        const list = worksByCat[catEl.value] || worksByCat['all'];
+        workBox.innerHTML = '';
+        list.forEach((wt) => {
+          const label = document.createElement('label');
+          label.className = 'inline-flex items-center gap-gutter-sm cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = selectedWorks.includes(wt);
+          chk.className = 'rounded border-light-outline-variant text-light-primary focus:ring-light-primary';
+          chk.addEventListener('change', () => {
+            selectedWorks = chk.checked ? [...selectedWorks, wt] : selectedWorks.filter((x) => x !== wt);
+            applyFilters();
+          });
+          const span = document.createElement('span');
+          span.className = 'font-body text-body-md text-light-on-surface';
+          span.textContent = wt;
+          label.appendChild(chk);
+          label.appendChild(span);
+          workBox.appendChild(label);
+        });
+      }
+
+      function renderChips() {
+        const items = [];
+        if (catEl.value !== 'all') items.push({ key: 'cat', label: catEl.value });
+        selectedWorks.forEach((w) => items.push({ key: 'w:' + w, label: w }));
+        if (availEl.checked) items.push({ key: 'avail', label: 'Есть места' });
+        if (distEl.value !== 'all') items.push({ key: 'dist', label: distEl.value });
+        if (fmtEl.value !== 'all') items.push({ key: 'fmt', label: fmtEl.value === 'online' ? 'Онлайн' : 'Очно' });
+        if (parseInt(ptsEl.value, 10) > 0) items.push({ key: 'pts', label: 'от ' + ptsEl.value + ' б.' });
+
+        activeChips.innerHTML = '';
+        items.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm';
+          btn.innerHTML = '<span>' + item.label + '</span><span>&times;</span>';
+          btn.addEventListener('click', () => {
+            if (item.key === 'cat') catEl.value = 'all';
+            else if (item.key.startsWith('w:')) selectedWorks = selectedWorks.filter((w) => w !== item.key.slice(2));
+            else if (item.key === 'avail') availEl.checked = false;
+            else if (item.key === 'dist') distEl.value = 'all';
+            else if (item.key === 'fmt') fmtEl.value = 'all';
+            else if (item.key === 'pts') ptsEl.value = '';
+            renderWorkCheckboxes();
+            applyFilters();
+          });
+          activeChips.appendChild(btn);
+        });
+        activeBar.classList.toggle('hidden', items.length === 0);
+        activeBar.classList.toggle('flex', items.length > 0);
+      }
+
+      function applyFilters() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const minPts = parseInt(ptsEl.value, 10) || 0;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          const works = (card.getAttribute('data-works') || '').split(',');
+          const dist = card.getAttribute('data-district');
+          const fmt = card.getAttribute('data-format');
+          const avail = card.getAttribute('data-available') === 'true';
+          const pts = parseInt(card.getAttribute('data-points'), 10) || 0;
+          const txt = card.textContent.toLowerCase();
+
+          const show = (catEl.value === 'all' || cat === catEl.value)
+            && (selectedWorks.length === 0 || selectedWorks.some((w) => works.includes(w)))
+            && (!availEl.checked || avail)
+            && (distEl.value === 'all' || dist === distEl.value)
+            && (fmtEl.value === 'all' || fmt === fmtEl.value)
+            && (pts >= minPts)
+            && (!q || txt.includes(q));
+
+          card.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+
+        countEl.textContent = visible + ' заданий';
+        emptyEl.classList.toggle('hidden', visible > 0);
+        renderChips();
+      }
+
+      function resetAll() {
+        searchEl.value = '';
+        catEl.value = 'all';
+        selectedWorks = [];
+        availEl.checked = false;
+        distEl.value = 'all';
+        fmtEl.value = 'all';
+        ptsEl.value = '';
+        renderWorkCheckboxes();
+        applyFilters();
+      }
+
+      catEl.addEventListener('change', () => { selectedWorks = []; renderWorkCheckboxes(); applyFilters(); });
+      [searchEl, availEl, distEl, fmtEl, ptsEl].forEach((el) => el.addEventListener('input', applyFilters));
+      document.getElementById('desk-reset').addEventListener('click', resetAll);
+      document.getElementById('desk-reset-inline').addEventListener('click', resetAll);
+      document.getElementById('desk-empty-reset').addEventListener('click', resetAll);
+
+      renderWorkCheckboxes();
+      applyFilters();
+    })();
+  </script>
+
+
+</body></html>

@@ -225,17 +225,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Top Bar -->
       <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
-        <div class="flex items-center gap-gutter-md">
-          <a href="../moderator-queue/ModeratorQueue.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-            <span data-design-text-token="label-md">Очередь модерации</span>
-          </a>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Модерация заявок</span>
           <span class="text-light-outline">/</span>
-          <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">#KZN-2048</span>
-          <span id="status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-md shrink-0 whitespace-nowrap" data-design-text-token="label-md">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
-            <span>Ожидает решения модератора</span>
-          </span>
+          <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">#KZN-2048</span>
         </div>
 
         <div class="flex items-center gap-gutter-sm">
@@ -249,65 +242,118 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </header>
 
-      <!-- Split Content Area -->
-      <main class="flex-1 p-gutter-xl max-w-[1360px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Main Content Area -->
+      <main class="flex-1 p-gutter-xl max-w-[1360px] w-full mx-auto flex flex-col gap-gutter-lg">
 
-        <!-- LEFT AREA: Original Application (5 columns) -->
-        <section aria-labelledby="app-details-heading" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
-          <div>
-            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Исходная заявка организатора</span>
-            <h1 id="app-details-heading" class="font-headline text-headline-lg text-light-on-surface mt-gutter-xs text-balance" data-design-text-token="headline-lg">
+        <!-- Subpage Navigation Row -->
+        <div class="flex items-center justify-between gap-gutter-md">
+          <a href="../moderator-queue/ModeratorQueue.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+            <span data-design-text-token="label-md">К очереди</span>
+          </a>
+
+          <!-- Settings Three-Dot Dropdown -->
+          <div class="relative">
+            <button type="button" id="btn-settings-menu" aria-label="Настройки" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+            </button>
+
+            <div id="settings-dropdown" role="menu" aria-labelledby="btn-settings-menu" class="hidden absolute right-0 mt-gutter-xs w-56 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-md py-gutter-xs z-30">
+              <button type="button" role="menuitem" id="menu-edit-event" class="w-full px-gutter-md py-gutter-sm flex items-center gap-gutter-sm text-left font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <svg class="w-4 h-4 shrink-0 text-light-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg>
+                <span>Изменить мероприятие</span>
+              </button>
+              <button type="button" role="menuitem" id="menu-trust-sample" class="w-full px-gutter-md py-gutter-sm flex items-center gap-gutter-sm text-left font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <svg class="w-4 h-4 shrink-0 text-light-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                <span>Доверять как образцу</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Page Title, Status & Metadata -->
+        <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">#KZN-2048</span>
+              <span id="status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-md shrink-0 whitespace-nowrap" data-design-text-token="label-md">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+                <span>Ожидает решения модератора</span>
+              </span>
+              <span id="dropdown-feedback" class="hidden font-label text-label-md text-light-secondary" role="status"></span>
+            </div>
+            <h1 id="app-details-heading" class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
               Уборка берега Казанки и сортировка вторсырья
             </h1>
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded p-gutter-md">
-            <div>
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Организатор</span>
-              <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">АНО «Чистая Казань»</p>
-            </div>
-            <div>
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Вознаграждение</span>
-              <p class="font-label text-label-lg text-light-primary tabular-nums" data-design-text-token="label-lg">300 баллов</p>
-            </div>
-            <div>
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Категория</span>
-              <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Экология</p>
-            </div>
-            <div>
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Сроки проведения</span>
-              <p class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">7 дек, 10:00–13:00</p>
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-gutter-xs">
-            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Описание задания</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
-              Приглашаем жителей на уборку прибрежной зоны реки Казанки от Кремлёвской дамбы до пляжа «Нижнее Заречье». Раздельный сбор пластика, стекла и металла с последующей передачей на переработку. Перчатки и мешки выдаются на месте.
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              АНО «Чистая Казань» · Экология · 7 декабря, 10:00–13:00
             </p>
           </div>
+        </div>
 
-          <div class="flex flex-col gap-gutter-xs">
-            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Критерии выполнения</h2>
-            <ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
-              <li>Сдача минимум 2 заполненных мешков раздельного сбора.</li>
-              <li>Фотографии территории до и после уборки (от 1 до 5 фото).</li>
-            </ul>
-          </div>
+        <!-- Split Content Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
 
-          <div class="flex flex-col gap-gutter-xs">
-            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Способы подтверждения</h2>
-            <div class="flex flex-wrap gap-gutter-sm">
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Фотографии</span>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Текстовый отчёт</span>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Подтверждение организатором</span>
+          <!-- LEFT AREA: Original Application (5 columns) -->
+          <section aria-labelledby="app-details-heading" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+            <div>
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Исходная заявка организатора</span>
             </div>
-          </div>
-        </section>
 
-        <!-- RIGHT AREA: Automated Verification L0 / L1 / L2 + Moderator Decision Form (7 columns) -->
-        <section aria-labelledby="verification-heading" class="lg:col-span-7 flex flex-col gap-gutter-lg">
-          <h2 id="verification-heading" class="sr-only">Результаты автоматической проверки</h2>
+            <div class="grid grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded p-gutter-md">
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Организатор</span>
+                <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">АНО «Чистая Казань»</p>
+              </div>
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Вознаграждение</span>
+                <p class="font-label text-label-lg text-light-primary tabular-nums" data-design-text-token="label-lg">300 баллов</p>
+              </div>
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Категория</span>
+                <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Экология</p>
+              </div>
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Сроки проведения</span>
+                <p class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">7 дек, 10:00–13:00</p>
+              </div>
+              <div class="col-span-2 pt-gutter-xs border-t border-light-outline-variant/50">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Типы предполагаемых работ</span>
+                <div class="flex flex-wrap gap-gutter-xs mt-gutter-xs">
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Уборка территории</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Сбор вторсырья</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Описание задания</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Приглашаем жителей на уборку прибрежной зоны реки Казанки от Кремлёвской дамбы до пляжа «Нижнее Заречье». Раздельный сбор пластика, стекла и металла с последующей передачей на переработку. Перчатки и мешки выдаются на месте.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Критерии выполнения</h2>
+              <ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+                <li>Сдача минимум 2 заполненных мешков раздельного сбора.</li>
+                <li>Фотографии территории до и после уборки (от 1 до 5 фото).</li>
+              </ul>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Способы подтверждения</h2>
+              <div class="flex flex-wrap gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Фотографии</span>
+                <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Текстовый отчёт</span>
+                <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Подтверждение организатором</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT AREA: Automated Verification L0 / L1 / L2 + Moderator Decision Form (7 columns) -->
+          <section aria-labelledby="verification-heading" class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <h2 id="verification-heading" class="sr-only">Результаты автоматической проверки</h2>
 
           <!-- System Violations & Decision Engine Explanation (Separate from Moderator Comment) -->
           <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
@@ -339,16 +385,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <button type="button" id="btn-approve" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
-                  <span data-design-text-token="label-lg">Согласовать</span>
-                </button>
-                <button type="button" id="btn-rework" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
-                  <span data-design-text-token="label-lg">Вернуть на доработку</span>
+                  <span data-design-text-token="label-lg">Принять</span>
                 </button>
                 <button type="button" id="btn-reject" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-error text-light-on-error hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change">
                   <span data-design-text-token="label-lg">Отклонить</span>
                 </button>
                 <span id="action-feedback" class="font-label text-label-md text-success hidden" role="status"></span>
               </div>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                При отклонении организатор сможет исправить заявку и отправить её повторно.
+              </p>
             </form>
           </div>
 
@@ -455,6 +501,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </article>
 
         </section>
+        </div>
 
       </main>
     </div>
@@ -465,6 +512,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const statusBadge = document.getElementById('status-badge');
       const verdict = document.getElementById('decision-verdict');
       const feedback = document.getElementById('action-feedback');
+      const settingsBtn = document.getElementById('btn-settings-menu');
+      const settingsDropdown = document.getElementById('settings-dropdown');
+      const dropdownFeedback = document.getElementById('dropdown-feedback');
 
       function setDecision(badgeText, badgeClasses, verdictText, msg) {
         statusBadge.textContent = badgeText;
@@ -478,12 +528,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         setDecision('Согласовано модератором', 'bg-success-container text-on-success-container', 'Заявка согласована и готова к публикации', 'Решение сохранено в журнале операций');
       });
 
-      document.getElementById('btn-rework').addEventListener('click', () => {
-        setDecision('Требуется доработка', 'bg-warning-container text-on-warning-container', 'Заявка возвращена организатору на доработку', 'Рекомендация отправлена организатору');
+      document.getElementById('btn-reject').addEventListener('click', () => {
+        setDecision('Отклонено модератором', 'bg-light-error-container text-light-on-error-container', 'Заявка отклонена модератором', 'Организатор сможет исправить заявку и отправить её повторно');
       });
 
-      document.getElementById('btn-reject').addEventListener('click', () => {
-        setDecision('Отклонено модератором', 'bg-light-error-container text-light-on-error-container', 'Заявка отклонена модератором', 'Решение зафиксировано');
+      settingsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !settingsDropdown.classList.contains('hidden');
+        settingsDropdown.classList.toggle('hidden', isOpen);
+        settingsBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+
+      document.getElementById('menu-edit-event').addEventListener('click', () => {
+        settingsDropdown.classList.add('hidden');
+        settingsBtn.setAttribute('aria-expanded', 'false');
+        window.location.href = '../organizer-create-task/OrganizerCreateTask.html';
+      });
+
+      document.getElementById('menu-trust-sample').addEventListener('click', () => {
+        settingsDropdown.classList.add('hidden');
+        settingsBtn.setAttribute('aria-expanded', 'false');
+        dropdownFeedback.textContent = 'Добавлено в эталонные образцы';
+        dropdownFeedback.classList.remove('hidden');
+      });
+
+      document.addEventListener('click', () => {
+        if (!settingsDropdown.classList.contains('hidden')) {
+          settingsDropdown.classList.add('hidden');
+          settingsBtn.setAttribute('aria-expanded', 'false');
+        }
       });
     })();
   </script>
