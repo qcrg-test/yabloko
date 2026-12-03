@@ -2,11 +2,7 @@
 
 ## Границы и владение
 
-| Модуль | Владелец | Контракт |
-|---|---|---|
-| HTTP, сессии, задачи, участие, баллы, награды, оболочка Svelte и миграции | Б | HTTP проверяет роль, доменный сервис проверяет владельца и переход состояния. SQLite — источник состояния. |
-| Модерация, семантика, агенты, воркер, экран модерации | А | Заявка передаётся по ID редакции. Семантика возвращает совпадения с ID доказательств, агенты — структурированные выводы и трассу. Decision Engine возвращает исход и объяснение. Commit сверяет редакцию, статус, lease и политику. |
-| Интеграция | Б | А согласует новые миграции и маршруты с Б. Модели и их инструменты не пишут в таблицы ядра. Сетевые вызовы выполняются вне транзакций. |
+Один разработчик владеет всеми модулями. HTTP проверяет роль, доменный сервис проверяет владельца и переход состояния. SQLite — источник состояния. Модели и их инструменты не пишут в таблицы ядра. Сетевые вызовы выполняются вне транзакций. Commit проверяет редакцию, статус, lease и политику.
 
 ## HTTP-контракт
 
@@ -57,7 +53,9 @@
 | GET /organizer/tasks/{id}/attendance/qr | `{token,expires_at,qr_image}`, где `qr_image` — PNG data URL |
 | POST /participations/{id}/attendance | `{step_id,token}` → Participation |
 
-Ответ `runs` содержит `version_id,status,model,agents,semantic?`. Статус принимает значения `NONE,QUEUED,RUNNING,DONE,FAILED,CANCELLED`. Семантический отчёт содержит `status,model,digest,preprocessing,threshold,settings_version,matches,selected_version_id?`. Совпадение содержит `version_id,title,score,eligible,changed_fields`. Агент возвращает `name,status,verdict?,score?,rule_id?,evidence_id?,summary?,events`. Событие фиксирует фактический вызов Go-инструмента и возвращённую ссылку `{tool,evidence_id}`. При недостаточных доказательствах заявка переходит в `HUMAN_REVIEW`. Решение модератора во время проверки отменяет её для этой редакции.
+Ответ `runs` содержит `version_id,status,task_status,model?,policy_version?,rules,history,agents,semantic?,automation?,route_reason?`. Статус запуска принимает значения `NONE,QUEUED,RUNNING,DONE,FAILED,CANCELLED`. `rules` хранит фактические проверки L0 как `{id,status,detail}`, включая пропуски после блокирующего правила. `history` содержит решения всех редакций заявки в обратном порядке записи. `automation` хранит версию настроек и переключатели с порогами L2 на момент запуска. Для старых записей без этих полей интерфейс показывает только сохранённые доказательства.
+
+Семантический отчёт содержит `status,model,digest,preprocessing,threshold,settings_version,matches,selected_version_id?`. Совпадение содержит `version_id,title,score,eligible,changed_fields`. Агент возвращает `name,status,verdict?,score?,rule_id?,evidence_id?,summary?,duration_ms?,events`. Событие фиксирует вызов Go-инструмента и возвращённую ссылку `{tool,evidence_id}`. При недостаточных доказательствах заявка переходит в `HUMAN_REVIEW`. Решение модератора во время проверки отменяет её для этой редакции.
 
 Настройки передаются как `{version,global,categories}`, где ключи `categories` — категории заявки. Глобальные настройки поддерживают `semantic_auto_enabled,semantic_approve_threshold,agent_auto_approve_enabled,agent_approve_threshold,agent_auto_reject_enabled,agent_reject_threshold,post_approval_audit_rate,semantic_top_k`. Категория переопределяет только переданные поля. PATCH содержит ожидаемую версию и полный новый объект настроек. Устаревшая версия даёт 409.
 
@@ -282,3 +280,5 @@ CREATE TABLE app_secrets (
     value BLOB NOT NULL
 );
 ```
+
+Миграция [00006_moderation_trace.sql](../internal/storage/migrations/00006_moderation_trace.sql) сохраняет фактически выполненные проверки L0, версию политики и проверки, пропущенные после блокирующего правила.

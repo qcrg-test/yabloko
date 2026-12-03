@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"strings"
 
 	"github.com/qcrg-test/yabloko/internal/moderation"
@@ -124,8 +125,16 @@ func (s Store) SubmitTask(ctx context.Context, actor Account, id, version int64)
 			return ErrConflict
 		}
 		task.Status = "SUBMITTED"
-		decision, err := s.submissionDecision(ctx, tx, task, actor.Organization)
+		decision, checks, err := s.evaluateSubmission(ctx, tx, task, actor.Organization)
 		if err != nil {
+			return err
+		}
+		raw, err := json.Marshal(checks)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO moderation_submission_trace(version_id,policy_version,checks_json)
+			VALUES (?,?,?)`, version, s.Policy.Version, string(raw)); err != nil {
 			return err
 		}
 		if decision != nil {
@@ -207,12 +216,28 @@ func (s Store) DecideTask(ctx context.Context, actor Account, id, version int64,
 }
 
 func (s Store) submissionDecision(ctx context.Context, tx *sql.Tx, task Task, organization string) (*moderation.Decision, error) {
+	decision, _, err := s.evaluateSubmission(ctx, tx, task, organization)
+	return decision, err
+}
+
+func (s Store) evaluateSubmission(ctx context.Context, tx *sql.Tx, task Task, organization string) (*moderation.Decision, []RuleCheck, error) {
+	checks := []RuleCheck{
+		{ID: "TASK_WINDOW", Status: "PASS", Detail: "Срок задания действовал при подаче"},
+		{ID: "DEMO_PERSONAL_DATA_CATEGORY", Status: "SKIPPED", Detail: "Запрет на сбор персональных данных"},
+		{ID: "DEMO_POINTS_CAP", Status: "SKIPPED", Detail: fmt.Sprintf("Баллы заявки: %d. Лимит: %d", task.Points, s.Policy.MaxPoints)},
+		{ID: "DEMO_DUPLICATE_EVENT", Status: "SKIPPED", Detail: "Поиск активного задания с тем же названием, местом и временем в организации"},
+		{ID: moderation.ProhibitedCategoryRule, Status: "SKIPPED", Detail: "Запрет публикации в указанной категории"},
+	}
 	if decision := s.Policy.HardCategoryDecision(task.Category); decision != nil {
-		return decision, nil
+		checks[1].Status, checks[1].Detail = "FAIL", decision.Reason
+		return decision, checks, nil
 	}
+	checks[1].Status = "PASS"
 	if decision := s.Policy.CheckPoints(task.Points); decision != nil {
-		return decision, nil
+		checks[2].Status = "FAIL"
+		return decision, checks, nil
 	}
+	checks[2].Status = "PASS"
 	rows, err := tx.QueryContext(ctx, `SELECT v.id, v.title, v.location
 		FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
 		JOIN users u ON u.id=t.organizer_id
@@ -220,7 +245,7 @@ func (s Store) submissionDecision(ctx context.Context, tx *sql.Tx, task Task, or
 		AND t.status IN ('SUBMITTED','VERIFYING','HUMAN_REVIEW','PUBLISHED')
 		ORDER BY v.id`, task.ID, task.StartsAt, s.Now().Unix(), organization)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer rows.Close()
 	title := normalize(task.Title)
@@ -229,13 +254,20 @@ func (s Store) submissionDecision(ctx context.Context, tx *sql.Tx, task Task, or
 		var reference int64
 		var candidateTitle, candidateLocation string
 		if err := rows.Scan(&reference, &candidateTitle, &candidateLocation); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if title == normalize(candidateTitle) && location == normalize(candidateLocation) {
-			return s.Policy.Duplicate(reference), nil
+			checks[3].Status = "FAIL"
+			checks[3].Detail = fmt.Sprintf("Найдено совпадение с редакцией #%d", reference)
+			return s.Policy.Duplicate(reference), checks, nil
 		}
 	}
-	return nil, rows.Err()
+	checks[3].Status = "PASS"
+	checks[4].Status = "PASS"
+	if s.Policy.ProhibitedCategory(task.Category) {
+		checks[4].Status = "FAIL"
+	}
+	return nil, checks, rows.Err()
 }
 
 func normalize(value string) string {

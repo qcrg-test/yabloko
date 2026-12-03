@@ -7,7 +7,7 @@ Status: agreed direction; numeric thresholds and demo policy are provisional. So
 - Responsive web prototype with three roles: resident, organizer, moderator/administrator (one role for MVP). Organizer creates tasks; moderator or automated policy publishes; resident completes; organizer or deterministic verifier confirms; points are credited and can be redeemed for a saved demo promo code.
 - Product focus: reduce human moderation of organizer applications. No LLM for resident reports, photos, attendance, surveys, points or rewards. No real PII or integrations with city systems. The MVP uses local Ollama for model inference. All assets are local.
 - Core must work with both ML components disabled. Human moderation is always available. ML supplies signals; only Go application services may commit decisions. Deterministic means same validated inputs, policy snapshot and DB state give same decision; model outputs themselves are not deterministic.
-- Use existing Figma as visual reference: https://www.figma.com/design/jDhgWjyxZFNVp0mTD8TvYt/%D0%9C%D0%BE%D1%8F-%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C---high-fidelity?node-id=1161-7813&p=f . No bespoke design system; use accessible components and mobile-first resident view. Figma contents not inspected by author of this document.
+- Use the checked-in Google Stitch export as the visual reference. The resident UI uses a mobile navigation bar, and the organizer and moderator use a shared cabinet layout. UI assets are served locally.
 
 ## 2. Stack and deployment
 

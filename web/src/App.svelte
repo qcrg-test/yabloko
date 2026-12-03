@@ -1,5 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import Shell from './Shell.svelte';
+  import ReviewPanel, { type Decision, type ReviewRun } from './ReviewPanel.svelte';
+  import Icon, { type IconName } from './Icon.svelte';
 
   type Account = { id: number; name: string; role: 'resident' | 'organizer' | 'moderator' };
   type Question = { id: string; text: string; options: { id: string; text: string }[] };
@@ -16,36 +19,17 @@
   };
   type Task = TaskInput & {
     id: number; status: string; version_id: number; reference_trusted?: boolean;
-    decision?: { reason: string; source: string; audit_pending?: boolean; rule_id?: string };
+    decision?: Decision;
   };
   type Participation = { id: number; task_id: number; status: string; report?: string; review_reason?: string;
     completed_steps: string[]; attachment_ids: number[]; attendance_phase?: string };
   type Reward = { id: number; name: string; price: number; stock: number };
-  type ReviewRun = {
-    version_id: number; status: string; model?: string;
-    semantic?: { status: string; model: string; threshold: number; selected_version_id?: number;
-      matches: { version_id: number; title: string; score: number; eligible: boolean; changed_fields: string[] }[] };
-    agents: { name: string; status: string; verdict?: string; summary?: string;
-      score?: number; rule_id?: string; events: { tool: string; evidence_id: string }[] }[];
-  };
   type Settings = { semantic_auto_enabled: boolean; semantic_approve_threshold: number;
     semantic_top_k: number; post_approval_audit_rate: number;
     agent_auto_approve_enabled: boolean; agent_approve_threshold: number;
     agent_auto_reject_enabled: boolean; agent_reject_threshold: number };
   type ReviewConfig = { version: number; global: Settings; categories: Record<string, Partial<Settings>> };
   type ReviewStats = { pending_audit: number; semantic_publications: number };
-  const changedLabels: Record<string, string> = {
-    title: 'название', description: 'условия', category: 'категория', location: 'место',
-    verification: 'подтверждение', organization: 'организация', points: 'баллы', duration: 'длительность',
-    event_day: 'тот же день',
-  };
-  const reviewLabels: Record<string, string> = {
-    NONE: 'Для этой редакции нет запуска', QUEUED: 'В очереди', RUNNING: 'Проверяется',
-    DONE: 'Рекомендации готовы', FAILED: 'Проверка не завершилась. Доступно ручное решение',
-    CANCELLED: 'Проверка отменена решением модератора',
-    APPROVE: 'Согласовать', REJECT: 'Отклонить', REVIEW: 'Проверить вручную',
-    COMPLETE: 'Вывод подтверждён инструментом', INCOMPLETE: 'Вывод не подтверждён',
-  };
   type Redemption = { id: number; price: number; code: string };
   const labels: Record<string, string> = {
     COMPLETED: 'Завершено', CANCELLED: 'Отменено', DRAFT: 'Черновик', SUBMITTED: 'На модерации', PUBLISHED: 'Опубликовано',
@@ -53,6 +37,39 @@
     CHANGES_REQUESTED: 'На доработке', REJECTED: 'Отклонено', IN_PROGRESS: 'В процессе',
     PENDING_REVIEW: 'Отчёт на проверке', REWARDED: 'Баллы начислены',
   };
+
+  const roleNav: Record<Account['role'], { id: string; label: string; icon: IconName }[]> = {
+    resident: [
+      { id: 'home', label: 'Главная', icon: 'home' },
+      { id: 'catalog', label: 'Задания', icon: 'grid' },
+      { id: 'participation', label: 'Участие', icon: 'check' },
+      { id: 'rewards', label: 'Награды', icon: 'gift' },
+    ],
+    organizer: [
+      { id: 'overview', label: 'Обзор', icon: 'home' },
+      { id: 'tasks', label: 'Мои задания', icon: 'list' },
+      { id: 'create', label: 'Создать задание', icon: 'plus' },
+      { id: 'reports', label: 'Проверка отчётов', icon: 'check' },
+    ],
+    moderator: [
+      { id: 'overview', label: 'Обзор', icon: 'home' },
+      { id: 'queue', label: 'Очередь модерации', icon: 'list' },
+      { id: 'settings', label: 'Настройки', icon: 'settings' },
+    ],
+  };
+  const pageTitles: Record<string, string> = {
+    home: 'Город говорит спасибо', catalog: 'Каталог заданий', participation: 'Моё участие',
+    rewards: 'Магазин наград', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
+    queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка заявки',
+  };
+  const pendingStatuses = ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'];
+  const dateFormat = new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow',
+  });
+  let page = $state('home');
+  let categoryFilter = $state('');
+  let catalogQuery = $state('');
+  let residentTask = $state<number>();
 
   let accounts = $state<Account[]>([]);
   let me = $state<Account>();
@@ -67,6 +84,7 @@
   let busy = $state(false);
   let reason = $state('');
   let reviewTask = $state<number>();
+  let queueFilter = $state('all');
   let reviewRun = $state<ReviewRun>();
   let reviewConfig = $state<ReviewConfig>();
   let reviewStats = $state<ReviewStats>();
@@ -96,6 +114,39 @@
   let question = $state('');
   let previousQuestions = $state<Question[]>([]);
   let options = $state('');
+
+  const taskCategories = $derived([...new Set(tasks.map((task) => task.category))]);
+  const activeReviewTask = $derived(tasks.find((task) => task.id === reviewTask));
+  const pendingTasks = $derived(tasks.filter((task) => pendingStatuses.includes(task.status)));
+  const visibleResidentTasks = $derived(tasks.filter((task) => {
+    if (page === 'home') return true;
+    if (page === 'participation') return participations.some((item) => item.task_id === task.id);
+    return (!categoryFilter || task.category === categoryFilter) &&
+      `${task.title} ${task.location} ${task.description}`.toLocaleLowerCase('ru-RU').includes(catalogQuery.trim().toLocaleLowerCase('ru-RU'));
+  }).slice(0, page === 'home' ? 3 : undefined));
+
+  function initialPage(role?: Account['role']) {
+    return role === 'resident' ? (qrLink ? 'catalog' : 'home') : 'overview';
+  }
+
+  function navigate(next: string) {
+    page = next;
+    if (next !== 'review') { reviewTask = undefined; reviewRun = undefined; }
+    error = '';
+    if (next === 'settings' && !reviewConfig) {
+      void run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function openReview(task: Task) {
+    void run(async () => {
+      reviewTask = task.id;
+      reviewRun = undefined;
+      reason = '';
+      navigate('review');
+    });
+  }
 
   function locationHash() { return window.location.hash.slice(1); }
 
@@ -154,6 +205,8 @@
     void run(async () => {
       accounts = await api('/demo/accounts');
       me = await api<Account>('/me').catch(() => undefined);
+      page = initialPage(me?.role);
+      if (qrLink) residentTask = qrLink.task;
     });
   });
 
@@ -165,7 +218,10 @@
 
   function selectAccount(user_id: number) {
     void run(async () => {
-      me = await api('/session', 'POST', { user_id });
+      me = await api<Account>('/session', 'POST', { user_id });
+      page = initialPage(me.role);
+      categoryFilter = catalogQuery = '';
+      residentTask = qrLink?.task;
       selected = undefined;
       reviewTask = undefined;
       reviewRun = undefined;
@@ -222,6 +278,7 @@
 
   function edit(task: Task) {
     editing = task.id;
+    navigate('create');
     ({ title, description, location, category, points } = task);
     start = localInput(new Date(task.starts_at * 1000));
     end = localInput(new Date(task.ends_at * 1000));
@@ -263,6 +320,7 @@
     previousQuestions = [];
     photoRequired = false;
     minMinutes = 1;
+    navigate('tasks');
   }
 
   function loadOverride() {
@@ -299,23 +357,54 @@
   }
 </script>
 
-<header>
-  <h1>Город говорит спасибо</h1>
-  <nav aria-label="Демонстрационные аккаунты">
-    {#each accounts as account (account.id)}
-      <button onclick={() => selectAccount(account.id)} aria-pressed={account.id === me?.id} disabled={busy}>{account.name}</button>
-    {/each}
-  </nav>
-</header>
+{#snippet accountsMenu()}
+  {#if accounts.length}
+    <label class="account-switch">
+      <span>Демо-аккаунт</span>
+      <select aria-label="Демонстрационный аккаунт" value={me?.id ?? ''} disabled={busy}
+        onchange={(e) => selectAccount(Number(e.currentTarget.value))}>
+        {#if !me}<option value="" disabled>Выбрать аккаунт</option>{/if}
+        {#each accounts as account (account.id)}<option value={account.id}>{account.name}</option>{/each}
+      </select>
+    </label>
+  {/if}
+{/snippet}
 
-<main>
+<Shell role={me?.role} {page} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if !me}
-    <p>Выберите демонстрационный аккаунт.</p>
+    <section class="hero">
+      <h1>Город говорит спасибо</h1>
+      <p>Участвуйте в городских делах, подтверждайте свой вклад и получайте награды.</p>
+    </section>
+    <div class="card-grid">
+      {#each accounts as account (account.id)}
+        <article>
+          <h2>{account.name}</h2>
+          <button class="primary" onclick={() => selectAccount(account.id)} disabled={busy}>Войти</button>
+        </article>
+      {/each}
+    </div>
   {:else if me.role === 'organizer'}
+    <div class="page-heading">
+      <div><h1>{page === 'overview' ? 'Кабинет организатора' : editing && page === 'create' ? 'Редактирование задания' : pageTitles[page]}</h1>
+        {#if page === 'overview'}<p>{me.name} · задания и отчёты</p>{/if}
+      </div>
+      {#if page === 'overview' || page === 'tasks'}
+        <button class="primary" onclick={() => navigate('create')}>Создать задание</button>
+      {/if}
+    </div>
+    {#if page === 'overview'}
+      <div class="stats">
+        <div class="card stat"><strong>{tasks.length}</strong><span>Заданий</span></div>
+        <div class="card stat"><strong>{tasks.filter((task) => task.status === 'PUBLISHED').length}</strong><span>Опубликовано</span></div>
+        <div class="card stat"><strong>{pendingTasks.length}</strong><span>На модерации</span></div>
+        <div class="card stat"><strong>{tasks.filter((task) => task.status === 'CHANGES_REQUESTED').length}</strong><span>Требуют доработки</span></div>
+      </div>
+    {/if}
+    {#if page === 'create'}
     <section>
-      <h2>{editing ? 'Редактирование задания' : 'Новое задание'}</h2>
-      <form onsubmit={(e) => { e.preventDefault(); void run(saveTask); }}>
+      <form class="editor" onsubmit={(e) => { e.preventDefault(); void run(saveTask); }}>
         <label>Название <input bind:value={title} required /></label>
         <label>Условия <textarea bind:value={description} required></textarea></label>
         <label>Место <input bind:value={location} required /></label>
@@ -348,23 +437,28 @@
           <label>Вопрос <input bind:value={question} required /></label>
           <label>Варианты ответа, по одному на строку <textarea bind:value={options} required></textarea></label>
         {/if}
-        <button disabled={busy}>Сохранить</button>
-        {#if editing}<button type="button" onclick={() => { editing = undefined; }}>Выйти из редактирования</button>{/if}
+        <div class="actions">
+          <button class="primary" disabled={busy}>Сохранить</button>
+          {#if editing}<button type="button" onclick={() => { editing = undefined; navigate('tasks'); }}>Выйти из редактирования</button>{/if}
+        </div>
       </form>
     </section>
-    <section>
-      <h2>Мои задания</h2>
-      {#each tasks.filter((task) => task.status !== 'COMPLETED') as task (task.id)}
+    {:else if page === 'overview' || page === 'tasks'}
+    <section class="stack">
+      {#if page === 'overview'}<h2>Мои задания</h2>{/if}
+      {#each tasks as task (task.id)}
         <article>
-          <h3>{task.title}</h3>
-          <p>{labels[task.status] ?? task.status}{task.decision ? ` · ${task.decision.reason}` : ''}</p>
+          <div class="card-top"><h3>{task.title}</h3><span class="badge">{labels[task.status] ?? task.status}</span></div>
+          <p class="metadata"><Icon name="pin" size={16} />{task.location} · {task.points} баллов</p>
+          {#if task.decision}<p class="subtle">{task.decision.reason}</p>{/if}
+          <div class="actions card-actions">
           {#if ['DRAFT', 'CHANGES_REQUESTED', 'REJECTED'].includes(task.status)}
             <button onclick={() => edit(task)} disabled={busy}>Редактировать</button>
           {/if}
           {#if task.status === 'DRAFT'}
             <button onclick={() => run(() => api(`/tasks/${task.id}/submit`, 'POST', { version_id: task.version_id }))} disabled={busy}>Отправить на модерацию</button>
           {:else if task.status === 'PUBLISHED'}
-            <button onclick={() => run(async () => { selected = task.id; reason = ''; })} disabled={busy}>Открыть отчёты</button>
+            <button onclick={() => run(async () => { selected = task.id; reason = ''; navigate('reports'); })} disabled={busy}>Открыть отчёты</button>
             {#if task.steps.some((step) => step.type === 'code')}
               <button onclick={() => run(async () => { codes[task.id] = await api(`/organizer/tasks/${task.id}/codes`, 'POST'); })}
                 disabled={busy}>Выдать одноразовый код</button>
@@ -383,12 +477,31 @@
               {/if}
             {/if}
           {/if}
+          </div>
         </article>
+      {:else}
+        <p class="inset">Вы ещё не создали заданий.</p>
       {/each}
     </section>
+    {/if}
+    {#if page === 'reports'}
+      <label>Задание
+        <select value={selected ?? ''} onchange={(e) => {
+          const id = Number(e.currentTarget.value);
+          void run(async () => { selected = id || undefined; reason = ''; });
+        }}>
+          <option value="">Выберите задание</option>
+          {#each tasks.filter((task) => ['PUBLISHED', 'COMPLETED', 'CANCELLED'].includes(task.status)) as task (task.id)}
+            <option value={task.id}>{task.title}</option>
+          {/each}
+        </select>
+      </label>
     {#if selected}
-      <section>
+      <section class="stack">
         <h2>Отчёты по заданию</h2>
+        {#if participations.some((item) => item.status === 'PENDING_REVIEW')}
+          <label>Комментарий к решению <textarea bind:value={reason}></textarea></label>
+        {/if}
         {#each participations as item (item.id)}
           <article>
             <p>{item.report ?? 'Отчёт пока отсутствует'}</p>
@@ -405,22 +518,27 @@
         {:else}
           <p>Пока нет участников.</p>
         {/each}
-        {#if participations.some((item) => item.status === 'PENDING_REVIEW')}
-          <label>Комментарий к решению <textarea bind:value={reason}></textarea></label>
-        {/if}
       </section>
     {/if}
+    {/if}
   {:else if me.role === 'moderator'}
-    <section>
-      <h2>Модерация заявок</h2>
-      {#if reviewStats}
-        <p>Автопубликации: {reviewStats.semantic_publications} · Ожидают аудита: {reviewStats.pending_audit}</p>
-      {/if}
-      <button onclick={() => run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); })} disabled={busy}>
-        Настройки семантической проверки
-      </button>
+    <div class="page-heading">
+      <div><h1>{page === 'overview' ? 'Кабинет модератора' : pageTitles[page]}</h1>
+        {#if page === 'overview'}<p>{me.name} · решения по заявкам организаторов</p>{/if}
+      </div>
+      {#if page === 'overview'}<button class="primary" onclick={() => navigate('queue')}>Открыть очередь</button>{/if}
+    </div>
+    {#if page === 'overview'}
+      <div class="stats">
+        <div class="card stat"><strong>{pendingTasks.length}</strong><span>В очереди</span></div>
+        <div class="card stat"><strong>{reviewStats?.semantic_publications ?? 0}</strong><span>Автопубликации L1</span></div>
+        <div class="card stat"><strong>{reviewStats?.pending_audit ?? 0}</strong><span>Ожидают аудита</span></div>
+      </div>
+    {/if}
+    <section class="stack">
+      {#if page === 'settings'}
       {#if reviewConfig}
-        <form onsubmit={(e) => { e.preventDefault(); void run(saveReviewConfig); }}>
+        <form class="editor" onsubmit={(e) => { e.preventDefault(); void run(saveReviewConfig); }}>
           <label><span><input type="checkbox" bind:checked={reviewConfig.global.semantic_auto_enabled} /> Автопубликация</span></label>
           <label>Порог сходства <input type="number" min="0" max="1" step="0.001" bind:value={reviewConfig.global.semantic_approve_threshold} required /></label>
           <label><span><input type="checkbox" bind:checked={reviewConfig.global.agent_auto_approve_enabled} /> Автосогласование по рекомендациям агентов</span></label>
@@ -436,101 +554,136 @@
               <option value="default">Общая настройка</option><option value="true">Включена</option><option value="false">Выключена</option>
             </select>
           </label>
-          <button disabled={busy}>Сохранить настройки</button>
+          <button class="primary" disabled={busy}>Сохранить настройки</button>
         </form>
-      {/if}
-      <label>Причина решения <textarea bind:value={reason}></textarea></label>
-      {#each tasks.filter((task) => task.status !== 'COMPLETED') as task (task.id)}
-        <article>
-          <h3>{task.title}</h3>
-          <p>{task.description}</p>
-          <p>{task.location} · {task.points} баллов · {labels[task.status] ?? task.status}</p>
-          {#if task.decision}<p>{task.decision.reason}</p>{/if}
-          <button onclick={() => run(async () => { reviewTask = task.id; reviewRun = undefined; })}
-            disabled={busy}>Проверка ИИ</button>
-          {#if reviewTask === task.id && reviewRun?.version_id === task.version_id}
-            <p>{reviewLabels[reviewRun.status] ?? reviewRun.status}{reviewRun.model ? ` · ${reviewRun.model}` : ''}</p>
-            {#if reviewRun.semantic}
-              <h4>Семантический поиск</h4>
-              <p>{reviewRun.semantic.model} · Порог {reviewRun.semantic.threshold.toFixed(3)}</p>
-              {#if reviewRun.semantic.status === 'UNAVAILABLE'}<p>Поиск недоступен.</p>{/if}
-              <ul>
-                {#each reviewRun.semantic.matches as match (match.version_id)}
-                  <li>{match.title} · {match.score.toFixed(3)}
-                    {#if match.version_id === reviewRun.semantic.selected_version_id} · Доверенный образец для публикации
-                    {:else if match.changed_fields.length} · Отличия: {match.changed_fields.map((field) => changedLabels[field] ?? field).join(', ')}
-                    {/if}
-                  </li>
-                {:else}
-                  {#if reviewRun.semantic.status === 'SEARCHED'}<li>Доверенные образцы отсутствуют.</li>{/if}
-                {/each}
-              </ul>
-            {/if}
-            {#each reviewRun.agents as specialist (specialist.name)}
-              <h4>{specialist.name === 'policy' ? 'Проверка правил' : 'Проверка рисков'}</h4>
-              <p>{reviewLabels[specialist.verdict ?? specialist.status]}
-                {#if specialist.score !== undefined} · Сила доказательств: {specialist.score.toFixed(2)}{/if}
-                {#if specialist.rule_id} · <code>{specialist.rule_id}</code>{/if}
-              </p>
-              {#if specialist.summary}<p>{specialist.summary}</p>{/if}
-              {#if specialist.events.length}
-                <ul>
-                  {#each specialist.events as event}
-                    <li><code>{event.tool}</code> · <code>{event.evidence_id}</code></li>
-                  {/each}
-                </ul>
-              {/if}
-            {/each}
-          {/if}
-          {#if task.status === 'PUBLISHED'}
-            <button disabled={busy || !reason.trim()} onclick={() => run(() => api(`/moderation/tasks/${task.id}/cancel`, 'POST',
-              { version_id: task.version_id, reason }))}>Отменить публикацию</button>
-          {/if}
-          {#if task.decision?.audit_pending}
-            <button disabled={busy || !reason.trim()} onclick={() => run(() => api(`/moderation/tasks/${task.id}/audit`, 'POST',
-              { version_id: task.version_id, reason }))}>Подтвердить аудит</button>
-          {/if}
-          {#if task.status === 'PUBLISHED' && task.decision?.source === 'HUMAN'}
-            <button disabled={busy} onclick={() => trust(task)}>{task.reference_trusted ? 'Отозвать доверие' : 'Доверять как образцу'}</button>
-          {/if}
-          {#if ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'].includes(task.status)}
-            {#each [['approve', 'Опубликовать'], ['return', 'Вернуть'], ['reject', 'Отклонить']].filter(([action]) => action !== 'approve' || task.decision?.rule_id !== 'DEMO_PROHIBITED_CATEGORY') as [action, label]}
-              <button onclick={() => run(() => api(`/moderation/tasks/${task.id}/decision`, 'POST',
-                { action, reason, version_id: task.version_id }))} disabled={busy || !reason.trim()}>{label}</button>
-            {/each}
-          {/if}
-        </article>
       {:else}
-        <p>Пока нет заявок.</p>
-      {/each}
-      {#if tasks.some((task) => task.status === 'COMPLETED')}
-        <details>
-          <summary>Исторические образцы</summary>
-          {#each tasks.filter((task) => task.status === 'COMPLETED') as task (task.id)}
-            <p>{task.title} · {task.decision?.reason}
-              {#if task.decision?.source === 'HUMAN'}
-                <button disabled={busy} onclick={() => trust(task)}>{task.reference_trusted ? 'Отозвать доверие' : 'Доверять как образцу'}</button>
-              {/if}
-            </p>
-          {/each}
-        </details>
+        <button onclick={() => run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); })} disabled={busy}>Загрузить настройки</button>
+      {/if}
+      {:else if page === 'review' && activeReviewTask}
+        {@const task = activeReviewTask}
+        <div class="actions"><button onclick={() => navigate('queue')}>К очереди</button></div>
+        <div class="review-layout">
+          <div class="stack">
+            <article>
+              <span class="badge">{task.category}</span>
+              <h2>{task.title}</h2>
+              <p>{task.description}</p>
+              <p class="metadata"><Icon name="pin" size={16} />{task.location}</p>
+              <p>{dateFormat.format(task.starts_at * 1000)} — {dateFormat.format(task.ends_at * 1000)}</p>
+              <p class="points">+{task.points} баллов</p>
+              <h3>Подтверждение участия</h3>
+              <ol>{#each task.steps as step (step.id)}<li>{methodNames[step.type]}{step.photo_required ? ' с обязательным фото' : ''}</li>{/each}</ol>
+            </article>
+            {#if pendingStatuses.includes(task.status) || task.status === 'PUBLISHED'}
+              <article>
+                <h3>Решение модератора</h3>
+                <label>Причина решения <textarea bind:value={reason}></textarea></label>
+                <div class="actions">
+                  {#if pendingStatuses.includes(task.status)}
+                    {#each [['approve', 'Опубликовать'], ['return', 'Вернуть'], ['reject', 'Отклонить']].filter(([action]) => action !== 'approve' || task.decision?.rule_id !== 'DEMO_PROHIBITED_CATEGORY') as [action, label]}
+                      <button class:primary={action === 'approve'} onclick={() => run(() => api(`/moderation/tasks/${task.id}/decision`, 'POST',
+                        { action, reason, version_id: task.version_id }))} disabled={busy || !reason.trim()}>{label}</button>
+                    {/each}
+                  {:else}
+                    {#if task.decision?.audit_pending}
+                      <button disabled={busy || !reason.trim()} onclick={() => run(() => api(`/moderation/tasks/${task.id}/audit`, 'POST',
+                        { version_id: task.version_id, reason }))}>Подтвердить аудит</button>
+                    {/if}
+                    <button disabled={busy || !reason.trim()} onclick={() => run(() => api(`/moderation/tasks/${task.id}/cancel`, 'POST',
+                      { version_id: task.version_id, reason }))}>Отменить публикацию</button>
+                  {/if}
+                </div>
+              </article>
+            {/if}
+            {#if ['PUBLISHED', 'COMPLETED'].includes(task.status) && task.decision?.source === 'HUMAN'}
+              <div><button disabled={busy} onclick={() => trust(task)}>{task.reference_trusted ? 'Отозвать доверие' : 'Доверять как образцу'}</button></div>
+            {/if}
+          </div>
+          {#if reviewRun?.version_id === task.version_id}
+            <ReviewPanel run={reviewRun} stateLabel={labels[reviewRun.task_status] ?? reviewRun.task_status} />
+          {:else}
+            <p class="inset">Загружаем результаты проверки.</p>
+          {/if}
+        </div>
+      {:else}
+        {#if page === 'overview'}<h2>Заявки организаторов</h2>{/if}
+        {#if page === 'queue'}
+          <div class="chips" aria-label="Фильтр очереди">
+            {#each [['all', 'Все текущие'], ['pending', 'На проверке'], ['published', 'Опубликованы'], ['history', 'Исторические']] as [filter, label]}
+              <button aria-pressed={queueFilter === filter} onclick={() => { queueFilter = filter; }}>{label}</button>
+            {/each}
+          </div>
+        {/if}
+        {#each (page === 'overview' ? tasks.filter((task) => task.status !== 'COMPLETED').slice(0, 5) : tasks.filter((task) =>
+          queueFilter === 'pending' ? pendingStatuses.includes(task.status)
+          : queueFilter === 'published' ? task.status === 'PUBLISHED'
+          : queueFilter === 'history' ? task.status === 'COMPLETED'
+          : task.status !== 'COMPLETED')) as task (task.id)}
+          <article class="queue-item">
+            <div>
+              <h3>{task.title}</h3>
+              <p class="metadata">{task.category} · {task.location} · {task.points} баллов</p>
+              {#if task.decision}<p class="subtle">{task.decision.reason}</p>{/if}
+            </div>
+            <div class="actions">
+              <span class="badge {pendingStatuses.includes(task.status) ? 'warning' : task.status === 'PUBLISHED' ? 'success' : ''}">{labels[task.status] ?? task.status}</span>
+              <button onclick={() => openReview(task)} disabled={busy}>Проверка ИИ</button>
+            </div>
+          </article>
+        {:else}
+          <p class="inset">Заявок в этой категории статусов пока нет.</p>
+        {/each}
       {/if}
     </section>
   {:else}
+    {#if page === 'home'}
+      <section class="hero">
+        <h1>Добрые дела меняют город</h1>
+        <p>Выберите задание, помогите городу и получите баллы за подтверждённое участие.</p>
+        <button onclick={() => navigate('catalog')}>Найти задание</button>
+      </section>
+    {:else}
+      <div class="page-heading"><h1>{pageTitles[page]}</h1>
+        {#if page === 'rewards'}<span class="badge teal">Баланс · {balance} баллов</span>{/if}
+      </div>
+    {/if}
+    {#if page === 'catalog' || page === 'home' || page === 'participation'}
     <section>
-      <h2>Задания</h2>
-      {#each tasks as task (task.id)}
+      {#if page === 'home'}<h2>Доступные задания</h2>{/if}
+      {#if page === 'catalog'}
+        <label>Поиск заданий <input type="search" bind:value={catalogQuery} placeholder="Название, место или описание" /></label>
+        {#if taskCategories.length}
+          <div class="chips" aria-label="Категории заданий">
+            <button aria-pressed={categoryFilter === ''} onclick={() => { categoryFilter = ''; }}>Все</button>
+            {#each taskCategories as kind (kind)}
+              <button aria-pressed={categoryFilter === kind} onclick={() => { categoryFilter = kind; }}>{kind}</button>
+            {/each}
+          </div>
+        {/if}
+      {/if}
+      <div class="card-grid">
+      {#each visibleResidentTasks as task (task.id)}
         {@const participation = participations.find((item) => item.task_id === task.id)}
-        <article>
+        <article class="task-card">
+          <div class="card-body">
+          <div class="card-top"><span class="badge teal">{task.category}</span><span class="points">+{task.points} баллов</span></div>
           <h3>{task.title}</h3>
           <p>{task.description}</p>
-          <p>{task.location} · {task.points} баллов</p>
+          <p class="metadata"><Icon name="pin" size={16} />{dateFormat.format(task.starts_at * 1000)} · {task.location}</p>
+          <p class="metadata">Подтверждение · {task.steps.map((step) => methodNames[step.type]).join(' → ')}</p>
+          <div class="card-actions">
           {#if !participation}
-            <button onclick={() => run(() => api(`/tasks/${task.id}/participations`, 'POST'))} disabled={busy}>Участвовать</button>
+            <button class="primary" onclick={() => run(async () => {
+              await api(`/tasks/${task.id}/participations`, 'POST');
+              residentTask = task.id;
+              navigate('participation');
+            })} disabled={busy}>Участвовать</button>
           {:else}
-            <p>{labels[participation.status] ?? participation.status}</p>
+            <span class="badge {participation.status === 'REWARDED' ? 'success' : ''}">{labels[participation.status] ?? participation.status}</span>
             {#if participation.review_reason}<p>{participation.review_reason}</p>{/if}
-            {#if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status)}
+            {#if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && residentTask !== task.id}
+              <button onclick={() => { residentTask = task.id; if (page === 'home') navigate('participation'); }}>Продолжить</button>
+            {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status)}
               {@const step = task.steps.find((candidate) => !participation.completed_steps.includes(candidate.id))}
               {#if step?.type === 'report'}
                 <label>Отчёт <textarea bind:value={reports[participation.id]}></textarea></label>
@@ -586,39 +739,31 @@
               {/if}
             {/if}
           {/if}
+          </div>
+          </div>
         </article>
       {:else}
-        <p>Пока нет опубликованных заданий.</p>
+        <p class="inset">{page === 'participation' ? 'У вас пока нет участий.' : 'Подходящих заданий пока нет.'}</p>
       {/each}
+      </div>
     </section>
+    {:else if page === 'rewards'}
     <section>
-      <h2>Награды</h2>
-      <p>Баланс: <strong>{balance}</strong></p>
+      <div class="card-grid">
       {#each rewards as reward (reward.id)}
         <article>
+          <div class="card-top"><Icon name="gift" size={25} /><span class="points">{reward.price} баллов</span></div>
           <h3>{reward.name}</h3>
-          <p>{reward.price} баллов{reward.stock === 0 ? ' · закончились' : ''}</p>
-          <button onclick={() => run(() => redeem(reward))} disabled={busy || reward.stock === 0 || balance < reward.price}>Получить промокод</button>
+          {#if reward.stock === 0}<p class="subtle">Закончились</p>{/if}
+          <button class="primary" onclick={() => run(() => redeem(reward))} disabled={busy || reward.stock === 0 || balance < reward.price}>Получить промокод</button>
         </article>
       {/each}
+      </div>
       {#if redemptions.length}
         <h3>Мои промокоды</h3>
         <ul>{#each redemptions as item (item.id)}<li><code>{item.code}</code></li>{/each}</ul>
       {/if}
     </section>
+    {/if}
   {/if}
-</main>
-
-<style>
-  :global(body) { margin: 0; color: #17241b; background: #f3f5f0; font: 1rem/1.5 system-ui, sans-serif; }
-  header, main { max-width: 62rem; margin-inline: auto; padding: 1rem; }
-  h1, h2, h3 { line-height: 1.2; margin-block: 0 0.65rem; }
-  section { margin-block: 1rem 2rem; }
-  article, form { padding: 1rem; background: white; border: 1px solid #d5ded6; border-radius: 0.5rem; margin-block: 0.65rem; }
-  label { display: grid; gap: 0.25rem; max-width: 40rem; margin-block: 0.6rem; }
-  input, textarea, select, button { font: inherit; padding: 0.5rem; border: 1px solid #647c6b; border-radius: 0.35rem; }
-  button { background: white; color: inherit; margin: 0.15rem; cursor: pointer; }
-  button[aria-pressed='true'], button:not(:disabled):hover { background: #20553b; color: white; }
-  button:disabled { cursor: default; opacity: 0.55; }
-  .error { color: #861d1d; font-weight: 600; }
-</style>
+</Shell>

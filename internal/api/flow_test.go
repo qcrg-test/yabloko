@@ -94,6 +94,15 @@ func TestOfflineScenario(t *testing.T) {
 		t.Fatalf("points decision: %+v", capped)
 	}
 	call(resident, "GET", cappedURL, nil, 404, nil)
+	var trace core.ReviewRun
+	traceURL := fmt.Sprintf("/moderation/tasks/%d/runs", capped.ID)
+	call(organizer, "GET", traceURL, nil, 403, nil)
+	call(moderator, "GET", traceURL, nil, 200, &trace)
+	if len(trace.Rules) != 5 || trace.Rules[2].Status != "FAIL" || trace.Rules[3].Status != "SKIPPED" ||
+		len(trace.History) != 1 || trace.History[0].RuleID != "DEMO_POINTS_CAP" || trace.PolicyVersion != policy.Version {
+		t.Fatalf("unexpected L0 trace: %+v", trace)
+	}
+
 	var rejected core.Task
 	call(organizer, "POST", "/tasks", core.TaskInput{Title: "Объективный запрет", Description: "Проверка демонстрационной политики",
 		Category: "Сбор персональных данных", Location: "Казань", Points: 25, StartsAt: now.Add(-time.Hour).Unix(),

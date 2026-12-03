@@ -20,26 +20,42 @@ const reviewLease = reviewTimeout + 15*time.Second
 type reviewJob struct {
 	id              int64
 	settingsVersion int64
+	settings        moderation.Settings
 	token           string
 	input           moderation.ReviewInput
 }
 
 type ReviewRun struct {
-	VersionID int64  `json:"version_id"`
-	Status    string `json:"status"`
+	VersionID     int64            `json:"version_id"`
+	Status        string           `json:"status"`
+	TaskStatus    string           `json:"task_status"`
+	PolicyVersion string           `json:"policy_version,omitempty"`
+	Rules         []RuleCheck      `json:"rules"`
+	History       []DecisionRecord `json:"history"`
 	moderation.ReviewResult
 }
 
-func (s Store) ReviewRun(ctx context.Context, taskID int64) (ReviewRun, error) {
-	var run ReviewRun
-	var raw string
-	err := s.DB.QueryRowContext(ctx, `SELECT t.current_version_id,COALESCE(j.status,'NONE'),
-		COALESCE(j.result_json,'{}') FROM tasks t LEFT JOIN verification_jobs j ON j.version_id=t.current_version_id
-		WHERE t.id=? AND t.status<>'DRAFT'`, taskID).Scan(&run.VersionID, &run.Status, &raw)
-	if err != nil {
-		return run, missing(err)
-	}
-	err = json.Unmarshal([]byte(raw), &run.ReviewResult)
+func (s Store) ReviewRun(ctx context.Context, taskID int64) (run ReviewRun, err error) {
+	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		var raw, rules string
+		err := tx.QueryRowContext(ctx, `SELECT t.current_version_id,t.status,COALESCE(j.status,'NONE'),
+			COALESCE(j.result_json,'{}'),COALESCE(x.policy_version,''),COALESCE(x.checks_json,'[]')
+			FROM tasks t LEFT JOIN verification_jobs j ON j.version_id=t.current_version_id
+			LEFT JOIN moderation_submission_trace x ON x.version_id=t.current_version_id
+			WHERE t.id=? AND t.status<>'DRAFT'`, taskID).
+			Scan(&run.VersionID, &run.TaskStatus, &run.Status, &raw, &run.PolicyVersion, &rules)
+		if err != nil {
+			return missing(err)
+		}
+		if err := json.Unmarshal([]byte(raw), &run.ReviewResult); err != nil {
+			return err
+		}
+		if err := json.Unmarshal([]byte(rules), &run.Rules); err != nil {
+			return err
+		}
+		run.History, err = decisionHistory(ctx, tx, taskID)
+		return err
+	})
 	if run.Agents == nil {
 		run.Agents = []moderation.SpecialistResult{}
 	}
@@ -162,6 +178,7 @@ func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
 			return err
 		}
 		job.settingsVersion = config.Version
+		job.settings = config.Effective(job.input.Category)
 		if s.Policy.ProhibitedCategory(job.input.Category) {
 			job.input.ProhibitedRule = moderation.ProhibitedCategoryRule
 		}
@@ -182,19 +199,20 @@ func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
 }
 
 func (s Store) finishReview(ctx context.Context, job reviewJob, result moderation.ReviewResult, failed bool) error {
-	raw, err := json.Marshal(result)
-	if err != nil {
-		return err
-	}
 	status := "DONE"
 	if failed {
 		status = "FAILED"
 	}
+	result.Automation = &moderation.AutomationSnapshot{
+		SettingsVersion: job.settingsVersion,
+		ApproveEnabled:  job.settings.AgentApproveEnabled, ApproveThreshold: job.settings.AgentApproveThreshold,
+		RejectEnabled: job.settings.AgentRejectEnabled, RejectThreshold: job.settings.AgentRejectThreshold,
+	}
 	return s.transaction(ctx, func(tx *sql.Tx) error {
-		update, err := tx.ExecContext(ctx, `UPDATE verification_jobs SET status=?,model=?,result_json=?,lease_until=NULL,claim_token=NULL
+		update, err := tx.ExecContext(ctx, `UPDATE verification_jobs SET status=?,model=?,lease_until=NULL,claim_token=NULL
 			WHERE id=? AND status='RUNNING' AND claim_token=? AND lease_until>?
 			AND EXISTS (SELECT 1 FROM tasks WHERE current_version_id=? AND status='VERIFYING')`,
-			status, result.Model, string(raw), job.id, job.token, s.Now().Unix(), job.input.VersionID)
+			status, result.Model, job.id, job.token, s.Now().Unix(), job.input.VersionID)
 		if err != nil {
 			return err
 		}
@@ -203,11 +221,20 @@ func (s Store) finishReview(ctx context.Context, job reviewJob, result moderatio
 			return err
 		}
 		outcome := "HUMAN_REVIEW"
-		if !failed {
-			outcome, err = s.commitAgentDecision(ctx, tx, job, result)
+		if failed {
+			result.RouteReason = "Автоматическая проверка недоступна или проверка агентов не подтверждена инструментами."
+		} else {
+			outcome, err = s.commitAgentDecision(ctx, tx, job, &result)
 			if err != nil {
 				return err
 			}
+		}
+		raw, err := json.Marshal(result)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, "UPDATE verification_jobs SET result_json=? WHERE id=?", string(raw), job.id); err != nil {
+			return err
 		}
 		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status=? WHERE current_version_id=?", outcome, job.input.VersionID)
 		return err

@@ -67,6 +67,8 @@ func (r *Reviewer) Review(ctx context.Context, input moderation.ReviewInput) (mo
 				"location": input.Location, "method": input.Method, "prohibited_rule": input.ProhibitedRule}},
 	}
 	var mu sync.Mutex
+	started := make(map[string]time.Time, len(roles))
+	finished := make(map[string]time.Time, len(roles))
 	agents := make([]adk.Agent, 0, len(roles))
 	for i, role := range roles {
 		result.Agents[i] = moderation.SpecialistResult{Name: role.name, Status: "INCOMPLETE", Events: []moderation.ToolEvent{}}
@@ -89,7 +91,16 @@ func (r *Reviewer) Review(ctx context.Context, input moderation.ReviewInput) (mo
 		reviewer, err := adk.NewChatModelAgent(ctx, &adk.ChatModelAgentConfig{
 			Name: role.name, Description: role.scope, Instruction: instruction, Model: r.chat, MaxIterations: 3,
 			ToolsConfig: adk.ToolsConfig{ToolsNodeConfig: compose.ToolsNodeConfig{Tools: []tool.BaseTool{read}}},
-			Handlers:    []adk.ChatModelAgentMiddleware{&evidencePrompt{scope: role.scope}},
+			Handlers: []adk.ChatModelAgentMiddleware{&evidencePrompt{
+				scope: role.scope,
+				start: func() {
+					mu.Lock()
+					defer mu.Unlock()
+					if started[role.name].IsZero() {
+						started[role.name] = time.Now()
+					}
+				},
+			}},
 		})
 		if err != nil {
 			return result, err
@@ -113,6 +124,7 @@ func (r *Reviewer) Review(ctx context.Context, input moderation.ReviewInput) (mo
 		}
 		if event.Err != nil {
 			executionErr = event.Err
+			finished[event.AgentName] = time.Now()
 			continue
 		}
 		if event.Output == nil || event.Output.MessageOutput == nil {
@@ -125,12 +137,21 @@ func (r *Reviewer) Review(ctx context.Context, input moderation.ReviewInput) (mo
 		}
 		if msg != nil && msg.Role == schema.Assistant && len(msg.ToolCalls) == 0 && msg.Content != "" {
 			outputs[event.AgentName] = msg.Content
+			finished[event.AgentName] = time.Now()
 		}
 	}
 	mu.Lock()
 	defer mu.Unlock()
 	for i, role := range roles {
 		review := &result.Agents[i]
+		if start := started[role.name]; !start.IsZero() {
+			end := finished[role.name]
+			if end.IsZero() {
+				end = time.Now()
+			}
+			duration := max(0, end.Sub(start).Milliseconds())
+			review.DurationMS = &duration
+		}
 		var verdict modelVerdict
 		body := strings.TrimSpace(outputs[role.name])
 		body = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(body, "```json"), "```"))
@@ -155,10 +176,12 @@ func validVerdict(verdict string) bool {
 type evidencePrompt struct {
 	adk.BaseChatModelAgentMiddleware
 	scope string
+	start func()
 }
 
 func (p *evidencePrompt) BeforeModelRewriteState(ctx context.Context, state *adk.ChatModelAgentState,
 	_ *adk.ModelContext) (context.Context, *adk.ChatModelAgentState, error) {
+	p.start()
 	for _, message := range state.Messages {
 		if message.Role == schema.Tool {
 			state.ToolInfos = nil

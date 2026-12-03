@@ -25,6 +25,7 @@ type ToolEvent struct {
 }
 
 type SpecialistResult struct {
+	DurationMS *int64      `json:"duration_ms,omitempty"`
 	Name       string      `json:"name"`
 	Status     string      `json:"status"`
 	Score      *float64    `json:"score,omitempty"`
@@ -35,10 +36,20 @@ type SpecialistResult struct {
 	Events     []ToolEvent `json:"events"`
 }
 
+type AutomationSnapshot struct {
+	SettingsVersion  int64   `json:"settings_version"`
+	ApproveEnabled   bool    `json:"approve_enabled"`
+	ApproveThreshold float64 `json:"approve_threshold"`
+	RejectEnabled    bool    `json:"reject_enabled"`
+	RejectThreshold  float64 `json:"reject_threshold"`
+}
+
 type ReviewResult struct {
-	Model    string             `json:"model"`
-	Agents   []SpecialistResult `json:"agents"`
-	Semantic *SemanticReview    `json:"semantic,omitempty"`
+	Model       string              `json:"model"`
+	Agents      []SpecialistResult  `json:"agents"`
+	Semantic    *SemanticReview     `json:"semantic,omitempty"`
+	Automation  *AutomationSnapshot `json:"automation,omitempty"`
+	RouteReason string              `json:"route_reason,omitempty"`
 }
 
 type Reviewer interface {

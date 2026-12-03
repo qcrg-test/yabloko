@@ -87,11 +87,12 @@ func TestLiveReviewThroughAPI(t *testing.T) {
 		}
 		time.Sleep(2 * time.Second)
 	}
-	if run.Status != "DONE" || run.Model != model || run.VersionID != task.VersionID || len(run.Agents) != 2 {
+	if run.Status != "DONE" || run.Model != model || run.VersionID != task.VersionID || len(run.Agents) != 2 || run.RouteReason == "" || run.Automation == nil || len(run.Rules) != 5 {
 		t.Fatalf("unexpected real review: %+v", run)
 	}
 	for _, review := range run.Agents {
-		if review.Status != "COMPLETE" || len(review.Events) == 0 || review.EvidenceID != review.Events[0].EvidenceID {
+		if review.Status != "COMPLETE" || len(review.Events) == 0 || review.EvidenceID != review.Events[0].EvidenceID ||
+			review.DurationMS == nil || *review.DurationMS <= 0 {
 			t.Fatalf("missing observed tool evidence: %+v", review)
 		}
 		t.Logf("%s: %s using %s", review.Name, review.Verdict, review.Events[0].Tool)
