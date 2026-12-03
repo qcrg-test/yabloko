@@ -167,7 +167,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Календарь мероприятий</p>
       </div>
-      <a href="../calendar-desktop/CalendarDesktop.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Вернуться к сетке</a>
+      <a href="../calendar-desktop/CalendarDesktop.html" class="inline-flex items-center gap-2 min-h-11 px-3 py-2 rounded-md border border-transparent text-[15px] font-medium text-light-on-surface hover:bg-light-surface-container-low hover:border-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+        <svg class="w-5 h-5 shrink-0 text-light-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+        <span>Назад</span>
+      </a>
     </header>
 
     <main class="flex-1 p-gutter-xl max-w-[1440px] w-full mx-auto flex items-center justify-center bg-light-surface-container-low">

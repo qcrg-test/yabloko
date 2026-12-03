@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Состояния карточки участия — Город говорит спасибо</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] max-w-[1360px] mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <header class="flex flex-col gap-gutter-xs border-b border-light-outline-variant pb-gutter-lg">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container text-light-primary font-label text-label-sm">Компонент карточки участия</span>
+      </div>
+      <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Состояния карточки участия в задании</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+        Единая структура правой колонки карточки задания во всех 8 состояниях жизненного цикла участия.
+      </p>
+    </header>
+
+    <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+
+      <!-- 1. Приступить -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Начать задание</h2>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right tabular-nums">05.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-light-on-surface text-right">Выполняется один раз</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-light-primary tabular-nums">25 баллов</span>
+          </div>
+          <button type="button" class="w-full min-h-11 px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
+            Приступить
+          </button>
+        </div>
+      </article>
+
+      <!-- 2. Продолжить выполнение -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Участие активно</h2>
+            <span class="px-gutter-xs py-0.5 rounded bg-info-container text-on-info-container font-label text-label-sm">В работе</span>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right tabular-nums">05.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-light-on-surface text-right">Загрузите фото и отчёт</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-light-primary tabular-nums">25 баллов</span>
+          </div>
+          <button type="button" class="w-full min-h-11 px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
+            Продолжить выполнение
+          </button>
+        </div>
+      </article>
+
+      <!-- 3. На проверке -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Отчёт отправлен</h2>
+            <span class="px-gutter-xs py-0.5 rounded bg-info-container text-on-info-container font-label text-label-sm">Проверка</span>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right tabular-nums">05.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-light-on-surface text-right">Ожидает решения организатора</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-light-primary tabular-nums">25 баллов</span>
+          </div>
+          <div class="w-full min-h-11 px-gutter-md py-gutter-sm rounded-md bg-info-container text-on-info-container font-label text-label-lg flex items-center justify-center">
+            На проверке
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Исправить отчёт -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Нужны правки</h2>
+            <span class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Доработка</span>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right tabular-nums">05.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-warning text-right">Добавьте фото после уборки</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-light-primary tabular-nums">25 баллов</span>
+          </div>
+          <button type="button" class="w-full min-h-11 px-gutter-md py-gutter-sm rounded-md bg-warning text-on-warning hover:opacity-90 font-label text-label-lg transition-opacity">
+            Исправить отчёт
+          </button>
+        </div>
+      </article>
+
+      <!-- 5. Задание выполнено -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Итог участия</h2>
+            <span class="px-gutter-xs py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Зачтено</span>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right tabular-nums">05.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-success text-right">Баллы начислены на счёт</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-success tabular-nums">+25 баллов</span>
+          </div>
+          <div class="w-full min-h-11 px-gutter-md py-gutter-sm rounded-md bg-success-container text-on-success-container font-label text-label-lg flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Задание выполнено</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Все места заняты -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Начать задание</h2>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right tabular-nums">05.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-light-on-surface-variant text-right">30 из 30 участников</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-light-on-surface-variant tabular-nums">25 баллов</span>
+          </div>
+          <button type="button" disabled class="w-full min-h-11 px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high text-light-on-surface-variant font-label text-label-lg cursor-not-allowed">
+            Все места заняты
+          </button>
+        </div>
+      </article>
+
+      <!-- 7. Срок выполнения истёк -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Начать задание</h2>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface-variant text-right tabular-nums">01.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-light-on-surface-variant text-right">Приём отчётов завершён</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-light-on-surface-variant tabular-nums">25 баллов</span>
+          </div>
+          <button type="button" disabled class="w-full min-h-11 px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high text-light-on-surface-variant font-label text-label-lg cursor-not-allowed">
+            Срок выполнения истёк
+          </button>
+        </div>
+      </article>
+
+      <!-- 8. Мероприятие отменено -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Статус задания</h2>
+            <span class="px-gutter-xs py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm">Отменено</span>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface-variant text-right tabular-nums">05.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-light-error text-right">Отменено организатором</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-light-on-surface-variant tabular-nums">25 баллов</span>
+          </div>
+          <div class="w-full min-h-11 px-gutter-md py-gutter-sm rounded-md bg-light-error-container text-light-on-error-container font-label text-label-lg flex items-center justify-center">
+            Мероприятие отменено
+          </div>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+
+</body></html>

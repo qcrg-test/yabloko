@@ -162,10 +162,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Contextual Header -->
     <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
       <div class="flex items-center gap-gutter-sm min-w-0">
-        <a href="../resident-catalog/ResidentCatalog.html" aria-label="Назад в каталог" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low shrink-0">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-        </a>
-        <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Задание</h1>
+        <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Детали задания</h1>
       </div>
 
       <div class="flex items-center gap-gutter-xs shrink-0">
@@ -179,11 +176,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <main class="flex-1 flex flex-col gap-gutter-lg">
-      <!-- Hero Image -->
-      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDqBJ2Dda9Zxik-aAn3Qf4bjQL6osnVqmTZqZk4YzXn5UkbFb0v6Wbv6W3voLLDMIEznMuqVtETWJIMNyi1_F0XvgnWLO_qLV6ey4zLVfe1yKX3HhtWJc-8wA2X8MgyinElJLeRAiF2VkaBeVL8pkqdSi-PdkvoD2WHxFQQMUspSnx5IFDjunPwIjzryZa5jhG5ByLzsHcZ-RTXiX9cP7iOeE4Amx79OGZICUmBrTir5eukUGjvZKQ6zc4_" alt="Уборка берега Казанки" class="w-full h-44 object-cover">
-
+    <main class="flex-1 flex flex-col gap-gutter-lg pt-gutter-md">
       <div class="px-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Universal Back Navigation -->
+        <div class="flex items-center">
+          <a href="../resident-catalog/ResidentCatalog.html" class="inline-flex items-center gap-2 min-h-11 px-3 py-2 -ml-3 rounded-md border border-transparent text-[15px] font-medium text-light-on-surface hover:bg-light-surface-container-low hover:border-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+            <svg class="w-5 h-5 shrink-0 text-light-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+            <span>Назад</span>
+          </a>
+        </div>
+
         <!-- Title & Reward -->
         <section class="flex flex-col gap-gutter-sm">
           <div class="flex items-center justify-between gap-gutter-sm">
@@ -210,12 +212,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </p>
         </section>
 
-        <!-- Key Attributes -->
+        <!-- Key Attributes (Customer & Organizer separate) -->
         <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Заказчик</span>
+            <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Комитет по благоустройству Казани</p>
+          </div>
+          <div class="border-t border-light-surface-container-high pt-gutter-sm grid grid-cols-2 gap-gutter-md">
             <div>
               <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Организатор</span>
-              <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">АНО «Чистая Казань»</p>
+              <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Марат Ахметов</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">АНО «Чистая Казань»</p>
             </div>
             <div>
               <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Дата и время</span>
@@ -244,6 +251,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Подтверждение организатором</span>
             </div>
           </div>
+        </section>
+
+        <!-- Compact Participation Card -->
+        <section aria-labelledby="participation-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 id="participation-heading" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Начать задание</h3>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Доступно до</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right tabular-nums">05.12.2026, 18:00</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Время выполнения</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-label text-label-md text-light-on-surface text-right">2 часа</dd>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <dt class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface-variant shrink-0">
+                <span>Примечание</span>
+                <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              </dt>
+              <dd class="font-body text-body-md text-light-on-surface text-right">Задание можно успешно выполнить один раз</dd>
+            </div>
+          </dl>
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Вознаграждение</span>
+            <span class="font-title text-title-lg text-light-primary tabular-nums">25 баллов</span>
+          </div>
+          <button type="button" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
+            Приступить
+          </button>
         </section>
 
         <!-- Task Completion & Photo Upload Area -->
@@ -278,7 +320,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div id="photo-grid" class="grid grid-cols-3 gap-gutter-sm">
             <!-- Thumbnail 1 -->
             <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAofylRaAhULRSFYiINGhdxyCB08gbjZfp4HTE-c-r8PT8Ej52Fzkq62iM-xszK5q9KKH0r4bIf6FCnFlh0HMgJWeo06xCdDYiVVZ3aYq9NUM4-A0qyWHSPk2EvjL_Wep5D6SmGmE_KiYhDctTbBkQ_fWJ-fJi-n8FX1_GzmN6AoSUulzwJx02VhqGRcGT8c9kK1_tkXRBHqtY4QmXkFdMbTa_bOLh-IcnwWCxtnLLLzYxc1Sbiet3eEM9n3Hc" alt="Загруженное фото 1" class="w-full h-20 object-cover">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrATIiGyvScxk5Ju8_wFufX7mnnv4ItXfLx2EnLytkrdWPHgnyIq-uIX9QFllcMMClF7fvJwhbuPJzuDa-ptXTTN2jDkHYSPxNswREH-ADBH-w55zAXaECbASKq4X9MwOI3S8t5EZBLVqI4Z11aMZmMT3DuMRyurHFYHW4HfItDLTZzcUYK36Aw2J-dRh1t0nF2jNt6wdG1vq2AX5EEEehtzmzcSeF8QEbiJUXqNmy07b4bC7gA31LeGNZFt5EQ" alt="Загруженное фото 1" class="w-full h-20 object-cover">
               <button type="button" aria-label="Удалить фотографию 1" class="btn-remove-photo absolute top-1 right-1 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center hover:opacity-90">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
               </button>
@@ -287,7 +329,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <!-- Thumbnail 2 -->
             <div class="relative rounded bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDqBJ2Dda9Zxik-aAn3Qf4bjQL6osnVqmTZqZk4YzXn5UkbFb0v6Wbv6W3voLLDMIEznMuqVtETWJIMNyi1_F0XvgnWLO_qLV6ey4zLVfe1yKX3HhtWJc-8wA2X8MgyinElJLeRAiF2VkaBeVL8pkqdSi-PdkvoD2WHxFQQMUspSnx5IFDjunPwIjzryZa5jhG5ByLzsHcZ-RTXiX9cP7iOeE4Amx79OGZICUmBrTir5eukUGjvZKQ6zc4_" alt="Загруженное фото 2" class="w-full h-20 object-cover">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCh1C279wCteff_18MeMYL3-Vtay6BHDIgZCPPfeYzQ6XGmoYgzFUsG6T8uF6ro_lOSqvp8QOdsuARDVVaIpbTWUXnrI1PRcjLVJ7rRr-OGyOZYy77CwXCUeknhU-5v-boWH8QYrVlY8kwefJK1TGihzspbwQBGN6lHCF27v5EYtx3XZE5iWtdB9Y3a3t4w2s2jG9fpg58JuQT-eCcXNpdwm4gRIBDZ6ZotCw4dnYlhMESWQ0VtH2wjt7fF" alt="Загруженное фото 2" class="w-full h-20 object-cover">
               <button type="button" aria-label="Удалить фотографию 2" class="btn-remove-photo absolute top-1 right-1 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center hover:opacity-90">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
               </button>
