@@ -40,11 +40,11 @@ func (s server) evidenceRoutes(r chi.Router) {
 	r.Get("/organizer/tasks/{id}/attendance/qr", s.require("organizer", withID(s.attendanceQR)))
 	r.Post("/participations/{id}/code", s.require("resident", withInput(
 		func(r *http.Request, a core.Account, id int64, in evidenceToken) (core.Participation, error) {
-			return s.store.ConsumeCode(r.Context(), a.ID, id, in.StepID, in.Code)
+			return residentParticipation(s.store.ConsumeCode(r.Context(), a.ID, id, in.StepID, in.Code))
 		})))
 	r.Post("/participations/{id}/attendance", s.require("resident", withInput(
 		func(r *http.Request, a core.Account, id int64, in evidenceToken) (core.Participation, error) {
-			return s.store.RecordAttendance(r.Context(), a.ID, id, in.StepID, in.Token)
+			return residentParticipation(s.store.RecordAttendance(r.Context(), a.ID, id, in.StepID, in.Token))
 		})))
 	r.Post("/participations/{id}/attachments", s.require("resident", withID(
 		func(r *http.Request, a core.Account, id int64) (core.Attachment, error) {

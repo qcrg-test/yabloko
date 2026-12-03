@@ -22,5 +22,8 @@ func SeedDemo(ctx context.Context, db *sql.DB) error {
 			return err
 		}
 	}
+	if err := linkDemoOrganizations(ctx, tx); err != nil {
+		return err
+	}
 	return tx.Commit()
 }

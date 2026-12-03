@@ -8,6 +8,7 @@
 <script lang="ts">
   import type { Account } from './AccountPicker.svelte';
   import { eventPeriod, kazanTimeZone, type CalendarEvent } from './calendar';
+  import TaskLink from './TaskLink.svelte';
   import Icon from './Icon.svelte';
   let { account, balance, events, redemptions, rewards, history, labels, busy, open, more, contribution }: {
     account: Account; balance: number; events: CalendarEvent[]; redemptions: Redemption[]; rewards: Reward[];
@@ -31,7 +32,7 @@
   <section class="stack">
     <h2>Мои задания и проверки</h2>
     {#each personal as event (event.id)}
-      <article>
+      <TaskLink href={`#task/${event.id}`}>
         <div class="card-top">
           <h3>{event.title}</h3>
           <span class="badge {event.status === 'CANCELLED' ? 'danger' : event.participation === 'REWARDED' ? 'success' : ''}">
@@ -39,8 +40,7 @@
           </span>
         </div>
         <p class="metadata">{eventPeriod(event)} · {event.location}</p>
-        <button onclick={() => open(event.id)} disabled={busy}>Открыть задание</button>
-      </article>
+      </TaskLink>
     {:else}
       <p class="inset">У вас пока нет записей на задания.</p>
     {/each}

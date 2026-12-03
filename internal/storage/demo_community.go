@@ -200,5 +200,8 @@ func SeedDemoCommunity(ctx context.Context, db *sql.DB, now time.Time) error {
 			return err
 		}
 	}
+	if err := linkDemoOrganizations(ctx, tx); err != nil {
+		return err
+	}
 	return tx.Commit()
 }

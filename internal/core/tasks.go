@@ -17,7 +17,7 @@ const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.ti
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
  EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id), COALESCE(j.status,''),
  CASE WHEN j.status='RUNNING' THEN COALESCE(j.active_stage,'') ELSE '' END,
- COALESCE(NULLIF(u.organization,''),u.name),
+ COALESCE(NULLIF(` + OrganizationNameSQL + `,''),u.name),u.name,` + OrganizationNameSQL + `,
  json_extract(j.result_json,'$.semantic.matches[0].score'),
  COALESCE((SELECT json_extract(value,'$.verdict') FROM json_each(j.result_json,'$.agents')
    WHERE json_extract(value,'$.name')='risk' LIMIT 1),'') FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
@@ -33,7 +33,7 @@ func scanTask(row scanner) (Task, error) {
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
 		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw, &task.Capacity, &task.Customer, &task.ExpectedMinutes, &task.Occupied, &workJSON,
-		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.Similarity, &task.RiskVerdict)
+		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.OrganizerPerson, &task.OrganizerOrganization, &task.Similarity, &task.RiskVerdict)
 	if err != nil {
 		return task, missing(err)
 	}
@@ -110,7 +110,7 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		input.Schedule = "timed"
 	}
 	input.Customer = strings.TrimSpace(input.Customer)
-	if !validateTask(input) || (id == 0 && (input.Customer == "" || len(input.WorkTypeIDs) == 0)) {
+	if !validateTask(input) || (id == 0 && len(input.WorkTypeIDs) == 0) {
 		return task, ErrInvalid
 	}
 	steps, err := json.Marshal(input.Steps)
@@ -136,6 +136,15 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		}
 		revision := 1
 		if id == 0 {
+			if input.Customer == "" {
+				if err := tx.QueryRowContext(ctx, "SELECT "+OrganizationNameSQL+" FROM users u WHERE u.id=? AND u.role='organizer'", actor.ID).Scan(&input.Customer); err != nil {
+					return missing(err)
+				}
+				input.Customer = strings.TrimSpace(input.Customer)
+				if input.Customer == "" || !validateTask(input) {
+					return ErrInvalid
+				}
+			}
 			row := tx.QueryRowContext(ctx, "INSERT INTO tasks(organizer_id,status,current_version_id) VALUES (?,'DRAFT',0) RETURNING id", actor.ID)
 			if err := row.Scan(&id); err != nil {
 				return err
@@ -330,7 +339,7 @@ func (s Store) evaluateSubmission(ctx context.Context, tx *sql.Tx, task Task, or
 	rows, err := tx.QueryContext(ctx, `SELECT v.id, v.title, v.location
 		FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
 		JOIN users u ON u.id=t.organizer_id
-		WHERE t.id<>? AND v.starts_at=? AND v.ends_at>? AND u.organization=?
+		WHERE t.id<>? AND v.starts_at=? AND v.ends_at>? AND `+OrganizationNameSQL+`=?
 		AND t.status IN ('SUBMITTED','VERIFYING','HUMAN_REVIEW','PUBLISHED')
 		ORDER BY v.id`, task.ID, task.StartsAt, s.Now().Unix(), organization)
 	if err != nil {

@@ -20,10 +20,8 @@ func TestTaskCustomerAcrossRevisions(t *testing.T) {
 	input := core.TaskInput{Title: "Уборка по договорённости", Description: "Сбор мусора", Category: "Экология",
 		WorkTypeIDs: []int64{101}, Location: "Казань", Points: 25, StartsAt: day, EndsAt: day + 86400,
 		Schedule: "untimed", ExpectedMinutes: 90, Steps: []core.Step{{ID: "report", Type: "report"}}}
-	for _, invalid := range []string{"", "   ", strings.Repeat("я", 301)} {
-		input.Customer = invalid
-		f.call(organizer, "POST", "/tasks", input, 400, nil)
-	}
+	input.Customer = strings.Repeat("я", 301)
+	f.call(organizer, "POST", "/tasks", input, 400, nil)
 	input.Customer = "  Вымышленный комитет  "
 	var task core.Task
 	f.call(organizer, "POST", "/tasks", input, 200, &task)
@@ -66,6 +64,61 @@ func TestTaskCustomerAcrossRevisions(t *testing.T) {
 	}
 	input.Customer = ""
 	f.call(organizer, "PATCH", fmt.Sprintf("/tasks/%d", task.ID), input, 200, nil)
+}
+
+func TestOrganizerOrganizationAndTaskOwnership(t *testing.T) {
+	f := newCommunityTest(t)
+	organizer, moderator, resident := f.client(2, "organizer"), f.client(3, "moderator"), f.client(1, "resident")
+	foreign := f.client(30, "organizer")
+	ctx := t.Context()
+	if _, err := f.store.DB.ExecContext(ctx, "UPDATE users SET organization_id=(SELECT organization_id FROM users WHERE id=2) WHERE id=30"); err != nil {
+		t.Fatal(err)
+	}
+	var account core.Account
+	f.call(organizer, "GET", "/me", nil, 200, &account)
+	now := f.store.Now().Unix()
+	input := core.TaskInput{Title: "Задание организации", Description: "Сбор мусора", Category: "Экология",
+		WorkTypeIDs: []int64{101}, Location: "Казань", Points: 25, StartsAt: now - 60, EndsAt: now + 3600,
+		Steps: []core.Step{{ID: "report", Type: "report"}}}
+	var task core.Task
+	f.call(organizer, "POST", "/tasks", input, 200, &task)
+	if account.Organization == "" || task.Customer != account.Organization || task.OrganizerPerson != account.Name {
+		t.Fatalf("default customer or organizer mismatch: %+v", task)
+	}
+	path := fmt.Sprintf("/tasks/%d", task.ID)
+	f.call(foreign, "GET", "/organizer"+path, nil, 404, nil)
+	f.call(foreign, "GET", "/organizer"+path+"/participations", nil, 404, nil)
+	f.call(resident, "GET", "/organizer"+path, nil, 403, nil)
+	f.call(organizer, "GET", "/moderation"+path+"/runs", nil, 403, nil)
+	f.call(resident, "GET", "/moderation"+path+"/runs", nil, 403, nil)
+	f.call(organizer, "POST", path+"/submit", map[string]int64{"version_id": task.VersionID}, 200, nil)
+	f.call(moderator, "POST", "/moderation"+path+"/decision",
+		action{VersionID: task.VersionID, Action: "approve", Reason: "Согласовано для района"}, 200, nil)
+	var detail core.OrganizerTaskDetail
+	f.call(organizer, "GET", "/organizer"+path, nil, 200, &detail)
+	if len(detail.History) != 1 || detail.History[0].Reason != "Согласовано для района" {
+		t.Fatalf("missing owner's decision history: %+v", detail.History)
+	}
+	if _, err := f.store.DB.ExecContext(ctx, "INSERT INTO organizations(name) VALUES ('Вымышленный городской центр')"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.store.DB.ExecContext(ctx, "UPDATE users SET organization_id=(SELECT id FROM organizations WHERE name='Вымышленный городской центр') WHERE id=2"); err != nil {
+		t.Fatal(err)
+	}
+	var published map[string]any
+	f.call(resident, "GET", path, nil, 200, &published)
+	if published["customer"] != account.Organization || published["organizer_organization"] != "Вымышленный городской центр" {
+		t.Fatalf("organization change rewrote the customer or was ignored: %+v", published)
+	}
+	for _, field := range []string{"decision", "review_status", "review_stage", "similarity", "risk_verdict", "history"} {
+		if _, ok := published[field]; ok {
+			t.Errorf("resident got forbidden task field %s", field)
+		}
+	}
+	f.call(organizer, "POST", "/tasks", input, 200, &task)
+	if task.Customer != "Вымышленный городской центр" {
+		t.Fatalf("default customer did not follow current organization: %q", task.Customer)
+	}
 }
 
 func TestCatalogCapacityAndVersionedWorkTypes(t *testing.T) {
@@ -169,13 +222,24 @@ func TestCatalogCapacityAndVersionedWorkTypes(t *testing.T) {
 
 func TestDemoFeedSeedIsIdempotent(t *testing.T) {
 	f := newCommunityTest(t)
-	if err := storage.SeedDemoCommunity(t.Context(), f.store.DB, f.store.Now()); err != nil {
-		t.Fatal(err)
-	}
 	for range 2 {
+		if err := storage.SeedDemo(t.Context(), f.store.DB); err != nil {
+			t.Fatal(err)
+		}
+		if err := storage.SeedDemoCommunity(t.Context(), f.store.DB, f.store.Now()); err != nil {
+			t.Fatal(err)
+		}
 		if err := f.store.SeedDemoImpact(t.Context(), nil); err != nil {
 			t.Fatal(err)
 		}
+	}
+	var organizers, assigned, organizations int
+	if err := f.store.DB.QueryRowContext(t.Context(), `SELECT COUNT(*),COUNT(organization_id),(SELECT COUNT(*) FROM organizations)
+		FROM users WHERE role='organizer'`).Scan(&organizers, &assigned, &organizations); err != nil {
+		t.Fatal(err)
+	}
+	if organizers != 3 || assigned != organizers || organizations != organizers {
+		t.Fatalf("unexpected demo organizations: organizers=%d assigned=%d organizations=%d", organizers, assigned, organizations)
 	}
 	var illustration bytes.Buffer
 	if err := png.Encode(&illustration, image.NewRGBA(image.Rect(0, 0, 20, 20))); err != nil {

@@ -174,7 +174,7 @@ func impactPublishable(ctx context.Context, db queryRower, organizer, taskID, ve
 	return nil
 }
 
-const impactQuery = `SELECT i.id,i.task_id,i.version_id,v.title,v.category,u.organization,COALESCE((SELECT name FROM city_districts WHERE code=v.district_code),''),i.description,
+const impactQuery = `SELECT i.id,i.task_id,i.version_id,v.title,v.category,` + OrganizationNameSQL + `,COALESCE((SELECT name FROM city_districts WHERE code=v.district_code),''),i.description,
 	i.metrics_json,i.gratitude,i.created_at,i.demo,
 	(SELECT COUNT(*) FROM participations p WHERE p.task_id=i.task_id AND p.status='REWARDED'),
 	(SELECT COALESCE(SUM(at.seconds),0) FROM participations p JOIN confirmed_participation_time at ON at.participation_id=p.id

@@ -4,9 +4,9 @@
   import { addDays, categoryColor, civilDate, coversDay, kazanDay, kazanTime, kazanTimestamp, monthStart, overlaps, period,
     placeTimed, scheduleLabel, weekStart, type CalendarEvent, type CalendarView } from './calendar';
 
-  let { labels, categories, workTypes, open, load, selected = $bindable(), view = $bindable(),
+  let { labels, categories, workTypes, load, selected = $bindable(), view = $bindable(),
     mine = $bindable(), category = $bindable(), selectedTypes = $bindable([]) }: {
-    labels: Record<string, string>; categories: string[]; workTypes: WorkType[]; selectedTypes?: number[]; open: (id: number) => void;
+    labels: Record<string, string>; categories: string[]; workTypes: WorkType[]; selectedTypes?: number[];
     load: (params: string, signal: AbortSignal) => Promise<CalendarEvent[]>;
     selected: string; view: CalendarView; mine: boolean; category: string;
   } = $props();
@@ -200,12 +200,12 @@
             {#each dayColumns as { day, allDay } (day)}
               <div class:current={day === today}>
                 {#each allDay as event (event.id)}
-                  <button class="chip" data-color={categoryColor(event.category)} class:cancelled={event.status === 'CANCELLED'}
-                    title={description(event)} aria-label={description(event)} onclick={() => open(event.id)}>
+                  <a class="chip" href={`#task/${event.id}`} data-color={categoryColor(event.category)} class:cancelled={event.status === 'CANCELLED'}
+                    title={description(event)} aria-label={description(event)}>
                     <strong>{event.title}</strong>
                     <small>{scheduleLabel(event.schedule) || 'Весь день · продолжается'} · {event.category}</small>
                     <small>{participation(event)} · +{event.points} баллов</small>
-                  </button>
+                  </a>
                 {/each}
               </div>
             {/each}
@@ -221,15 +221,15 @@
               {#each timed as { event, start, end, lane, columns } (event.id)}
                 {@const from = start === midnight ? '00:00' : kazanTime(start)}
                 {@const until = end === midnight + 86400 ? '24:00' : kazanTime(end)}
-                <button class="timed-event" data-color={categoryColor(event.category)} class:cancelled={event.status === 'CANCELLED'}
+                <a class="timed-event" href={`#task/${event.id}`} data-color={categoryColor(event.category)} class:cancelled={event.status === 'CANCELLED'}
                   style:--start={(start - midnight) / 86400 * 100 + '%'} style:--duration={(end - start) / 86400 * 100 + '%'}
                   style:--left={lane / columns * 100 + '%'} style:--width={100 / columns + '%'}
-                  title={description(event)} aria-label={description(event)} onclick={() => open(event.id)}>
+                  title={description(event)} aria-label={description(event)}>
                   <strong>{event.title}</strong>
                   {#if end - start >= 1800}<span>{from}–{until}</span>{/if}
                   {#if end - start >= 2700}<span>{event.category} · {participation(event)}</span>{/if}
                   {#if end - start >= 3600}<span>+{event.points} баллов</span>{/if}
-                </button>
+                </a>
               {/each}
               {#if day === today}
                 <div class="now" style:top={(now - midnight) / 86400 * 100 + '%'}
@@ -291,6 +291,7 @@
   .chip.cancelled, .timed-event.cancelled { --event-bg: var(--inset); --event-ink: var(--muted); border-left-style: dashed; }
   .cancelled strong, .month-day .cancelled { text-decoration: line-through; }
   .untimed .chip { width: 100%; margin-bottom: 2px; text-align: left; }
+  a.chip, a.timed-event { text-decoration: none; cursor: pointer; }
   .chip strong, .chip small, .timed-event strong, .timed-event span { display: block; overflow: hidden; text-overflow: ellipsis; }
   .week :is(.zone, .untimed > span, .ruler) { position: sticky; left: 0; z-index: 1; background: var(--panel); }
   .week .zone { background: var(--inset); }

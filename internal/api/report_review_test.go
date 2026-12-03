@@ -33,7 +33,19 @@ func TestReportCommentsAndExclusion(t *testing.T) {
 	if first.Status != "CHANGES_REQUESTED" {
 		t.Fatalf("rejected report must be editable: %+v", first)
 	}
+	var own []map[string]any
+	f.call(resident, "GET", "/me/participations", nil, 200, &own)
+	if len(own) != 1 || own[0]["review_result"] != "REJECTED" || own[0]["review_reason"] != "Укажите объём" {
+		t.Fatalf("resident result or last comment missing: %v", own)
+	}
+	if _, ok := own[0]["review_history"]; ok {
+		t.Fatal("resident API returned report history")
+	}
+	first = core.Participation{}
 	f.call(resident, "POST", a+"/report", map[string]string{"text": "Собрали три мешка"}, 200, &first)
+	if first.ReviewResult != "" || len(first.ReviewHistory) != 0 {
+		t.Fatalf("new submission retained a previous report decision or leaked history: %+v", first)
+	}
 	f.call(organizer, "POST", a+"/review", map[string]any{"action": "approve", "report_id": old}, 409, nil)
 	current := first.ReportID
 	first = core.Participation{}
@@ -43,6 +55,10 @@ func TestReportCommentsAndExclusion(t *testing.T) {
 	}
 	f.call(organizer, "POST", a+"/exclude", nil, 200, &first)
 	f.call(organizer, "POST", a+"/exclude", nil, 200, nil)
+	f.call(resident, "GET", "/me/participations", nil, 200, &own)
+	if len(own) != 1 || own[0]["awarded_points"] != float64(25) {
+		t.Fatalf("previously awarded points missing after exclusion: %v", own)
+	}
 	f.call(resident, "POST", a+"/report", map[string]string{"text": "Новая версия"}, 409, nil)
 	f.call(organizer, "POST", b+"/exclude", nil, 200, &second)
 	f.call(other, "POST", b+"/report", map[string]string{"text": "Новая версия"}, 409, nil)

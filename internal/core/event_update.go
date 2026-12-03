@@ -70,7 +70,7 @@ func (s Store) UpdatePublishedEvent(ctx context.Context, actor Account, id int64
 		}
 
 		var organization string
-		if err := tx.QueryRowContext(ctx, "SELECT organization FROM users WHERE id=?", current.OrganizerID).Scan(&organization); err != nil {
+		if err := tx.QueryRowContext(ctx, "SELECT "+OrganizationNameSQL+" FROM users u WHERE u.id=?", current.OrganizerID).Scan(&organization); err != nil {
 			return err
 		}
 		if conflict, err := s.submissionDecision(ctx, tx, task, organization); err != nil {

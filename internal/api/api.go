@@ -60,6 +60,9 @@ func New(store core.Store, demo bool) http.Handler {
 		r.Delete("/session", s.require("", s.logout))
 		r.Get("/tasks", s.tasks("resident"))
 		r.Get("/organizer/tasks", s.tasks("organizer"))
+		r.Get("/organizer/tasks/{id}", s.require("organizer", withID(func(r *http.Request, a core.Account, id int64) (core.OrganizerTaskDetail, error) {
+			return store.OrganizerTask(r.Context(), a.ID, id)
+		})))
 		r.Get("/moderation/tasks", s.tasks("moderator"))
 		cancel := withInput(func(r *http.Request, a core.Account, id int64, in action) (core.Task, error) {
 			return store.CancelTask(r.Context(), a, id, in.VersionID, in.Reason)
@@ -144,10 +147,14 @@ func New(store core.Store, demo bool) http.Handler {
 			return store.DecideTask(r.Context(), a, id, in.VersionID, in.Action, in.Reason)
 		})))
 		r.Post("/tasks/{id}/participations", s.require("resident", withID(func(r *http.Request, a core.Account, id int64) (core.Participation, error) {
-			return store.Enroll(r.Context(), a.ID, id)
+			return residentParticipation(store.Enroll(r.Context(), a.ID, id))
 		})))
 		r.Get("/me/participations", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
-			respond(w, values(store.Participations(r.Context(), a, 0)))
+			items, err := store.Participations(r.Context(), a, 0)
+			for i := range items {
+				items[i], _ = residentParticipation(items[i], nil)
+			}
+			respond(w, values(items, err))
 		}))
 		r.Get("/organizer/participations", s.require("organizer", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			respond(w, values(store.Participations(r.Context(), a, 0)))
@@ -159,13 +166,13 @@ func New(store core.Store, demo bool) http.Handler {
 			Text          string  `json:"text"`
 			AttachmentIDs []int64 `json:"attachment_ids,omitempty"`
 		}) (core.Participation, error) {
-			return store.Report(r.Context(), a.ID, id, in.Text, in.AttachmentIDs)
+			return residentParticipation(store.Report(r.Context(), a.ID, id, in.Text, in.AttachmentIDs))
 		})))
 		r.Post("/participations/{id}/evidence", s.require("resident", withInput(func(r *http.Request, a core.Account, id int64, in struct {
 			Kind          string  `json:"kind"`
 			AttachmentIDs []int64 `json:"attachment_ids,omitempty"`
 		}) (core.Participation, error) {
-			return store.SubmitEvidence(r.Context(), a.ID, id, in.Kind, in.AttachmentIDs)
+			return residentParticipation(store.SubmitEvidence(r.Context(), a.ID, id, in.Kind, in.AttachmentIDs))
 		})))
 		r.Delete("/attachments/{id}", s.require("resident", withID(func(r *http.Request, a core.Account, id int64) (map[string]bool, error) {
 			err := store.DeleteDraftAttachment(r.Context(), a.ID, id)
@@ -174,7 +181,7 @@ func New(store core.Store, demo bool) http.Handler {
 		r.Post("/participations/{id}/survey", s.require("resident", withInput(func(r *http.Request, a core.Account, id int64, in struct {
 			Answers map[string]string `json:"answers"`
 		}) (core.Participation, error) {
-			return store.Survey(r.Context(), a.ID, id, in.Answers)
+			return residentParticipation(store.Survey(r.Context(), a.ID, id, in.Answers))
 		})))
 		r.Post("/participations/{id}/review", s.require("organizer", withInput(func(r *http.Request, a core.Account, id int64, in struct {
 			action
@@ -186,7 +193,7 @@ func New(store core.Store, demo bool) http.Handler {
 			return store.ExitParticipation(r.Context(), a, id)
 		})))
 		r.Post("/participations/{id}/withdraw", s.require("resident", withID(func(r *http.Request, a core.Account, id int64) (core.Participation, error) {
-			return store.ExitParticipation(r.Context(), a, id)
+			return residentParticipation(store.ExitParticipation(r.Context(), a, id))
 		})))
 		r.Get("/me/contribution", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			respond(w, values(store.Contribution(r.Context(), a.ID)))
@@ -373,7 +380,7 @@ func (s server) require(role string, next accountHandler) http.HandlerFunc {
 			return
 		}
 		var a core.Account
-		err = s.store.DB.QueryRowContext(r.Context(), `SELECT u.id,u.name,u.role,u.organization,COALESCE((SELECT d.name FROM demo_community_accounts c JOIN city_districts d ON d.code=c.district_code WHERE c.user_id=u.id),'')
+		err = s.store.DB.QueryRowContext(r.Context(), `SELECT u.id,u.name,u.role,`+core.OrganizationNameSQL+`,COALESCE((SELECT d.name FROM demo_community_accounts c JOIN city_districts d ON d.code=c.district_code WHERE c.user_id=u.id),'')
 			FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?`,
 			token, s.store.Now().Unix()).Scan(&a.ID, &a.Name, &a.Role, &a.Organization, &a.District)
 		switch {
@@ -404,7 +411,7 @@ func sessionCookie(w http.ResponseWriter, r *http.Request, token string, maxAge 
 }
 
 func (s server) accounts(w http.ResponseWriter, r *http.Request) {
-	rows, err := s.store.DB.QueryContext(r.Context(), "SELECT id,name,role,organization,COALESCE((SELECT d.name FROM demo_community_accounts c JOIN city_districts d ON d.code=c.district_code WHERE c.user_id=users.id),'') FROM users WHERE id BETWEEN 1 AND 3 OR id IN (SELECT user_id FROM demo_community_accounts) ORDER BY CASE role WHEN 'resident' THEN 0 WHEN 'organizer' THEN 1 ELSE 2 END,id")
+	rows, err := s.store.DB.QueryContext(r.Context(), "SELECT u.id,u.name,u.role,"+core.OrganizationNameSQL+",COALESCE((SELECT d.name FROM demo_community_accounts c JOIN city_districts d ON d.code=c.district_code WHERE c.user_id=u.id),'') FROM users u WHERE u.id BETWEEN 1 AND 3 OR id IN (SELECT user_id FROM demo_community_accounts) ORDER BY CASE role WHEN 'resident' THEN 0 WHEN 'organizer' THEN 1 ELSE 2 END,id")
 	if err != nil {
 		respond(w, reply{err: err})
 		return
@@ -430,7 +437,7 @@ func (s server) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var a core.Account
-	err := s.store.DB.QueryRowContext(r.Context(), "SELECT id,name,role,organization,COALESCE((SELECT d.name FROM demo_community_accounts c JOIN city_districts d ON d.code=c.district_code WHERE c.user_id=users.id),'') FROM users WHERE id=? AND (id BETWEEN 1 AND 3 OR id IN (SELECT user_id FROM demo_community_accounts))", in.UserID).
+	err := s.store.DB.QueryRowContext(r.Context(), "SELECT u.id,u.name,u.role,"+core.OrganizationNameSQL+",COALESCE((SELECT d.name FROM demo_community_accounts c JOIN city_districts d ON d.code=c.district_code WHERE c.user_id=u.id),'') FROM users u WHERE u.id=? AND (u.id BETWEEN 1 AND 3 OR id IN (SELECT user_id FROM demo_community_accounts))", in.UserID).
 		Scan(&a.ID, &a.Name, &a.Role, &a.Organization, &a.District)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = core.ErrMissing

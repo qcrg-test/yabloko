@@ -35,6 +35,9 @@ type Account struct {
 	District     string `json:"district,omitempty"`
 }
 
+// OrganizationNameSQL resolves the current organization for the user aliased as u.
+const OrganizationNameSQL = "COALESCE((SELECT name FROM organizations WHERE id=u.organization_id),u.organization)"
+
 type Option struct {
 	ID   string `json:"id"`
 	Text string `json:"text"`
@@ -85,22 +88,24 @@ type Decision struct {
 
 type Task struct {
 	TaskInput
-	Occupied         int64      `json:"occupied"`
-	Free             *int64     `json:"free,omitempty"`
-	WorkTypes        []WorkType `json:"work_types,omitempty"`
-	ID               int64      `json:"id"`
-	VersionID        int64      `json:"version_id"`
-	Revision         int        `json:"revision"`
-	OrganizerID      int64      `json:"organizer_id"`
-	Status           string     `json:"status"`
-	Decision         *Decision  `json:"decision,omitempty"`
-	ReferenceTrusted bool       `json:"reference_trusted,omitempty"`
-	ReviewStatus     string     `json:"review_status,omitempty"`
-	ReviewStage      string     `json:"review_stage,omitempty"`
-	OrganizerName    string     `json:"organizer_name,omitempty"`
-	Similarity       *float64   `json:"similarity,omitempty"`
-	RiskVerdict      string     `json:"risk_verdict,omitempty"`
-	ImpactPublished  bool       `json:"impact_published,omitempty"`
+	Occupied              int64      `json:"occupied"`
+	Free                  *int64     `json:"free,omitempty"`
+	WorkTypes             []WorkType `json:"work_types,omitempty"`
+	ID                    int64      `json:"id"`
+	VersionID             int64      `json:"version_id"`
+	Revision              int        `json:"revision"`
+	OrganizerID           int64      `json:"organizer_id"`
+	Status                string     `json:"status"`
+	Decision              *Decision  `json:"decision,omitempty"`
+	ReferenceTrusted      bool       `json:"reference_trusted,omitempty"`
+	ReviewStatus          string     `json:"review_status,omitempty"`
+	ReviewStage           string     `json:"review_stage,omitempty"`
+	OrganizerName         string     `json:"organizer_name,omitempty"`
+	OrganizerPerson       string     `json:"organizer_person,omitempty"`
+	OrganizerOrganization string     `json:"organizer_organization,omitempty"`
+	Similarity            *float64   `json:"similarity,omitempty"`
+	RiskVerdict           string     `json:"risk_verdict,omitempty"`
+	ImpactPublished       bool       `json:"impact_published,omitempty"`
 }
 
 type scanner interface {

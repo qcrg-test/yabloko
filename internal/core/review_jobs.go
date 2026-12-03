@@ -45,7 +45,7 @@ func (s Store) ReviewRun(ctx context.Context, taskID int64) (run ReviewRun, err 
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
 		var raw, rules string
 		err := tx.QueryRowContext(ctx, `SELECT t.current_version_id,t.status,COALESCE(j.status,'NONE'),
-			COALESCE(j.result_json,'{}'),COALESCE(x.policy_version,''),COALESCE(x.checks_json,'[]'),u.name,u.organization
+			COALESCE(j.result_json,'{}'),COALESCE(x.policy_version,''),COALESCE(x.checks_json,'[]'),u.name,`+OrganizationNameSQL+`
 			FROM tasks t JOIN users u ON u.id=t.organizer_id
 			LEFT JOIN verification_jobs j ON j.version_id=t.current_version_id
 			LEFT JOIN moderation_submission_trace x ON x.version_id=t.current_version_id

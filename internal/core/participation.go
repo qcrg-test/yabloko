@@ -24,6 +24,8 @@ type Participation struct {
 	Status          string           `json:"status"`
 	Report          string           `json:"report,omitempty"`
 	ReviewReason    string           `json:"review_reason,omitempty"`
+	ReviewResult    string           `json:"review_result,omitempty"`
+	AwardedPoints   int64            `json:"awarded_points,omitempty"`
 	CompletedSteps  []string         `json:"completed_steps"`
 	AttachmentIDs   []int64          `json:"attachment_ids"`
 	ResidentName    string           `json:"resident_name,omitempty"`
@@ -48,13 +50,14 @@ const participationQuery = `SELECT p.id,p.task_id,p.version_id,p.resident_id,COA
 	COALESCE((SELECT created_at FROM report_events WHERE participation_id=p.id AND action='SUBMITTED' ORDER BY id DESC LIMIT 1),0)
 	 ,COALESCE((SELECT MAX(id) FROM report_events WHERE participation_id=p.id AND action='SUBMITTED'),0),
 	(SELECT json_group_array(json_object('id',id,'action',action,'comment',body,'created_at',created_at))
-		FROM (SELECT id,action,body,created_at FROM report_events WHERE participation_id=p.id AND action<>'SUBMITTED' ORDER BY id DESC))
+		FROM (SELECT id,action,body,created_at FROM report_events WHERE participation_id=p.id AND action<>'SUBMITTED' ORDER BY id DESC)),
+	COALESCE((SELECT delta FROM point_transactions WHERE participation_id=p.id),0)
 	FROM participations p JOIN tasks t ON t.id=p.task_id LEFT JOIN participation_exits x ON x.participation_id=p.id`
 
 func scanParticipation(row scanner) (Participation, error) {
 	var p Participation
 	var steps, attachments, history string
-	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase, &p.ResidentName, &p.TaskTitle, &p.ReportAt, &p.ReportID, &history)
+	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase, &p.ResidentName, &p.TaskTitle, &p.ReportAt, &p.ReportID, &history, &p.AwardedPoints)
 	if err != nil {
 		return p, missing(err)
 	}
@@ -372,7 +375,7 @@ func (s Store) completeStep(ctx context.Context, tx *sql.Tx, p *Participation, s
 	}
 	p.Status = "IN_PROGRESS"
 	if len(p.CompletedSteps) == required {
-		if err := s.credit(ctx, tx, *p); err != nil {
+		if err := s.credit(ctx, tx, p); err != nil {
 			return err
 		}
 		p.Status = "REWARDED"
@@ -381,12 +384,11 @@ func (s Store) completeStep(ctx context.Context, tx *sql.Tx, p *Participation, s
 	return err
 }
 
-func (s Store) credit(ctx context.Context, tx *sql.Tx, p Participation) error {
-	var delta int64
+func (s Store) credit(ctx context.Context, tx *sql.Tx, p *Participation) error {
 	if err := tx.QueryRowContext(ctx, `INSERT INTO point_transactions(resident_id,delta,participation_id,created_at)
 		SELECT ?,points,?,? FROM task_versions WHERE id=? RETURNING delta`,
-		p.ResidentID, p.ID, s.Now().Unix(), p.VersionID).Scan(&delta); err != nil {
+		p.ResidentID, p.ID, s.Now().Unix(), p.VersionID).Scan(&p.AwardedPoints); err != nil {
 		return err
 	}
-	return s.notification(ctx, tx, p, "POINTS_EARNED", strconv.FormatInt(p.ID, 10), "Баллы начислены", pointsMessage(delta))
+	return s.notification(ctx, tx, *p, "POINTS_EARNED", strconv.FormatInt(p.ID, 10), "Баллы начислены", pointsMessage(p.AwardedPoints))
 }

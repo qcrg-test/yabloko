@@ -17,18 +17,19 @@
 | GET /me, DELETE /session | сессия | Аккаунт или 204 |
 | GET /work-types | сессия | Активные типы работ с `id,code,name,category,order`. |
 | GET /catalog | житель | Полный отфильтрованный каталог с данными о местах. |
-| GET /tasks, GET /tasks/{id} | житель | Каталог опубликованных задач и карточка. Записанный житель также может открыть отменённое или завершённое задание. |
+| GET /tasks, GET /tasks/{id} | житель | Каталог и карточка содержат `customer`, имя автора `organizer_person` и организацию `organizer_organization`. Итоги модерации заявки недоступны жителю. Записанный житель также может открыть отменённое или завершённое задание. |
 | GET /me/calendar?from={unix}&to={unix}&scope={all\|mine} | житель | События с `id,title,category,location,points,starts_at,ends_at,schedule,status,capacity,occupied,work_types?,available,participation?`. `all` показывает опубликованные доступные задания. `mine` включает собственные записи, в том числе отменённые. Без `scope` возвращается объединение для главной и профиля. |
 | GET /organizer/tasks | организатор | Свои задания |
-| POST /tasks, PATCH /tasks/{id} | организатор | Полная форма TaskInput. Поле `customer` хранится в редакции и обязательно для новых заданий. Старые записи без заказчика можно редактировать. `expected_minutes` — необязательная оценка для `untimed`; она не ограничивает выполнение. |
+| GET /organizer/tasks/{id} | владелец | `{task,history}` с решениями по редакциям и комментариями модерации. Чужое задание возвращает 404 и при общей организации. Участники доступны через `GET /organizer/tasks/{id}/participations`. |
+| POST /tasks, PATCH /tasks/{id} | организатор | Полная форма TaskInput. При создании пустой `customer` заполняется из текущей организации аккаунта. Можно указать другого заказчика. Значение хранится в редакции. Старые записи без заказчика можно редактировать. `expected_minutes` — необязательная оценка для `untimed`; она не ограничивает выполнение. |
 | POST /tasks/{id}/submit | владелец | `{version_id}` → задача |
 | GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. `organizer_name` берётся из профиля организатора, `similarity` и `risk_verdict` — из фактического результата L1/L2 при его наличии. |
 | POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason?}`, где `reason` — необязательный комментарий. Действия `approve`, `reject`. Отклонённую заявку можно исправить и отправить новой редакцией. |
 | PATCH /moderation/tasks/{id}/event | модератор | `{version_id,description,location,starts_at,ends_at,schedule?,report_due_at?,capacity?}` → согласованная новая редакция опубликованного мероприятия с уведомлением записанным жителям. |
 | POST /tasks/{id}/participations | житель | → Participation, повтор активной записи возвращает существующее участие. При полном мероприятии или прекращённом участии — 409. |
+| GET /me/participations | житель | Свои участия с текущим `status`, `review_result` для актуального отчёта, последним комментарием `review_reason` и начисленными баллами `awarded_points`. `review_history` доступна организатору-владельцу. |
 | GET /me/notifications?before={id} | сессия | `{items,unread,next_before?}`. Событие содержит `id,task_id,kind,title,body,created_at,read`. |
 | PUT /me/notifications/{id}/read, PUT /me/notifications/read-all | сессия | Отметка одного собственного или всех собственных уведомлений. |
-| GET /me/participations | житель | Массив Participation |
 | POST /participations/{id}/report | владелец | `{text,attachment_ids?}` → Participation. Для шага с обязательным фото нужен ID загруженного вложения. |
 | POST /participations/{id}/evidence | владелец | `{kind,attachment_ids?}`, `kind=photo` или `manual`. Каждый шаг отправляется на проверку организатору. |
 | DELETE /attachments/{id} | житель | Удаляет собственное вложение, если оно ещё не вошло в отчёт. |
