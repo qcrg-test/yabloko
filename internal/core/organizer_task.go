@@ -13,8 +13,9 @@ type OrganizerTaskDecision struct {
 }
 
 type OrganizerTaskDetail struct {
-	Task    Task                    `json:"task"`
-	History []OrganizerTaskDecision `json:"history"`
+	Task                  Task                    `json:"task"`
+	History               []OrganizerTaskDecision `json:"history"`
+	ConfirmedParticipants int64                   `json:"confirmed_participants"`
 }
 
 func (s Store) OrganizerTask(ctx context.Context, organizer, taskID int64) (detail OrganizerTaskDetail, err error) {
@@ -22,6 +23,11 @@ func (s Store) OrganizerTask(ctx context.Context, organizer, taskID int64) (deta
 		detail.Task, err = scanTask(tx.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.organizer_id=?", taskID, organizer))
 		if err != nil {
 			return err
+		}
+		if detail.Task.Status == "COMPLETED" {
+			if err := tx.QueryRowContext(ctx, "SELECT "+confirmedImpactParticipants+" FROM tasks t WHERE t.id=?", taskID).Scan(&detail.ConfirmedParticipants); err != nil {
+				return err
+			}
 		}
 		rows, err := tx.QueryContext(ctx, `SELECT v.revision,d.outcome,d.reason,d.created_at
 			FROM moderation_decisions d JOIN task_versions v ON v.id=d.version_id

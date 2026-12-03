@@ -9,6 +9,7 @@
   import type { Account } from './AccountPicker.svelte';
   import { eventPeriod, kazanTimeZone, type CalendarEvent } from './calendar';
   import TaskLink from './TaskLink.svelte';
+  import ImpactBadge from './ImpactBadge.svelte';
   import Icon from './Icon.svelte';
   let { account, balance, events, redemptions, rewards, history, labels, busy, open, more, contribution }: {
     account: Account; balance: number; events: CalendarEvent[]; redemptions: Redemption[]; rewards: Reward[];
@@ -35,9 +36,13 @@
       <TaskLink href={`#task/${event.id}`}>
         <div class="card-top">
           <h3>{event.title}</h3>
-          <span class="badge {event.status === 'CANCELLED' ? 'danger' : event.participation === 'REWARDED' ? 'success' : ''}">
-            {event.status === 'CANCELLED' ? 'Отменено' : labels[event.participation ?? ''] ?? event.status}
-          </span>
+          <div class="actions">
+            {#if event.status === 'COMPLETED'}<span class="badge">{labels[event.status]}</span>{/if}
+            <span class="badge {event.status === 'CANCELLED' ? 'danger' : event.participation === 'REWARDED' ? 'success' : ''}">
+              {event.status === 'CANCELLED' ? 'Отменено' : labels[event.participation ?? ''] ?? labels[event.status] ?? event.status}
+            </span>
+            {#if event.status === 'COMPLETED' && event.impact_published}<ImpactBadge />{/if}
+          </div>
         </div>
         <p class="metadata">{eventPeriod(event)} · {event.location}</p>
       </TaskLink>

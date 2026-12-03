@@ -106,6 +106,8 @@ type Task struct {
 	Similarity            *float64   `json:"similarity,omitempty"`
 	RiskVerdict           string     `json:"risk_verdict,omitempty"`
 	ImpactPublished       bool       `json:"impact_published,omitempty"`
+	ResultPostID          int64      `json:"result_post_id,omitempty"`
+	ResultsPublishedAt    int64      `json:"results_published_at,omitempty"`
 }
 
 type scanner interface {

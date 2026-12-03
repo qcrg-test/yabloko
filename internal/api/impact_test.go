@@ -94,8 +94,13 @@ func TestImpactFeed(t *testing.T) {
 	f.call(organizer, "POST", organizerPath+"/complete", complete, 409, nil)
 	f.call(organizer, "POST", pendingPath+"/review", action{Action: "return", Reason: "Отчёт не подтверждён"}, 200, nil)
 	f.call(organizer, "POST", organizerPath+"/complete", complete, 200, &task)
-	if task.Status != "COMPLETED" {
+	if task.Status != "COMPLETED" || task.ImpactPublished || task.ResultPostID != 0 {
 		t.Fatalf("completion: %+v", task)
+	}
+	var detail core.OrganizerTaskDetail
+	f.call(organizer, "GET", organizerPath, nil, 200, &detail)
+	if detail.ConfirmedParticipants != 1 || detail.Task.ImpactPublished {
+		t.Fatalf("unexpected result form context: %+v", detail)
 	}
 	f.call(organizer, "GET", organizerPath+"/attendance/qr", nil, 409, nil)
 	f.upload(resident, route, input, "photos", nil, 403, nil)
@@ -111,6 +116,28 @@ func TestImpactFeed(t *testing.T) {
 	f.upload(organizer, route, input, "photos", nil, 409, nil)
 	if post.Participants != 1 || post.TimeSeconds != 75 || len(post.PhotoIDs) != 1 || post.Metrics[0].Value != 12.5 || post.Thanks != 0 {
 		t.Fatalf("published result: %+v", post)
+	}
+	f.call(organizer, "GET", organizerPath, nil, 200, &detail)
+	if !detail.Task.ImpactPublished || detail.Task.Status != "COMPLETED" ||
+		detail.Task.ResultPostID != post.ID || detail.Task.ResultsPublishedAt != post.CreatedAt {
+		t.Fatalf("publication state differs from stored result: %+v", detail.Task)
+	}
+	f.call(resident, "GET", taskPath, nil, 200, &task)
+	if !task.ImpactPublished || task.ResultPostID != post.ID {
+		t.Fatalf("resident task missing publication: %+v", task)
+	}
+	var calendar []core.CalendarEvent
+	f.call(resident, "GET", "/me/calendar?scope=mine", nil, 200, &calendar)
+	if len(calendar) != 1 || !calendar[0].ImpactPublished || calendar[0].Status != "COMPLETED" {
+		t.Fatalf("resident calendar missing publication: %+v", calendar)
+	}
+	postPath := fmt.Sprintf("/impact/%d", post.ID)
+	var opened core.ImpactPost
+	f.call(f.srv.Client(), "GET", postPath, nil, 401, nil)
+	f.call(otherResident, "GET", postPath, nil, 200, &opened)
+	f.call(otherResident, "GET", "/impact/99999", nil, 404, nil)
+	if opened.ID != post.ID || opened.Description != input.Description || len(opened.PhotoIDs) != 1 {
+		t.Fatalf("unexpected directly opened result: %+v", opened)
 	}
 	f.call(f.srv.Client(), "GET", "/impact", nil, 401, nil)
 	f.call(resident, "GET", "/impact?before=0", nil, 400, nil)

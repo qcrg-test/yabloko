@@ -15,7 +15,7 @@ const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.ti
 	v.category, v.points, v.starts_at, v.ends_at, v.schedule, COALESCE(v.report_due_at,0), v.location, COALESCE(v.district_code,''), v.verification_json,v.capacity,v.customer,v.expected_minutes,` + occupiedSeats + `,` + workTypeJSON + `,
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
- EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id), COALESCE(j.status,''),
+ i.id IS NOT NULL, COALESCE(i.id,0), COALESCE(i.created_at,0), COALESCE(j.status,''),
  CASE WHEN j.status='RUNNING' THEN COALESCE(j.active_stage,'') ELSE '' END,
  COALESCE(NULLIF(` + OrganizationNameSQL + `,''),u.name),u.name,` + OrganizationNameSQL + `,
  json_extract(j.result_json,'$.semantic.matches[0].score'),
@@ -23,7 +23,8 @@ const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.ti
    WHERE json_extract(value,'$.name')='risk' LIMIT 1),'') FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
 	LEFT JOIN moderation_decisions d ON d.id=(SELECT MAX(id) FROM moderation_decisions WHERE version_id=v.id)
  LEFT JOIN moderation_anchors a ON a.version_id=v.id
- LEFT JOIN verification_jobs j ON j.version_id=v.id JOIN users u ON u.id=t.organizer_id`
+ LEFT JOIN verification_jobs j ON j.version_id=v.id
+ LEFT JOIN impact_posts i ON i.task_id=t.id JOIN users u ON u.id=t.organizer_id`
 
 func scanTask(row scanner) (Task, error) {
 	var task Task
@@ -33,7 +34,8 @@ func scanTask(row scanner) (Task, error) {
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
 		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Schedule, &task.ReportDueAt, &task.Location, &task.District, &raw, &task.Capacity, &task.Customer, &task.ExpectedMinutes, &task.Occupied, &workJSON,
-		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.OrganizerPerson, &task.OrganizerOrganization, &task.Similarity, &task.RiskVerdict)
+		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ResultPostID, &task.ResultsPublishedAt,
+		&task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.OrganizerPerson, &task.OrganizerOrganization, &task.Similarity, &task.RiskVerdict)
 	if err != nil {
 		return task, missing(err)
 	}

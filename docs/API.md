@@ -20,7 +20,7 @@
 | GET /tasks, GET /tasks/{id} | житель | Каталог и карточка содержат `customer`, имя автора `organizer_person` и организацию `organizer_organization`. Итоги модерации заявки недоступны жителю. Записанный житель также может открыть отменённое или завершённое задание. |
 | GET /me/calendar?from={unix}&to={unix}&scope={all\|mine} | житель | События с `id,title,category,location,points,starts_at,ends_at,schedule,status,capacity,occupied,work_types?,available,participation?`. `all` показывает опубликованные доступные задания. `mine` включает собственные записи, в том числе отменённые. Без `scope` возвращается объединение для главной и профиля. |
 | GET /organizer/tasks | организатор | Свои задания |
-| GET /organizer/tasks/{id} | владелец | `{task,history}` с решениями по редакциям и комментариями модерации. Чужое задание возвращает 404 и при общей организации. Участники доступны через `GET /organizer/tasks/{id}/participations`. |
+| GET /organizer/tasks/{id} | владелец | `{task,history,confirmed_participants}` с решениями по редакциям и комментариями модерации. Для завершённого задания возвращается число подтверждённых участников. Чужое задание возвращает 404 и при общей организации. |
 | POST /tasks, PATCH /tasks/{id} | организатор | Полная форма TaskInput. При создании пустой `customer` заполняется из текущей организации аккаунта. Можно указать другого заказчика. Значение хранится в редакции. Старые записи без заказчика можно редактировать. `expected_minutes` — необязательная оценка для `untimed`; она не ограничивает выполнение. |
 | POST /tasks/{id}/submit | владелец | `{version_id}` → задача |
 | GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. `organizer_name` берётся из профиля организатора, `similarity` и `risk_verdict` — из фактического результата L1/L2 при его наличии. |
@@ -42,6 +42,7 @@
 | POST /organizer/tasks/{id}/complete | владелец | `{version_id}` → завершённое задание. Доступно после окончания и разбора ожидающих отчётов. |
 | POST /organizer/tasks/{id}/impact | владелец | Multipart `result`: JSON `{version_id,description,gratitude,metrics:[{label,value,unit}]}` с 1–5 показателями. Необязательные `photos` — до трёх PNG/JPEG по 5 МиБ. |
 | GET /impact | сессия | `{posts,next_before?,summary,categories}` с фильтрами `category,district,before`. Флаг `demo` отмечает вымышленную демонстрационную публикацию. Сводка и категории возвращаются на первой странице. |
+| GET /impact/{id} | сессия | Опубликованный результат по ID в том же формате, что элемент ленты. В заданиях `impact_published`, `result_post_id` и `results_published_at` выводятся из той же строки SQLite. Событие личного календаря возвращает `impact_published`. |
 | GET /impact/photos/{id} | сессия | Фото, отдельно загруженное в опубликованные итоги. |
 | PUT /impact/{id}/thanks, DELETE /impact/{id}/thanks | сессия | Установить или убрать «Спасибо». Повторы идемпотентны, ответ `{thanks,thanked}`. |
 | GET /districts | сессия | Районы по убыванию XP. Каждый результат содержит код, название, XP, число подтверждений, уникальных участников и историческое время участия. |

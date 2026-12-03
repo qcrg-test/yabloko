@@ -18,6 +18,9 @@ func (s server) impactRoutes(r chi.Router) {
 			return s.store.CompleteTask(r.Context(), a.ID, id, in.VersionID)
 		})))
 	r.Post("/organizer/tasks/{id}/impact", s.require("organizer", withID(s.publishImpact)))
+	r.Get("/impact/{id}", s.require("", withID(func(r *http.Request, a core.Account, id int64) (core.ImpactPost, error) {
+		return s.store.ImpactPost(r.Context(), a.ID, id)
+	})))
 	r.Get("/impact", s.require("", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 		var before int64
 		if cursor := r.URL.Query().Get("before"); cursor != "" {

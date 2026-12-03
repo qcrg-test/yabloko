@@ -1,5 +1,5 @@
 <script lang="ts">
-  export type IconName = 'heart' | 'home' | 'grid' | 'gift' | 'user' | 'list' | 'plus' | 'check' | 'settings' | 'pin' | 'rank' | 'news' | 'calendar' | 'bell' | 'arrow-left' | 'ellipsis';
+  export type IconName = 'heart' | 'home' | 'grid' | 'gift' | 'user' | 'list' | 'plus' | 'check' | 'check-circle' | 'settings' | 'pin' | 'rank' | 'news' | 'calendar' | 'bell' | 'arrow-left' | 'ellipsis';
   let { name, size = 20 }: { name: IconName; size?: number } = $props();
   const paths: Record<IconName, string> = {
     'arrow-left': 'm12 19-7-7 7-7M19 12H5',
@@ -12,6 +12,7 @@
     list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
     plus: 'M12 5v14M5 12h14',
     check: 'm5 12 4 4L19 6',
+    'check-circle': 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-13 0 2 2 4-4',
     settings: 'M4 7h16M4 17h16M8 4v6M16 14v6',
     pin: 'M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
     rank: 'M4 12h5v9H4zM9 5h6v16H9zM15 9h5v12h-5z',

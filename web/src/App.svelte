@@ -24,6 +24,7 @@
   import Achievements from './Achievements.svelte';
   import Contribution, { formatDuration, type Stats } from './Contribution.svelte';
   import ImpactFeed, { type Feed, type ImpactPost, type ImpactReaction } from './ImpactFeed.svelte';
+  import ImpactBadge from './ImpactBadge.svelte';
   import ImpactComposer from './ImpactComposer.svelte';
   import Leaderboard, { type Board, type RankPeriod } from './Leaderboard.svelte';
   import ReviewPanel, { type Decision, type ReviewRun } from './ReviewPanel.svelte';
@@ -47,12 +48,12 @@
   };
   type Task = TaskInput & {
     id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean; review_status?: string; review_stage?: string; organizer_name?: string; similarity?: number; risk_verdict?: string;
-    decision?: Decision; organizer_person?: string; organizer_organization?: string; occupied: number; free?: number; work_types?: WorkType[];
+    result_post_id?: number; decision?: Decision; organizer_person?: string; organizer_organization?: string; occupied: number; free?: number; work_types?: WorkType[];
   };
   type Participation = { id: number; resident_id: number; task_id: number; status: string; report?: string; review_reason?: string; review_result?: string; awarded_points?: number; resident_name?: string; task_title?: string; report_at?: number;
     completed_steps: string[]; attachment_ids: number[]; report_id?: number;
     review_history?: { id: number; action: string; comment?: string; created_at: number }[] };
-  type OrganizerDetail = { task: Task; history: { revision: number; outcome: string; reason?: string; created_at: number }[] };
+  type OrganizerDetail = { task: Task; confirmed_participants: number; history: { revision: number; outcome: string; reason?: string; created_at: number }[] };
   type Settings = { semantic_auto_enabled: boolean; semantic_approve_threshold: number;
     semantic_top_k: number; post_approval_audit_rate: number;
     agent_auto_approve_enabled: boolean; agent_approve_threshold: number;
@@ -89,7 +90,7 @@
     ],
   };
   const pageTitles: Record<string, string> = {
-    home: 'Город говорит спасибо', calendar: 'Календарь', profile: 'Профиль', notifications: 'Уведомления', task: 'Задание', 'organizer-task': 'Задание', catalog: 'Каталог заданий', participation: 'Моё участие',
+    home: 'Город говорит спасибо', calendar: 'Календарь', profile: 'Профиль', notifications: 'Уведомления', task: 'Задание', 'organizer-task': 'Задание', 'event-results': 'Итоги мероприятия', catalog: 'Каталог заданий', participation: 'Моё участие',
     rewards: 'Магазин наград', contribution: 'Мой вклад', achievements: 'Мои достижения', leaderboard: 'Лидеры добрых дел', districts: 'Рейтинг районов', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
     queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка задания', impact: 'Город меняется',
   };
@@ -98,6 +99,7 @@
     day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: kazanTimeZone,
   });
   let page = $state('home');
+  const organizerTaskScreens = ['organizer-task', 'event-results'];
   const backTargets: Record<string, string> = {
     task: 'catalog', 'organizer-task': 'tasks', create: 'tasks', reports: 'tasks', contribution: 'home', achievements: 'contribution',
     leaderboard: 'contribution', districts: 'leaderboard', participation: 'profile',
@@ -153,8 +155,8 @@
   let feed = $state<Feed>();
   let impactCategory = $state('');
   let impactDistrict = $state('');
-  let composerOpen = $state(false);
-  let impactTask = $state<number>();
+  let resultPost = $state<ImpactPost>();
+  let resultsOriginTop = 0;
   let districts = $state<District[]>([]);
   let selected = $state<number>();
   let reportFilter = $state('all');
@@ -208,7 +210,6 @@
 
   const organizerActivity = $derived(participations.filter((item) => item.report_at)
     .sort((a, b) => (b.report_at ?? 0) - (a.report_at ?? 0)).slice(0, 3));
-  const readyForImpact = $derived(tasks.filter((task) => task.status === 'COMPLETED' && !task.impact_published));
   const taskCategories = $derived([...new Set(tasks.map((task) => task.category))]);
   const activeReviewTask = $derived(tasks.find((task) => task.id === reviewTask));
   const visibleReports = $derived(participations.filter((item) =>
@@ -291,7 +292,7 @@
     }
     page = next;
     nowSeconds = Math.floor(Date.now() / 1000);
-    if (!['review', 'accounts', 'task', 'organizer-task'].includes(next) && taskRoute()) {
+    if (!['review', 'accounts', 'task', ...organizerTaskScreens].includes(next) && taskRoute()) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }
     if (next !== 'review' && next !== 'accounts') {
@@ -311,7 +312,7 @@
     delete returnPositions[current];
     if (current === 'create') resetTaskForm();
     const target = origin?.page ?? backTargets[current] ?? initialPage(me?.role);
-    if (['task', 'organizer-task'].includes(target) && detailID) {
+    if (['task', ...organizerTaskScreens].includes(target) && detailID) {
       window.history.replaceState(window.history.state, '', `#${target}/${detailID}`);
     }
     navigate(target, false);
@@ -347,19 +348,21 @@
   }
 
   function taskRoute() {
-    const match = /^#(task|organizer-task|review)\/([1-9]\d*)$/.exec(window.location.hash);
+    const match = /^#(task|organizer-task|event-results|review)\/([1-9]\d*)$/.exec(window.location.hash);
     if (!match) return;
     const id = Number(match[2]);
     if (Number.isSafeInteger(id)) return { screen: match[1], id };
   }
 
   function openTaskDetail(screen: string, id: number) {
+    if (screen === 'event-results') resultsOriginTop = page === 'organizer-task' && detailID === id ? window.scrollY : 0;
     detailID = id;
     detailTask = undefined;
     organizerDetail = undefined;
     organizerParticipants = [];
     detailError = '';
-    navigate(screen);
+    resultPost = undefined;
+    navigate(screen, page !== 'event-results');
   }
 
   async function loadTaskDetail(screen: string, id: number, signal?: AbortSignal) {
@@ -369,18 +372,22 @@
     } else {
       const [detail, participants] = await Promise.all([
         api<OrganizerDetail>(`/organizer/tasks/${id}`, 'GET', undefined, signal),
-        api<Participation[]>(`/organizer/tasks/${id}/participations`, 'GET', undefined, signal),
+        screen === 'organizer-task' ? api<Participation[]>(`/organizer/tasks/${id}/participations`, 'GET', undefined, signal) : [],
       ]);
       if (!signal?.aborted && page === screen && detailID === id) {
         organizerDetail = detail;
         organizerParticipants = participants;
+      }
+      if (screen === 'event-results' && detail.task.result_post_id) {
+        const post = await api<ImpactPost>(`/impact/${detail.task.result_post_id}`, 'GET', undefined, signal);
+        if (!signal?.aborted && page === screen && detailID === id) resultPost = post;
       }
     }
   }
 
   $effect(() => {
     const screen = page, id = detailID;
-    if (!id || !['task', 'organizer-task'].includes(screen)) return;
+    if (!id || !['task', ...organizerTaskScreens].includes(screen)) return;
     const controller = new AbortController();
     void loadTaskDetail(screen, id, controller.signal).catch((problem: Error) => {
       if (!controller.signal.aborted) detailError = problem.message;
@@ -569,17 +576,22 @@
     }
   }
 
-  function openComposer(task?: Task) {
-    impactTask = task?.id;
-    composerOpen = true;
-    navigate('impact');
+  async function returnFromResults() {
+    if (!detailID) {
+      navigate('tasks');
+      return;
+    }
+    window.history.replaceState(window.history.state, '', `#organizer-task/${detailID}`);
+    navigate('organizer-task', false);
+    await tick();
+    if (page === 'organizer-task') window.scrollTo(0, resultsOriginTop);
   }
 
   function publishImpact(id: number, form: FormData) {
     void run(async () => {
-      await api(`/organizer/tasks/${id}/impact`, 'POST', form);
-      composerOpen = false;
-      impactTask = undefined;
+      await api<ImpactPost>(`/organizer/tasks/${id}/impact`, 'POST', form);
+      if (page === 'event-results' && detailID === id) await returnFromResults();
+      showToast('Итоги мероприятия опубликованы');
     });
   }
 
@@ -619,10 +631,12 @@
           void run(async () => {});
         }
       } else if (route && (route.screen === 'task' && me?.role === 'resident' ||
-        route.screen === 'organizer-task' && me?.role === 'organizer')) {
+        organizerTaskScreens.includes(route.screen) && me?.role === 'organizer')) {
         if (page !== route.screen || detailID !== route.id) openTaskDetail(route.screen, route.id);
       } else if (page === 'review') {
         void returnToQueue();
+      } else if (page === 'event-results') {
+        void returnFromResults();
       } else if (page === 'task' || page === 'organizer-task') {
         void goBack();
       }
@@ -713,8 +727,8 @@
       rankPeriod = 'month';
       feed = undefined;
       impactCategory = impactDistrict = '';
-      composerOpen = false;
-      impactTask = undefined;
+      resultPost = undefined;
+      resultsOriginTop = 0;
       district = '';
       detailID = undefined;
       organizerDetail = undefined;
@@ -948,7 +962,7 @@
 
 {/snippet}
 
-<Shell role={me?.role} page={page === 'organizer-task' ? 'tasks' : page === 'task' ? taskOrigin === 'calendar' ? 'calendar' : taskOrigin === 'profile' ? 'profile' : 'catalog' : page === 'review' ? 'queue' : ['leaderboard', 'achievements', 'districts', 'contribution'].includes(page) ? 'profile' : page} {busy} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
+<Shell role={me?.role} page={organizerTaskScreens.includes(page) ? 'tasks' : page === 'task' ? taskOrigin === 'calendar' ? 'calendar' : taskOrigin === 'profile' ? 'profile' : 'catalog' : page === 'review' ? 'queue' : ['leaderboard', 'achievements', 'districts', 'contribution'].includes(page) ? 'profile' : page} {busy} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if toast}<div class="toast" role="status">{toast}</div>{/if}
   {#if !me || page === 'accounts'}
@@ -958,18 +972,7 @@
   {:else if page === 'impact'}
     <div class="page-heading">
       <div><h1>Город меняется</h1><p>Результаты завершённых городских заданий</p></div>
-      {#if me.role === 'organizer' && readyForImpact.length && !composerOpen}
-        <button class="primary" onclick={() => openComposer()}>Опубликовать итоги</button>
-      {/if}
     </div>
-    {#if me.role === 'organizer' && composerOpen && readyForImpact.length}
-      {#key impactTask}
-        <section>
-          <ImpactComposer tasks={readyForImpact} taskID={impactTask} {busy} publish={publishImpact}
-            cancel={() => { composerOpen = false; impactTask = undefined; }} />
-        </section>
-      {/key}
-    {/if}
     {#if feed?.summary}
       <div class="stats impact-stats">
         <div class="card stat"><strong>{feed.summary.participants}</strong><span>Участников</span></div>
@@ -999,7 +1002,9 @@
     <div class="page-heading"><h1>Уведомления</h1></div>
     <Notifications {inbox} full openTask={openNotice} mark={markNotice} markAll={() => markNotice()} loadMore={moreNotices} />
   {:else if me.role === 'organizer'}
-    {#if ['create', 'reports', 'organizer-task'].includes(page)}<div class="subpage-toolbar"><BackButton back={goBack} /></div>{/if}
+    {#if ['create', 'reports', ...organizerTaskScreens].includes(page)}
+      <div class="subpage-toolbar"><BackButton back={page === 'event-results' ? returnFromResults : goBack} /></div>
+    {/if}
     <div class="page-heading">
       <div><h1>{page === 'overview' ? 'Кабинет организатора' : editing && page === 'create' ? 'Редактирование задания' : page === 'organizer-task' && organizerDetail ? organizerDetail.task.title : pageTitles[page]}</h1>
         {#if page === 'overview'}<p>{me.organization || me.name} · задания и отчёты</p>{/if}
@@ -1126,13 +1131,46 @@
         </div>
       </form>
     </section>
+    {:else if page === 'event-results'}
+      {#if detailError}
+        <p class="inset" role="alert">{detailError}</p>
+      {:else if organizerDetail}
+        {@const task = organizerDetail.task}
+        {#if task.status === 'COMPLETED'}
+          <section class="stack" aria-label="Итоги задания">
+            <dl class="panel event-results-facts" aria-label="Данные мероприятия">
+              <div><dt>Мероприятие</dt><dd>{task.title}</dd></div>
+              <div><dt>Категория</dt><dd><span class="badge teal">{task.category}</span></dd></div>
+              <div><dt>Дата проведения</dt><dd>{eventPeriod(task)}</dd></div>
+              <div><dt>Подтверждённые участники</dt><dd>{organizerDetail.confirmed_participants}</dd></div>
+            </dl>
+            {#if task.impact_published}
+              <div><ImpactBadge /></div>
+              {#if resultPost}<ImpactFeed feed={{ posts: [resultPost] }} {busy} react={reactToImpact} loadNext={moreImpact} />
+              {:else}<p class="subtle" role="status">Загружаем публикацию…</p>{/if}
+            {:else}
+              {#key task.id}<ImpactComposer {task} {busy} publish={publishImpact} />{/key}
+            {/if}
+          </section>
+        {:else}
+          <p class="inset">Итоги можно опубликовать после завершения задания.</p>
+        {/if}
+      {:else}
+        <p class="inset" role="status">Загружаем задание…</p>
+      {/if}
     {:else if page === 'organizer-task'}
       {#if organizerDetail}
         {@const task = organizerDetail.task}
         <div class="task-detail-layout">
           <div class="stack">
             <article>
-              <div class="card-top"><span class="badge teal">{task.category}</span><span class="badge">{verificationStatus(task)}</span></div>
+              <div class="card-top">
+                <span class="badge teal">{task.category}</span>
+                <div class="actions">
+                  <span class="badge">{verificationStatus(task)}</span>
+                  {#if task.status === 'COMPLETED' && task.impact_published}<ImpactBadge />{/if}
+                </div>
+              </div>
               <p><strong>Заказчик:</strong> {task.customer || 'Не указан'}</p>
               <p class="task-description">{task.description}</p>
               <p class="metadata"><Icon name="pin" size={16} />{task.location}</p>
@@ -1162,8 +1200,8 @@
                   <span class="subtle">Отчёты принимаются до {dateFormat.format(task.report_due_at * 1000)}</span>
                 {/if}
               {:else if task.status === 'COMPLETED'}
-                {#if task.impact_published}<span class="badge success">Итоги опубликованы</span>
-                {:else}<button onclick={() => openComposer(task)}>Опубликовать итоги</button>{/if}
+                <a class="action-link" class:primary={!task.impact_published}
+                  href={`#event-results/${task.id}`}>{task.impact_published ? 'Посмотреть итоги' : 'Опубликовать итоги'}</a>
               {/if}
               </div>
             </article>
@@ -1203,7 +1241,13 @@
         {#if page === 'overview'}<div class="page-heading"><h2>Недавние задания</h2><button onclick={() => navigate('tasks')}>Все задания</button></div>{/if}
         {#each (page === 'overview' ? tasks.filter((task) => task.status !== 'CHANGES_REQUESTED').slice(0, 6) : tasks) as task (task.id)}
           <TaskLink id={`organizer-task-${task.id}`} href={`#organizer-task/${task.id}`}>
-            <div class="card-top"><h3>{task.title}</h3><span class="badge">{verificationStatus(task)}</span></div>
+            <div class="card-top">
+              <h3>{task.title}</h3>
+              <div class="actions">
+                <span class="badge">{verificationStatus(task)}</span>
+                {#if task.status === 'COMPLETED' && task.impact_published}<ImpactBadge />{/if}
+              </div>
+            </div>
             <p class="metadata"><Icon name="pin" size={16} />{task.location} · {task.points} баллов</p>
             {@render taskWorkAndSeats(task)}
           </TaskLink>
@@ -1374,7 +1418,13 @@
         <div class="review-layout">
           <div class="stack">
             <article>
-              <span class="badge">{task.category}</span>
+              <div class="actions">
+                <span class="badge">{task.category}</span>
+                {#if task.status === 'COMPLETED'}
+                  <span class="badge">{labels[task.status]}</span>
+                  {#if task.impact_published}<ImpactBadge />{/if}
+                {/if}
+              </div>
               <h2>{task.title}</h2>
               {#if reviewRun?.author.name}
                 <p class="metadata review-author">
@@ -1486,6 +1536,7 @@
             {/if}
             <div class="actions">
               <span class="badge">{verificationStatus(task)}</span>
+              {#if task.status === 'COMPLETED' && task.impact_published}<ImpactBadge />{/if}
             </div>
           </TaskLink>
         {:else}
@@ -1529,7 +1580,13 @@
       {@const active = participation && ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status)}
       <div class="task-detail-layout">
         <article class="task-detail">
-          <span class="badge teal">{task.category}</span>
+          <div class="actions">
+            <span class="badge teal">{task.category}</span>
+            {#if task.status === 'COMPLETED'}
+              <span class="badge">{labels[task.status]}</span>
+              {#if task.impact_published}<ImpactBadge />{/if}
+            {/if}
+          </div>
           <dl class="task-parties">
             <div><dt>Заказчик</dt><dd>{task.customer || 'Не указан'}</dd></div>
             <div><dt>Организатор</dt><dd>{task.organizer_person || 'Не указан'}</dd></div>
@@ -1645,6 +1702,9 @@
           <div class="actions card-actions task-summary">
             {#if task.status === 'CANCELLED'}
               <span class="badge danger">Мероприятие отменено</span>
+            {:else if task.status === 'COMPLETED'}
+              <span class="badge">{labels[task.status]}</span>
+              {#if task.impact_published}<ImpactBadge />{/if}
             {:else if participation}
               <span class="badge {participation.status === 'REWARDED' ? 'success' : ''}">{labels[participation.status] ?? participation.status}</span>
             {:else if task.ends_at <= nowSeconds || !isCurrentTask(task)}

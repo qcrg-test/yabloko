@@ -8,20 +8,21 @@ import (
 )
 
 type CalendarEvent struct {
-	ID            int64      `json:"id"`
-	Title         string     `json:"title"`
-	Category      string     `json:"category"`
-	Location      string     `json:"location"`
-	Points        int64      `json:"points"`
-	StartsAt      int64      `json:"starts_at"`
-	EndsAt        int64      `json:"ends_at"`
-	Schedule      string     `json:"schedule"`
-	Status        string     `json:"status"`
-	Capacity      int64      `json:"capacity"`
-	Occupied      int64      `json:"occupied"`
-	WorkTypes     []WorkType `json:"work_types,omitempty"`
-	Available     bool       `json:"available"`
-	Participation string     `json:"participation,omitempty"`
+	ID              int64      `json:"id"`
+	Title           string     `json:"title"`
+	Category        string     `json:"category"`
+	Location        string     `json:"location"`
+	Points          int64      `json:"points"`
+	StartsAt        int64      `json:"starts_at"`
+	EndsAt          int64      `json:"ends_at"`
+	Schedule        string     `json:"schedule"`
+	Status          string     `json:"status"`
+	Capacity        int64      `json:"capacity"`
+	Occupied        int64      `json:"occupied"`
+	WorkTypes       []WorkType `json:"work_types,omitempty"`
+	Available       bool       `json:"available"`
+	Participation   string     `json:"participation,omitempty"`
+	ImpactPublished bool       `json:"impact_published,omitempty"`
 }
 
 const publiclyAvailable = `t.status='PUBLISHED' AND v.ends_at>? AND NOT EXISTS
@@ -36,7 +37,8 @@ type CalendarQuery struct {
 func (s Store) Calendar(ctx context.Context, resident int64, filter CalendarQuery) ([]CalendarEvent, error) {
 	now := s.Now().Unix()
 	query := `SELECT t.id,v.title,v.category,v.location,v.points,v.starts_at,v.ends_at,v.schedule,t.status,
-		COALESCE(x.kind,p.status,''),v.capacity,` + occupiedSeats + `,` + workTypeJSON + `,((` + publiclyAvailable + `) AND (v.capacity=0 OR ` + occupiedSeats + `<v.capacity))
+		COALESCE(x.kind,p.status,''),v.capacity,` + occupiedSeats + `,` + workTypeJSON + `,((` + publiclyAvailable + `) AND (v.capacity=0 OR ` + occupiedSeats + `<v.capacity)),
+		EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id)
 		FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
 		LEFT JOIN participations p ON p.task_id=t.id AND p.resident_id=? LEFT JOIN participation_exits x ON x.participation_id=p.id WHERE `
 	args := []any{now, resident}
@@ -67,7 +69,7 @@ func (s Store) Calendar(ctx context.Context, resident int64, filter CalendarQuer
 	return collect(rows, func(row scanner) (event CalendarEvent, err error) {
 		var workJSON string
 		err = row.Scan(&event.ID, &event.Title, &event.Category, &event.Location, &event.Points, &event.StartsAt,
-			&event.EndsAt, &event.Schedule, &event.Status, &event.Participation, &event.Capacity, &event.Occupied, &workJSON, &event.Available)
+			&event.EndsAt, &event.Schedule, &event.Status, &event.Participation, &event.Capacity, &event.Occupied, &workJSON, &event.Available, &event.ImpactPublished)
 		if err == nil {
 			err = json.Unmarshal([]byte(workJSON), &event.WorkTypes)
 		}

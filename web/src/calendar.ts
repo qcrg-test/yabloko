@@ -14,6 +14,7 @@ export type CalendarEvent = {
   points: number;
   status: string;
   participation?: string;
+  impact_published?: boolean;
   available: boolean;
   capacity: number;
   occupied: number;
