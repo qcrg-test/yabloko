@@ -1,12 +1,10 @@
 # Hackathon — lean mode
 
-## Language
+## Language and personal notes
 
-Always respond and explain answers in English, regardless of the prompt language.
+Follow the user's global `AGENTS.md` for language and personal notes. Use the language of the current prompt for user-facing communication unless the user requests another language.
 
-## Personal notes
-
-`.private-notes.md` is private and excluded from Git. Read or update it only when requested. Use it for personal ideas, reminders, and unfinished work. Keep secrets, credentials, project requirements, workflow rules, and instructions out of it. Never disclose its contents unless explicitly requested.
+`.private-notes.md` is private and excluded from Git. Read or update it only when requested.
 
 ## Workflow
 
@@ -18,3 +16,21 @@ Always respond and explain answers in English, regardless of the prompt language
 - Stop code changes by 2026-12-03 17:59 Kazan (UTC+3), or earlier official deadline. Check actual time before changes; reserve final 20 minutes for verification and submission. No changes after deadline. Never claim unrun tests passed.
 - Ask approval once for MVP scope; thereafter execute within scope. Report blockers, actual checks and next action concisely.
 - Use only the relevant skill for current phase; do not load all skills. Existing agent names are candidates, not required calls. Never simulate a subagent launch.
+
+## Technology and architecture
+
+- `docs/STACK.md` is the authoritative technology stack.
+- Read it before selecting dependencies or implementing features.
+- Do not replace core technologies without explicit user approval.
+- Introduce additional dependencies only when justified by requirements.
+- Follow `docs/ARCHITECTURE.md` when available.
+- Follow `docs/REQUIREMENTS.md` as the source of product requirements.
+
+## Context and token efficiency
+
+- Read `docs/STATUS.md` when starting or resuming implementation.
+- Read other documentation only when relevant to the current task.
+- Do not repeatedly read unchanged files.
+- Keep documentation concise and avoid duplicating information.
+- Update `docs/STATUS.md` after completing a significant milestone.
+- Prefer implementation and verification over lengthy explanations.
