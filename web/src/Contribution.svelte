@@ -18,8 +18,8 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte';
-  let { stats, name, district, rank, compact = false, rewards, leaders, achievements }: {
-    stats: Stats; name: string; district?: string; rank?: number; compact?: boolean; rewards: () => void; leaders: () => void; achievements: () => void;
+  let { stats, name, district, rank, compact = false, details, rewards, leaders, achievements }: {
+    stats: Stats; name: string; district?: string; rank?: number; compact?: boolean; details?: () => void; rewards: () => void; leaders: () => void; achievements: () => void;
   } = $props();
   const numberFormat = new Intl.NumberFormat('ru-RU');
   const shortMonth = new Intl.DateTimeFormat('ru-RU', { month: 'short', timeZone: 'UTC' });
@@ -30,7 +30,7 @@
 <section class="panel compact-contribution">
   <div class="page-heading">
     <div><h2>{name}</h2><p>{district ? `${district} район · ` : ''}Уровень {stats.level.number} · {stats.level.title}</p></div>
-    <button onclick={achievements}>Достижения</button>
+    <div class="actions"><button onclick={achievements}>Достижения</button><button onclick={details}>Подробнее о вкладе</button></div>
   </div>
   <div class="contribution-grid">
     <div class="points-card stat balance-tile">

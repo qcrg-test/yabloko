@@ -11,11 +11,10 @@
 </script>
 
 <script lang="ts">
-  let { events, labels, open }: { events: Event[]; labels: Record<string, string>; open: (id: number) => void } = $props();
   const today = kazanDay(Date.now() / 1000);
-  let selected = $state(today);
-  let month = $state(today.slice(0, 7));
-  let mine = $state(false);
+  let { events, labels, open, selected = $bindable(today), month = $bindable(today.slice(0, 7)), mine = $bindable(false) }: {
+    events: Event[]; labels: Record<string, string>; open: (id: number) => void; selected?: string; month?: string; mine?: boolean;
+  } = $props();
   const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   const heading = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', month: 'long', year: 'numeric' });
   const dateTitle = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' });

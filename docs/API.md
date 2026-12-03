@@ -31,17 +31,19 @@
 | POST /participations/{id}/evidence | владелец | `{kind,attachment_ids?}`, `kind=photo` или `manual`. Каждый шаг отправляется на проверку организатору. |
 | DELETE /attachments/{id} | житель | Удаляет собственное вложение, если оно ещё не вошло в отчёт. |
 | POST /participations/{id}/survey | владелец | `{answers:{"question_id":"option_id"}}` → Participation |
+| GET /organizer/participations | организатор | Участия по всем своим заданиям для кабинета и очереди отчётов. |
 | GET /organizer/tasks/{id}/participations | организатор | Очередь своего задания |
 | POST /participations/{id}/review | организатор | `{action,reason}`; action: `approve`, `return`, `reject` |
 | GET /leaderboard?period=month\|all | житель | `{period,entries,profile,xp,place?}` |
 | PUT /me/leaderboard | житель | `{enabled}` → согласие и присвоенный псевдоним при публикации |
 | POST /organizer/tasks/{id}/complete | владелец | `{version_id}` → завершённое задание. Доступно после окончания и разбора ожидающих отчётов. |
 | POST /organizer/tasks/{id}/impact | владелец | Multipart `result`: JSON `{version_id,description,gratitude,metrics:[{label,value,unit}]}` с 1–5 показателями. Необязательные `photos` — до трёх PNG/JPEG по 5 МиБ. |
-| GET /impact?before={id} | сессия | `{posts,next_before?}`, свежие итоги с системными `participants,time_seconds` и отдельными показателями организатора. |
+| GET /impact | сессия | `{posts,next_before?,summary,categories}` с фильтрами `category,district,before`. Сводка и категории возвращаются на первой странице. |
 | GET /impact/photos/{id} | сессия | Фото, отдельно загруженное в опубликованные итоги. |
 | PUT /impact/{id}/thanks, DELETE /impact/{id}/thanks | сессия | Установить или убрать «Спасибо». Повторы идемпотентны, ответ `{thanks,thanked}`. |
 | GET /districts | сессия | Районы по убыванию XP. Каждый результат содержит код, название, XP, число подтверждений, уникальных участников и историческое время участия. |
 | GET /me/points | житель | `{balance}` |
+| GET /me/points/history?before={id} | житель | `{items,next_before?}`. Запись содержит `id,title,task_id?,delta,created_at`. История доступна только её владельцу. |
 | GET /me/contribution | житель | `{balance,earned,spent,completed,rewards,time_seconds,xp,categories,months,level,achievements}` |
 | GET /rewards | житель | Массив `{id,name,price,stock}` |
 | POST /rewards/{id}/redeem | житель | `{idempotency_key}` → Redemption. Ключ привязан к жителю, повтор с другой наградой даёт 409. |
@@ -57,7 +59,7 @@
 |---|---|
 | GET /moderation/tasks/{id}/runs | Модератор получает запуск проверки текущей редакции |
 | GET /moderation/settings, PATCH /moderation/settings | Версия, глобальные пороги и настройки по категории |
-| GET /moderation/stats | `{semantic_publications,pending_audit}` |
+| GET /moderation/stats | `{semantic_publications,pending_audit,auto_publications,auto_rejections,days}`. `days` — автоматические и ручные решения за семь дней по Казани. |
 | PATCH /moderation/tasks/{id}/trust | `{version_id,trusted}` для редакции, согласованной или подтверждённой аудитом человеком |
 | POST /moderation/tasks/{id}/audit | `{version_id,reason}` → подтверждение аудита публикации |
 | POST /moderation/tasks/{id}/cancel, POST /organizer/tasks/{id}/cancel | `{version_id,reason}` → отменённое задание. Начисленные баллы сохраняются. |

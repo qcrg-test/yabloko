@@ -28,7 +28,7 @@ func (s server) impactRoutes(r chi.Router) {
 				return
 			}
 		}
-		respond(w, values(s.store.ImpactFeed(r.Context(), a.ID, before)))
+		respond(w, values(s.store.ImpactFeed(r.Context(), a.ID, core.ImpactFilter{Before: before, Category: r.URL.Query().Get("category"), District: r.URL.Query().Get("district")})))
 	}))
 	for _, active := range []bool{true, false} {
 		method := http.MethodDelete

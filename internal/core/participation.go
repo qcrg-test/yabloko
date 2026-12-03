@@ -19,6 +19,9 @@ type Participation struct {
 	ReviewReason    string   `json:"review_reason,omitempty"`
 	CompletedSteps  []string `json:"completed_steps"`
 	AttachmentIDs   []int64  `json:"attachment_ids"`
+	ResidentName    string   `json:"resident_name,omitempty"`
+	TaskTitle       string   `json:"task_title,omitempty"`
+	ReportAt        int64    `json:"report_at,omitempty"`
 	AttendancePhase string   `json:"attendance_phase,omitempty"`
 }
 
@@ -30,13 +33,16 @@ const participationQuery = `SELECT p.id,p.task_id,p.version_id,p.resident_id,p.s
 	(SELECT json_group_array(step_id) FROM verification_results WHERE participation_id=p.id),
 	(SELECT json_group_array(attachment_id) FROM report_attachments WHERE report_id=
 		(SELECT MAX(id) FROM report_events WHERE participation_id=p.id AND action='SUBMITTED')),
-	COALESCE((SELECT phase FROM attendance_events WHERE participation_id=p.id ORDER BY phase DESC LIMIT 1),'')
+	COALESCE((SELECT phase FROM attendance_events WHERE participation_id=p.id ORDER BY phase DESC LIMIT 1),''),
+	(SELECT name FROM users WHERE id=p.resident_id),
+	(SELECT title FROM task_versions WHERE id=p.version_id),
+	COALESCE((SELECT created_at FROM report_events WHERE participation_id=p.id AND action='SUBMITTED' ORDER BY id DESC LIMIT 1),0)
 	FROM participations p JOIN tasks t ON t.id=p.task_id`
 
 func scanParticipation(row scanner) (Participation, error) {
 	var p Participation
 	var steps, attachments string
-	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase)
+	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase, &p.ResidentName, &p.TaskTitle, &p.ReportAt)
 	if err != nil {
 		return p, missing(err)
 	}
@@ -82,16 +88,21 @@ func (s Store) Participations(ctx context.Context, actor Account, taskID int64) 
 	where := " WHERE p.resident_id=?"
 	args := []any{actor.ID}
 	if actor.Role == "organizer" {
-		var owner int64
-		if err := s.DB.QueryRowContext(ctx, "SELECT organizer_id FROM tasks WHERE id=?", taskID).Scan(&owner); err != nil {
-			return nil, missing(err)
+		where = " WHERE t.organizer_id=?"
+		args = []any{actor.ID}
+		if taskID != 0 {
+			var owner int64
+			if err := s.DB.QueryRowContext(ctx, "SELECT organizer_id FROM tasks WHERE id=?", taskID).Scan(&owner); err != nil {
+				return nil, missing(err)
+			}
+			if owner != actor.ID {
+				return nil, ErrMissing
+			}
+			where += " AND p.task_id=?"
+			args = append(args, taskID)
 		}
-		if owner != actor.ID {
-			return nil, ErrMissing
-		}
-		where = " WHERE p.task_id=?"
-		args = []any{taskID}
 	}
+
 	rows, err := s.DB.QueryContext(ctx, participationQuery+where+" ORDER BY p.id DESC", args...)
 	if err != nil {
 		return nil, err

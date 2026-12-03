@@ -39,15 +39,30 @@ type ImpactPost struct {
 	Title        string  `json:"title"`
 	Category     string  `json:"category"`
 	Organization string  `json:"organization"`
+	District     string  `json:"district,omitempty"`
 	CreatedAt    int64   `json:"created_at"`
 	Participants int64   `json:"participants"`
 	TimeSeconds  int64   `json:"time_seconds"`
 	PhotoIDs     []int64 `json:"photo_ids"`
 }
 
+type ImpactSummary struct {
+	Posts        int64 `json:"posts"`
+	Participants int64 `json:"participants"`
+	TimeSeconds  int64 `json:"time_seconds"`
+}
+
 type ImpactPage struct {
-	Posts      []ImpactPost `json:"posts"`
-	NextBefore int64        `json:"next_before,omitempty"`
+	Posts      []ImpactPost  `json:"posts"`
+	NextBefore int64         `json:"next_before,omitempty"`
+	Summary    ImpactSummary `json:"summary"`
+	Categories []string      `json:"categories"`
+}
+
+type ImpactFilter struct {
+	Category string
+	District string
+	Before   int64
 }
 
 func (s Store) CompleteTask(ctx context.Context, organizer, taskID, versionID int64) (task Task, err error) {
@@ -157,7 +172,7 @@ func impactPublishable(ctx context.Context, db queryRower, organizer, taskID, ve
 	return nil
 }
 
-const impactQuery = `SELECT i.id,i.task_id,i.version_id,v.title,v.category,u.organization,i.description,
+const impactQuery = `SELECT i.id,i.task_id,i.version_id,v.title,v.category,u.organization,COALESCE((SELECT name FROM city_districts WHERE code=v.district_code),''),i.description,
 	i.metrics_json,i.gratitude,i.created_at,
 	(SELECT COUNT(*) FROM participations p WHERE p.task_id=i.task_id AND p.status='REWARDED'),
 	(SELECT COALESCE(SUM(at.seconds),0) FROM participations p JOIN confirmed_participation_time at ON at.participation_id=p.id
@@ -169,7 +184,7 @@ const impactQuery = `SELECT i.id,i.task_id,i.version_id,v.title,v.category,u.org
 
 func scanImpact(row scanner) (post ImpactPost, err error) {
 	var metrics, photos string
-	err = row.Scan(&post.ID, &post.TaskID, &post.VersionID, &post.Title, &post.Category, &post.Organization,
+	err = row.Scan(&post.ID, &post.TaskID, &post.VersionID, &post.Title, &post.Category, &post.Organization, &post.District,
 		&post.Description, &metrics, &post.Gratitude, &post.CreatedAt, &post.Participants, &post.TimeSeconds,
 		&post.Thanks, &post.Thanked, &photos)
 	if err != nil {
@@ -182,18 +197,49 @@ func scanImpact(row scanner) (post ImpactPost, err error) {
 	return post, err
 }
 
-func (s Store) ImpactFeed(ctx context.Context, userID, before int64) (page ImpactPage, err error) {
+func (s Store) ImpactFeed(ctx context.Context, userID int64, filter ImpactFilter) (page ImpactPage, err error) {
 	const pageSize = 20
-	rows, err := s.DB.QueryContext(ctx, impactQuery+" WHERE (?=0 OR i.id<?) ORDER BY i.id DESC LIMIT ?",
-		userID, before, before, pageSize+1)
-	if err != nil {
-		return page, err
+	const conditions = `(?='' OR v.category=?) AND (?='' OR v.district_code=?)`
+	if len(filter.Category) > 80 || len(filter.District) > 40 {
+		return page, ErrInvalid
 	}
-	page.Posts, err = collect(rows, scanImpact)
-	if len(page.Posts) > pageSize {
-		page.Posts = page.Posts[:pageSize]
-		page.NextBefore = page.Posts[pageSize-1].ID
-	}
+	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		rows, err := tx.QueryContext(ctx, impactQuery+" WHERE "+conditions+" AND (?=0 OR i.id<?) ORDER BY i.id DESC LIMIT ?",
+			userID, filter.Category, filter.Category, filter.District, filter.District, filter.Before, filter.Before, pageSize+1)
+		if err != nil {
+			return err
+		}
+		page.Posts, err = collect(rows, scanImpact)
+		if err != nil {
+			return err
+		}
+		if len(page.Posts) > pageSize {
+			page.Posts = page.Posts[:pageSize]
+			page.NextBefore = page.Posts[pageSize-1].ID
+		}
+		if filter.Before != 0 {
+			return nil
+		}
+		err = tx.QueryRowContext(ctx, `SELECT COUNT(DISTINCT i.id), COUNT(DISTINCT p.resident_id), COALESCE(SUM(at.seconds),0)
+			FROM impact_posts i JOIN task_versions v ON v.id=i.version_id
+			LEFT JOIN participations p ON p.task_id=i.task_id AND p.status='REWARDED'
+			LEFT JOIN confirmed_participation_time at ON at.participation_id=p.id
+			WHERE `+conditions, filter.Category, filter.Category, filter.District, filter.District).
+			Scan(&page.Summary.Posts, &page.Summary.Participants, &page.Summary.TimeSeconds)
+		if err != nil {
+			return err
+		}
+		rows, err = tx.QueryContext(ctx, `SELECT DISTINCT v.category FROM impact_posts i
+			JOIN task_versions v ON v.id=i.version_id ORDER BY v.category`)
+		if err != nil {
+			return err
+		}
+		page.Categories, err = collect(rows, func(row scanner) (value string, err error) {
+			err = row.Scan(&value)
+			return value, err
+		})
+		return err
+	})
 	return page, err
 }
 

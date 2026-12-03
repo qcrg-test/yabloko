@@ -93,6 +93,34 @@ func TestPhotoAndManualEvidence(t *testing.T) {
 		t.Fatalf("balance=%v", points)
 	}
 	f.call(resident, "POST", "/rewards/1/redeem", map[string]string{"idempotency_key": "photo-reward"}, 200, nil)
+	var history core.PointHistory
+	f.call(organizer, "GET", "/me/points/history", nil, 403, nil)
+	f.call(other, "GET", "/me/points/history", nil, 200, &history)
+	if len(history.Items) != 0 {
+		t.Fatalf("other resident history: %+v", history)
+	}
+	f.call(resident, "GET", "/me/points/history", nil, 200, &history)
+	if len(history.Items) != 2 || history.Items[0].Delta != -25 || history.Items[0].Title != "Билет на городскую экскурсию" ||
+		history.Items[1].TaskID != task.ID || history.Items[1].Delta != 25 || history.Items[1].Title != task.Title {
+		t.Fatalf("resident ledger: %+v", history)
+	}
+	f.call(resident, "GET", "/me/points/history?before=0", nil, 400, nil)
+	f.call(resident, "GET", fmt.Sprintf("/me/points/history?before=%d", history.Items[0].ID), nil, 200, &history)
+	if len(history.Items) != 1 || history.Items[0].Delta != 25 {
+		t.Fatalf("ledger cursor: %+v", history)
+	}
+
+	var reports []core.Participation
+	f.call(resident, "GET", "/organizer/participations", nil, 403, nil)
+	f.call(f.client(5, "organizer"), "GET", "/organizer/participations", nil, 200, &reports)
+	if len(reports) != 0 {
+		t.Fatalf("other organizer report list: %+v", reports)
+	}
+	f.call(organizer, "GET", "/organizer/participations", nil, 200, &reports)
+	if len(reports) != 1 || reports[0].TaskTitle != task.Title || reports[0].ResidentName == "" || reports[0].ReportAt == 0 {
+		t.Fatalf("organizer report list: %+v", reports)
+	}
+
 	var inbox core.Inbox
 	f.call(resident, "GET", "/me/notifications", nil, 200, &inbox)
 	kinds := map[string]int{}

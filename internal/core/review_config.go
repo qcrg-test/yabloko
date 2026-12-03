@@ -129,15 +129,50 @@ func (s Store) ConfirmAudit(ctx context.Context, actor Account, taskID, version 
 	return task, err
 }
 
+type ModerationDay struct {
+	Date      string `json:"date"`
+	Automatic int    `json:"automatic"`
+	Human     int    `json:"human"`
+}
+
 type ModerationStats struct {
-	PendingAudit         int `json:"pending_audit"`
-	SemanticPublications int `json:"semantic_publications"`
+	PendingAudit         int             `json:"pending_audit"`
+	SemanticPublications int             `json:"semantic_publications"`
+	AutoPublications     int             `json:"auto_publications"`
+	AutoRejections       int             `json:"auto_rejections"`
+	Days                 []ModerationDay `json:"days"`
 }
 
 func (s Store) ModerationStats(ctx context.Context) (ModerationStats, error) {
 	var stats ModerationStats
-	err := s.DB.QueryRowContext(ctx, `SELECT COALESCE(SUM(audit_pending),0),
-		COUNT(CASE WHEN source='SEMANTIC' AND outcome='PUBLISHED' THEN 1 END) FROM moderation_decisions`).
-		Scan(&stats.PendingAudit, &stats.SemanticPublications)
+	err := s.transaction(ctx, func(tx *sql.Tx) error {
+		if err := tx.QueryRowContext(ctx, `SELECT COALESCE(SUM(audit_pending),0),
+			COUNT(CASE WHEN source='SEMANTIC' AND outcome='PUBLISHED' THEN 1 END),
+			COUNT(CASE WHEN source!='HUMAN' AND outcome='PUBLISHED' THEN 1 END),
+			COUNT(CASE WHEN source!='HUMAN' AND outcome='REJECTED' THEN 1 END)
+			FROM moderation_decisions`).Scan(&stats.PendingAudit, &stats.SemanticPublications, &stats.AutoPublications, &stats.AutoRejections); err != nil {
+			return err
+		}
+		now := s.Now().Unix()
+		rows, err := tx.QueryContext(ctx, `WITH RECURSIVE days(day,n) AS (
+			SELECT date(?,'unixepoch','+3 hours','-6 days'),0
+			UNION ALL SELECT date(day,'+1 day'),n+1 FROM days WHERE n<6
+		), counts AS (
+			SELECT date(created_at,'unixepoch','+3 hours') AS day,
+				COUNT(CASE WHEN source!='HUMAN' THEN 1 END) AS automatic,
+				COUNT(CASE WHEN source='HUMAN' THEN 1 END) AS human
+			FROM moderation_decisions WHERE created_at>=unixepoch((SELECT MIN(day) FROM days),'-3 hours') AND created_at<=?
+				AND outcome IN ('PUBLISHED','REJECTED','CHANGES_REQUESTED') GROUP BY 1
+		) SELECT days.day,COALESCE(counts.automatic,0),COALESCE(counts.human,0)
+			FROM days LEFT JOIN counts ON counts.day=days.day ORDER BY days.n`, now, now)
+		if err != nil {
+			return err
+		}
+		stats.Days, err = collect(rows, func(row scanner) (day ModerationDay, err error) {
+			err = row.Scan(&day.Date, &day.Automatic, &day.Human)
+			return day, err
+		})
+		return err
+	})
 	return stats, err
 }

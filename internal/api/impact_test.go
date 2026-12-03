@@ -26,7 +26,7 @@ func TestImpactFeed(t *testing.T) {
 	now := f.store.Now()
 	var task core.Task
 	inputTask := core.TaskInput{Title: "Уборка двора", Description: "Соберите мусор во дворе.",
-		Category: "Экология", Points: 25, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
+		Category: "Экология", District: "kirovsky", Points: 25, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
 		Location: "Казань", Steps: []core.Step{{ID: "report", Type: "report"}}}
 	f.call(organizer, "POST", "/tasks", inputTask, 200, &task)
 	legacy := append(inputTask.Steps, core.Step{ID: "qr", Type: "attendance", MinimumSeconds: 60})
@@ -155,6 +155,18 @@ func TestImpactFeed(t *testing.T) {
 	f.call(otherResident, "GET", "/impact", nil, 200, &following)
 	if len(following.Posts) != 1 || !following.Posts[0].Thanked || following.Posts[0].Thanks != 1 {
 		t.Fatalf("stored thanks state: %+v", following)
+	}
+	if following.Summary.Posts != 1 || following.Summary.Participants != 1 || following.Summary.TimeSeconds != 75 ||
+		len(following.Categories) != 1 || following.Categories[0] != "Экология" {
+		t.Fatalf("impact summary: %+v", following)
+	}
+	f.call(resident, "GET", "/impact?district=kirovsky", nil, 200, &following)
+	if len(following.Posts) != 1 || following.Posts[0].District != "Кировский" {
+		t.Fatalf("district filter: %+v", following)
+	}
+	f.call(resident, "GET", "/impact?district=sovetsky", nil, 200, &following)
+	if len(following.Posts) != 0 || following.Summary.Posts != 0 {
+		t.Fatalf("empty district filter: %+v", following)
 	}
 	f.call(resident, "PUT", "/impact/12345/thanks", nil, 404, nil)
 }

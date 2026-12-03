@@ -122,6 +122,9 @@ func New(store core.Store, demo bool) http.Handler {
 		r.Get("/me/participations", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			respond(w, values(store.Participations(r.Context(), a, 0)))
 		}))
+		r.Get("/organizer/participations", s.require("organizer", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			respond(w, values(store.Participations(r.Context(), a, 0)))
+		}))
 		r.Get("/organizer/tasks/{id}/participations", s.require("organizer", withID(func(r *http.Request, a core.Account, id int64) ([]core.Participation, error) {
 			return store.Participations(r.Context(), a, id)
 		})))
@@ -174,6 +177,18 @@ func New(store core.Store, demo bool) http.Handler {
 				return
 			}
 			respond(w, values(store.SetLeaderboardProfile(r.Context(), a.ID, *in.Enabled)))
+		}))
+		r.Get("/me/points/history", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
+			var before int64
+			if raw := r.URL.Query().Get("before"); raw != "" {
+				var err error
+				before, err = strconv.ParseInt(raw, 10, 64)
+				if err != nil || before < 1 {
+					respond(w, reply{err: core.ErrInvalid})
+					return
+				}
+			}
+			respond(w, values(store.PointHistory(r.Context(), a.ID, before)))
 		}))
 		r.Get("/me/points", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			balance, err := store.Balance(r.Context(), a.ID)

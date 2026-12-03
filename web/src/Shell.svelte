@@ -28,6 +28,7 @@
 {/snippet}
 
 <div class:cabinet class:resident={role === 'resident'} class="shell">
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
   {#if cabinet}
     <aside class="sidebar">
       {@render brand(roleLabels[role ?? ''])}
@@ -42,8 +43,8 @@
         {@render brand('Город говорит спасибо')}
       {/if}
       {#if role === 'resident'}<div class="resident-nav">{@render navigation()}</div>{/if}
-      {@render accounts()}
+      <div class="topbar-actions">{@render accounts()}</div>
     </header>
-    <main>{@render children()}</main>
+    <main id="content" tabindex="-1">{@render children()}</main>
   </div>
 </div>
