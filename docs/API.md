@@ -16,11 +16,11 @@
 | POST /session | demo mode | `{user_id}` → аккаунт и cookie |
 | GET /me, DELETE /session | сессия | Аккаунт или 204 |
 | GET /tasks, GET /tasks/{id} | житель | Каталог опубликованных задач и карточка. Записанный житель также может открыть отменённое или завершённое задание. |
-| GET /me/calendar | житель | Список событий с `id,title,category,location,starts_at,ends_at,status,available,participation?`. Персональные события сохраняются после отмены. |
+| GET /me/calendar | житель | Список событий с `id,title,category,location,points,starts_at,ends_at,status,available,participation?`. Персональные события сохраняются после отмены. |
 | GET /organizer/tasks | организатор | Свои задания |
 | POST /tasks, PATCH /tasks/{id} | организатор | Поля TaskInput; PATCH отправляет полную форму черновика или новой редакции |
 | POST /tasks/{id}/submit | владелец | `{version_id}` → задача |
-| GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. |
+| GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. `organizer_name` берётся из профиля организатора, `similarity` и `risk_verdict` — из фактического результата L1/L2 при его наличии. |
 | POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason?}`, где `reason` — необязательный комментарий. Действия `approve`, `return`, `reject`. |
 | PATCH /moderation/tasks/{id}/event | модератор | `{version_id,description,location,starts_at,ends_at}` → согласованная новая редакция опубликованного мероприятия с уведомлением записанным жителям. |
 | POST /tasks/{id}/participations | житель | → Participation, повтор возвращает существующую запись |
@@ -40,7 +40,7 @@
 | GET /impact?before={id} | сессия | `{posts,next_before?}`, свежие итоги с системными `participants,time_seconds` и отдельными показателями организатора. |
 | GET /impact/photos/{id} | сессия | Фото, отдельно загруженное в опубликованные итоги. |
 | PUT /impact/{id}/thanks, DELETE /impact/{id}/thanks | сессия | Установить или убрать «Спасибо». Повторы идемпотентны, ответ `{thanks,thanked}`. |
-| GET /districts | сессия | Районы по убыванию XP. Каждый результат содержит код, название, XP, число подтверждений, уникальных участников и время по QR. |
+| GET /districts | сессия | Районы по убыванию XP. Каждый результат содержит код, название, XP, число подтверждений, уникальных участников и историческое время участия. |
 | GET /me/points | житель | `{balance}` |
 | GET /me/contribution | житель | `{balance,earned,spent,completed,rewards,time_seconds,xp,categories,months,level,achievements}` |
 | GET /rewards | житель | Массив `{id,name,price,stock}` |

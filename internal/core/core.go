@@ -87,6 +87,9 @@ type Task struct {
 	ReferenceTrusted bool      `json:"reference_trusted,omitempty"`
 	ReviewStatus     string    `json:"review_status,omitempty"`
 	ReviewStage      string    `json:"review_stage,omitempty"`
+	OrganizerName    string    `json:"organizer_name,omitempty"`
+	Similarity       *float64  `json:"similarity,omitempty"`
+	RiskVerdict      string    `json:"risk_verdict,omitempty"`
 	ImpactPublished  bool      `json:"impact_published,omitempty"`
 }
 

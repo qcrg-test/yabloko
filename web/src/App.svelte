@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Shell from './Shell.svelte';
+  import AccountPicker, { type Account } from './AccountPicker.svelte';
   import EventEditor from './EventEditor.svelte';
   import Notifications, { type Inbox, type Notice } from './Notifications.svelte';
   import Calendar, { kazanTimeZone, type Event } from './Calendar.svelte';
@@ -15,7 +16,7 @@
   import ReviewPanel, { type Decision, type ReviewRun } from './ReviewPanel.svelte';
   import Icon, { type IconName } from './Icon.svelte';
 
-  type Account = { id: number; name: string; district?: string; role: 'resident' | 'organizer' | 'moderator' };
+
   type Question = { id: string; text: string; options: { id: string; text: string }[] };
   type Method = 'report' | 'survey' | 'photo' | 'manual';
   type StepType = Method | 'code' | 'attendance';
@@ -31,7 +32,7 @@
     points: number; starts_at: number; ends_at: number; steps: Step[];
   };
   type Task = TaskInput & {
-    id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean; review_status?: string; review_stage?: string;
+    id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean; review_status?: string; review_stage?: string; organizer_name?: string; similarity?: number; risk_verdict?: string;
     decision?: Decision;
   };
   type Participation = { id: number; task_id: number; status: string; report?: string; review_reason?: string;
@@ -84,6 +85,7 @@
     day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: kazanTimeZone,
   });
   let page = $state('home');
+  let previousPage = $state('home');
   let nowSeconds = $state(Math.floor(Date.now() / 1000));
   let categoryFilter = $state('');
   let catalogQuery = $state('');
@@ -122,6 +124,8 @@
   let reason = $state('');
   let reviewTask = $state<number>();
   let queueFilter = $state('all');
+  let queueCategory = $state('');
+  let queueRisk = $state('');
   let reviewRun = $state<ReviewRun>();
   let reviewConfig = $state<ReviewConfig>();
   let reviewStats = $state<ReviewStats>();
@@ -154,6 +158,19 @@
   const taskCategories = $derived([...new Set(tasks.map((task) => task.category))]);
   const activeReviewTask = $derived(tasks.find((task) => task.id === reviewTask));
   const pendingTasks = $derived(tasks.filter((task) => pendingStatuses.includes(task.status)));
+  const moderationTasks = $derived(tasks.filter((task) => {
+    if (queueCategory && task.category !== queueCategory) return false;
+    if (queueRisk && (task.risk_verdict ?? 'none') !== queueRisk) return false;
+    switch (queueFilter) {
+      case 'pending': return pendingStatuses.includes(task.status);
+      case 'published': return task.status === 'PUBLISHED';
+      case 'history': return task.status === 'COMPLETED';
+      case 'changes': return task.status === 'CHANGES_REQUESTED';
+      case 'rejected': return task.status === 'REJECTED';
+      default: return task.status !== 'COMPLETED';
+    }
+  }));
+
   const visibleResidentTasks = $derived(page === 'task' ? (detailTask ? [detailTask] : []) : tasks.filter((task) => {
     if (page === 'home') return task.ends_at > nowSeconds && isCurrentTask(task);
     if (page === 'participation') return participations.some((item) => item.task_id === task.id);
@@ -167,9 +184,10 @@
   }
 
   function navigate(next: string) {
+    if (next === 'accounts') previousPage = page;
     page = next;
     nowSeconds = Math.floor(Date.now() / 1000);
-    if (next !== 'review') { reviewTask = undefined; reviewRun = undefined; }
+    if (next !== 'review' && next !== 'accounts') { reviewTask = undefined; reviewRun = undefined; }
     error = '';
     if (['home', 'calendar', 'contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
@@ -404,7 +422,10 @@
       redemptions = [];
       balance = 0;
       reviewStats = undefined;
+      queueFilter = 'all';
+      queueCategory = queueRisk = '';
       page = initialPage(me.role);
+      previousPage = page;
       categoryFilter = catalogQuery = '';
       contribution = undefined;
       board = undefined;
@@ -570,40 +591,23 @@
     <Notifications {inbox} openTask={openNotice} mark={markNotice} markAll={() => markNotice()}
       openAll={() => navigate('notifications')} />
   {/if}
-  {#if accounts.length}
-    <label class="account-switch">
-      <span>Демо-аккаунт</span>
-      <select aria-label="Демонстрационный аккаунт" value={me?.id ?? ''} disabled={busy}
-        onchange={(e) => selectAccount(Number(e.currentTarget.value))}>
-        {#if !me}<option value="" disabled>Выбрать аккаунт</option>{/if}
-        {#each [['resident', 'Жители'], ['organizer', 'Организаторы'], ['moderator', 'Модераторы']] as [role, title]}
-          <optgroup label={title}>
-            {#each accounts.filter((account) => account.role === role) as account (account.id)}
-              <option value={account.id}>{account.name}</option>
-            {/each}
-          </optgroup>
-        {/each}
-      </select>
-    </label>
+  {#if me && page !== 'accounts'}
+    <button class="demo-switch" aria-label="Сменить демонстрационный аккаунт" disabled={busy} onclick={() => navigate('accounts')}>
+      {me.name}
+    </button>
   {/if}
+
 {/snippet}
 
 <Shell role={me?.role} page={page === 'task' ? 'catalog' : page === 'review' ? 'queue' : ['leaderboard', 'achievements', 'districts'].includes(page) ? 'contribution' : page} {busy} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if toast}<div class="toast" role="status">{toast}</div>{/if}
-  {#if !me}
-    <section class="hero">
-      <h1>Город говорит спасибо</h1>
-      <p>Участвуйте в городских делах, подтверждайте свой вклад и получайте награды.</p>
-    </section>
-    <div class="card-grid">
-      {#each accounts as account (account.id)}
-        <article>
-          <h2>{account.name}</h2>
-          <button class="primary" onclick={() => selectAccount(account.id)} disabled={busy}>Войти</button>
-        </article>
-      {/each}
+  {#if !me || page === 'accounts'}
+    <div class="page-heading">
+      <h1>Выбор демо-аккаунта</h1>
+      {#if me}<button onclick={() => navigate(previousPage)}>Назад</button>{/if}
     </div>
+    <AccountPicker {accounts} current={me?.id} {busy} choose={selectAccount} />
   {:else if page === 'impact'}
     <div class="page-heading">
       <div><h1>Город меняется</h1><p>Результаты завершённых городских заданий</p></div>
@@ -640,8 +644,17 @@
     {#if page === 'create'}
     <section>
       <form class="editor" onsubmit={(e) => { e.preventDefault(); void run(saveTask); }}>
+        <div class="builder-fields">
+        <fieldset>
+          <legend>Основная информация и категория</legend>
+
         <label>Название <input bind:value={title} required /></label>
         <label>Условия <textarea bind:value={description} required></textarea></label>
+        <label>Категория <input bind:value={category} required /></label>
+        <label>Баллы <input type="number" min="1" max="10000" bind:value={points} required /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Дата, место и условия участия</legend>
         <label>Место <input bind:value={location} required /></label>
         <label>Район задания
           <select bind:value={district}>
@@ -651,10 +664,11 @@
             {/each}
           </select>
         </label>
-        <label>Категория <input bind:value={category} required /></label>
-        <label>Баллы <input type="number" min="1" max="10000" bind:value={points} required /></label>
         <label>Начало по Казани <input type="datetime-local" bind:value={start} required /></label>
         <label>Окончание по Казани <input type="datetime-local" bind:value={end} required /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Конструктор подтверждения</legend>
         <label>Подтверждение
           <select aria-label="Подтверждение" bind:value={method} onchange={() => { additionalMethods = additionalMethods.filter((kind) => kind !== method); }}>
             {#each methodTypes as kind}<option value={kind}>{methodNames[kind]}</option>{/each}
@@ -683,6 +697,15 @@
           <label>Вопрос <input bind:value={question} required /></label>
           <label>Варианты ответа, по одному на строку <textarea bind:value={options} required></textarea></label>
         {/if}
+        </fieldset>
+        <aside class="inset builder-preview" aria-label="Предварительный просмотр">
+          <h2>Предварительный просмотр</h2>
+          <h3>{title || 'Название задания'}</h3>
+          <p>{category}{location ? ` · ${location}` : ''}</p>
+          <p class="points">+{points ?? 0} баллов</p>
+          <ol>{#each [method, ...additionalMethods] as kind (kind)}<li>{methodNames[kind]}</li>{/each}</ol>
+        </aside>
+        </div>
         <div class="actions">
           <button class="primary" disabled={busy}>Сохранить</button>
           {#if editing}<button type="button" onclick={() => { editing = undefined; navigate('tasks'); }}>Выйти из редактирования</button>{/if}
@@ -831,8 +854,24 @@
               <h3>Подтверждение участия</h3>
               <ol>{#each task.steps.filter((step) => isMethod(step.type)) as step (step.id)}<li>{methodNames[step.type]}{step.photo_required ? ' с обязательным фото' : ''}</li>{/each}</ol>
             </article>
-            {#if pendingStatuses.includes(task.status) || task.status === 'PUBLISHED' || task.decision?.audit_pending}
+            {#if task.status === 'PUBLISHED' && !task.decision?.audit_pending && isCurrentTask(task) && task.ends_at > nowSeconds}
               <article>
+                {#key task.version_id}
+                  <EventEditor {task} {busy} save={(input) => run(async () => {
+                    await api(`/moderation/tasks/${task.id}/event`, 'PATCH', input);
+                    showToast('Изменения опубликованы');
+                  })} />
+                {/key}
+              </article>
+            {/if}
+            {#if ['PUBLISHED', 'COMPLETED'].includes(task.status) && task.decision?.source === 'HUMAN'}
+              <div><button disabled={busy} onclick={() => trust(task)}>{task.reference_trusted ? 'Отозвать доверие' : 'Доверять как образцу'}</button></div>
+            {/if}
+          </div>
+          {#if reviewRun?.version_id === task.version_id}
+            {#snippet moderationActions()}
+            {#if pendingStatuses.includes(task.status) || task.status === 'PUBLISHED' || task.decision?.audit_pending}
+              <div class="decision-actions">
                 <h3>Решение модератора</h3>
                 <label>Комментарий <textarea bind:value={reason} placeholder={pendingStatuses.includes(task.status) ? 'Необязательно' : 'Обязателен для аудита или отмены'}></textarea></label>
                 <div class="actions">
@@ -849,24 +888,10 @@
                     {/if}
                   {/if}
                 </div>
-              </article>
+              </div>
             {/if}
-            {#if task.status === 'PUBLISHED' && !task.decision?.audit_pending && isCurrentTask(task) && task.ends_at > nowSeconds}
-              <article>
-                {#key task.version_id}
-                  <EventEditor {task} {busy} save={(input) => run(async () => {
-                    await api(`/moderation/tasks/${task.id}/event`, 'PATCH', input);
-                    showToast('Изменения опубликованы');
-                  })} />
-                {/key}
-              </article>
-            {/if}
-            {#if ['PUBLISHED', 'COMPLETED'].includes(task.status) && task.decision?.source === 'HUMAN'}
-              <div><button disabled={busy} onclick={() => trust(task)}>{task.reference_trusted ? 'Отозвать доверие' : 'Доверять как образцу'}</button></div>
-            {/if}
-          </div>
-          {#if reviewRun?.version_id === task.version_id}
-            <ReviewPanel run={reviewRun} stateLabel={verificationStatus(task)} />
+            {/snippet}
+            <ReviewPanel run={reviewRun} stateLabel={verificationStatus(task)} actions={moderationActions} />
           {:else}
             <p class="inset">Загружаем результаты проверки.</p>
           {/if}
@@ -874,23 +899,46 @@
       {:else}
         {#if page === 'overview'}<h2>Заявки организаторов</h2>{/if}
         {#if page === 'queue'}
-          <div class="chips" aria-label="Фильтр очереди">
-            {#each [['all', 'Все текущие'], ['pending', 'На проверке'], ['published', 'Опубликованы'], ['history', 'Исторические']] as [filter, label]}
-              <button aria-pressed={queueFilter === filter} onclick={() => { queueFilter = filter; }}>{label}</button>
-            {/each}
+          <div class="panel queue-filters" aria-label="Фильтры очереди">
+            <label>Категория
+              <select bind:value={queueCategory}>
+                <option value="">Все категории</option>
+                {#each taskCategories as kind (kind)}<option value={kind}>{kind}</option>{/each}
+              </select>
+            </label>
+            <label>Статус
+              <select bind:value={queueFilter}>
+                {#each [['all','Все текущие'],['pending','На проверке'],['published','Опубликованы'],['changes','На доработке'],['rejected','Отклонены'],['history','Исторические']] as [filter,label]}
+                  <option value={filter}>{label}</option>
+                {/each}
+              </select>
+            </label>
+            <label>Рекомендация Risk Agent
+              <select bind:value={queueRisk}>
+                <option value="">Любая рекомендация</option>
+                <option value="APPROVE">Согласовать</option>
+                <option value="REVIEW">Проверить вручную</option>
+                <option value="REJECT">Отклонить</option>
+                <option value="none">Рекомендации нет</option>
+              </select>
+            </label>
+          </div>
+          <div class="queue-columns" aria-hidden="true">
+            <span>Задание</span><span>Организатор</span><span>Категория</span><span>Сходство L1</span><span>Статус проверки</span>
           </div>
         {/if}
-        {#each (page === 'overview' ? tasks.filter((task) => task.status !== 'COMPLETED').slice(0, 5) : tasks.filter((task) =>
-          queueFilter === 'pending' ? pendingStatuses.includes(task.status)
-          : queueFilter === 'published' ? task.status === 'PUBLISHED'
-          : queueFilter === 'history' ? task.status === 'COMPLETED'
-          : task.status !== 'COMPLETED')) as task (task.id)}
-          <article class="queue-item">
+        {#each (page === 'overview' ? tasks.filter((task) => task.status !== 'COMPLETED').slice(0, 5) : moderationTasks) as task (task.id)}
+          <article class="queue-item" class:queue-row={page === 'queue'}>
             <div>
               <h3>{task.title}</h3>
-              <p class="metadata">{task.category} · {task.location} · {task.points} баллов</p>
-              {#if task.decision?.reason}<p class="subtle">{task.decision.reason}</p>{/if}
+              <p class="metadata">{task.location} · {task.points} баллов</p>
+              {#if page === 'overview' && task.decision?.reason}<p class="subtle">{task.decision.reason}</p>{/if}
             </div>
+            {#if page === 'queue'}
+              <span class="queue-organizer">{task.organizer_name ?? '—'}</span>
+              <span><span class="badge">{task.category}</span></span>
+              <span class="queue-score">{task.similarity === undefined ? '—' : task.similarity.toFixed(3)}</span>
+            {/if}
             <div class="actions">
               <button class="status-link" onclick={() => openReview(task)} disabled={busy}>{verificationStatus(task)}</button>
             </div>
@@ -1016,6 +1064,16 @@
             {/if}
           {/if}
           </div>
+          {#if page === 'task' && task.steps.some((step) => isMethod(step.type))}
+            <div class="inset task-steps">
+              <h3>Шаги выполнения</h3>
+              <ol>
+                {#each task.steps.filter((step) => isMethod(step.type)) as step (step.id)}
+                  <li>{methodNames[step.type]}{participation?.completed_steps.includes(step.id) ? ' · выполнено' : ''}</li>
+                {/each}
+              </ol>
+            </div>
+          {/if}
           </div>
         </article>
       {:else}

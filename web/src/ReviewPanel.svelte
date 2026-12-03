@@ -17,7 +17,8 @@
 </script>
 
 <script lang="ts">
-  let { run, stateLabel }: { run: ReviewRun; stateLabel: string } = $props();
+  import type { Snippet } from 'svelte';
+  let { run, stateLabel, actions }: { run: ReviewRun; stateLabel: string; actions?: Snippet } = $props();
 
   const fields: Record<string, string> = {
     title: 'название', description: 'условия', category: 'категория', location: 'место',
@@ -70,6 +71,7 @@
         <span class="badge">Отклонение {run.automation.reject_enabled ? 'вкл.' : 'выкл.'} · {run.automation.reject_threshold.toFixed(3)}</span>
       </div>
     {/if}
+    {#if actions}{@render actions()}{/if}
   </section>
 
   <section class="review-block">

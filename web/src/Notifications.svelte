@@ -5,12 +5,30 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import { kazanTimeZone } from './Calendar.svelte';
+  import { kazanTimeZone, kazanDay } from './Calendar.svelte';
   let { inbox, full = false, openTask, mark, markAll, openAll, loadMore }: {
     inbox?: Inbox; full?: boolean; openTask: (item: Notice) => void; mark: (item: Notice) => void;
     markAll: () => void; openAll?: () => void; loadMore?: () => void;
   } = $props();
   let open = $state(false);
+  let unreadOnly = $state(false);
+  const items = $derived(inbox?.items ?? []);
+  const visible = $derived(unreadOnly ? items.filter((item) => !item.read) : items);
+  const today = kazanDay(Date.now() / 1000);
+  const yesterday = kazanDay(Date.now() / 1000 - 86400);
+  const dayLabel = new Intl.DateTimeFormat('ru-RU', { timeZone: kazanTimeZone, dateStyle: 'long' });
+  function dayTitle(item: Notice) {
+    const day = kazanDay(item.created_at);
+    if (day === today) return 'Сегодня';
+    if (day === yesterday) return 'Вчера';
+    return dayLabel.format(item.created_at * 1000);
+  }
+  function noticeIcon(kind: string) {
+    if (kind === 'POINTS_EARNED') return 'gift';
+    if (kind.startsWith('REPORT_')) return 'check';
+    return 'calendar';
+  }
+
   const date = new Intl.DateTimeFormat('ru-RU', { timeZone: kazanTimeZone, dateStyle: 'medium', timeStyle: 'short' });
 </script>
 
@@ -18,29 +36,39 @@
 
 {#snippet content(items: Notice[])}
   <div class="page-heading">
-    {#if !full}<h2>Уведомления</h2>{/if}
+    {#if !full}<h2>Уведомления</h2><span class="badge info">Новых: {inbox?.unread ?? 0}</span>{/if}
     {#if inbox?.unread}<button onclick={markAll}>Прочитать все</button>{/if}
   </div>
   <ul class="notification-list">
-    {#each items as item (item.id)}
-      <li class:unread={!item.read}>
-        <button class="notice-title" onclick={() => { open = false; openTask(item); }}>{item.title}</button>
-        {#if item.body}<p>{item.body}</p>{/if}
-        <p class="subtle">
-          <time datetime={new Date(item.created_at * 1000).toISOString()}>{date.format(item.created_at * 1000)}</time>
-          {#if !item.read}<span> · Новое</span>{/if}
-        </p>
-        {#if !item.read}<button onclick={() => mark(item)}>Отметить прочитанным</button>{/if}
+    {#each items as item, i (item.id)}
+      {#if i === 0 || kazanDay(items[i-1].created_at) !== kazanDay(item.created_at)}
+        <li class="notification-day"><strong>{dayTitle(item)}</strong></li>
+      {/if}
+      <li class:unread={!item.read} class="notification-row">
+        <span class="notice-icon"><Icon name={noticeIcon(item.kind)} size={18} /></span>
+        <div>
+          <button class="notice-title" onclick={() => { open = false; openTask(item); }}>{item.title}</button>
+          {#if item.body}<p>{item.body}</p>{/if}
+          <p class="subtle">
+            <time datetime={new Date(item.created_at * 1000).toISOString()}>{date.format(item.created_at * 1000)}</time>
+            {#if !item.read}<span> · Новое</span>{/if}
+          </p>
+          {#if !item.read}<button class="read-one" onclick={() => mark(item)}>Отметить прочитанным</button>{/if}
+        </div>
       </li>
     {:else}
-      <li class="subtle">{inbox ? 'Уведомлений пока нет.' : 'Загружаем уведомления…'}</li>
+      <li class="subtle">{inbox ? (full && unreadOnly ? 'Новых уведомлений в списке нет.' : 'Уведомлений пока нет.') : 'Загружаем уведомления…'}</li>
     {/each}
   </ul>
 {/snippet}
 
 {#if full}
   <section class="panel inbox">
-    {@render content(inbox?.items ?? [])}
+    <div class="actions notice-filters" aria-label="Фильтр уведомлений">
+      <button aria-pressed={!unreadOnly} onclick={() => { unreadOnly = false; }}>Все</button>
+      <button aria-pressed={unreadOnly} onclick={() => { unreadOnly = true; }}>Новые ({inbox?.unread ?? 0})</button>
+    </div>
+    {@render content(visible)}
     {#if inbox?.next_before}<button onclick={loadMore}>Показать ещё</button>{/if}
   </section>
 {:else}
@@ -67,5 +95,11 @@
   .notification-list { list-style: none; margin: 0 0 10px; padding: 0; }
   .notification-list li { padding: 8px; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
   .notification-list li.unread { background: var(--inset); }
+  .notice-filters { padding: 4px; background: var(--inset); border-radius: var(--radius); margin-bottom: 12px; }
+  .notice-filters button { flex: 1; border-color: transparent; }
+  .notification-day { color: var(--muted); font-size: .82rem; }
+  .notification-row { display: grid; grid-template-columns: 35px minmax(0, 1fr); gap: 8px; }
+  .notice-icon { display: grid; place-items: center; border-radius: var(--radius); aspect-ratio: 1; background: var(--info-bg); color: var(--info-ink); }
+  .read-one { font-size: .78rem; min-height: 34px; }
   .notice-title { background: transparent; padding-left: 0; border-color: transparent; color: var(--primary); text-align: left; }
 </style>

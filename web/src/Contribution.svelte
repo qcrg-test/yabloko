@@ -26,6 +26,34 @@
   const monthlyMax = $derived(Math.max(1, ...stats.months.map((month) => month.xp)));
 </script>
 
+{#if compact}
+<section class="panel compact-contribution">
+  <div class="page-heading">
+    <div><h2>{name}</h2><p>{district ? `${district} район · ` : ''}Уровень {stats.level.number} · {stats.level.title}</p></div>
+    <button onclick={achievements}>Достижения</button>
+  </div>
+  <div class="contribution-grid">
+    <div class="points-card stat balance-tile">
+      <span>Текущий баланс</span>
+      <strong>{numberFormat.format(stats.balance)} баллов</strong>
+      <button onclick={rewards}>В магазин наград</button>
+    </div>
+    <div class="inset stat">
+      <span>Накопленный XP</span>
+      <strong>{numberFormat.format(stats.xp)} XP</strong>
+      {#if stats.level.next_xp}
+        <progress max={stats.level.next_xp - stats.level.min_xp} value={stats.xp - stats.level.min_xp} aria-label="Прогресс до следующего уровня"></progress>
+        <span>Следующий уровень · {numberFormat.format(stats.level.next_xp)} XP</span>
+      {/if}
+    </div>
+  </div>
+  <div class="compact-facts">
+    <div class="stat"><strong>{numberFormat.format(stats.completed)}</strong><span>Выполнено заданий</span></div>
+    <div class="stat"><strong>{numberFormat.format(stats.rewards)}</strong><span>Получено наград</span></div>
+    <div class="stat"><strong>{rank ?? '—'}</strong><button class="status-link" onclick={leaders}>Место в рейтинге</button></div>
+  </div>
+</section>
+{:else}
 <section class="panel contribution-profile">
   <div class="contribution-profile-top">
     <span class="brand-icon"><Icon name="user" /></span>
@@ -58,7 +86,6 @@
     <article class="stat"><strong>{rank ?? '—'}</strong><span>Место за всё время</span><button onclick={leaders}>Лидеры добрых дел</button></article>
   </div>
 </section>
-{#if !compact}
 <section>
   <h2>Активность по категориям</h2>
   {#if stats.categories.length}
@@ -99,6 +126,13 @@
 {/if}
 
 <style>
+  .compact-contribution .page-heading { align-items: center; }
+  .compact-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .compact-facts .stat { border-top: 1px solid var(--line-soft); padding-top: 8px; }
+  .compact-facts .status-link { padding: 0; min-height: 0; justify-self: start; font-size: .86rem; }
+  .compact-facts strong { font-size: 1.3rem; }
+  .balance-tile { border-radius: var(--radius); padding: 12px; }
+  .balance-tile button { min-height: 34px; }
   .contribution-profile-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .contribution-profile-top button { margin-inline-start: auto; }
   .contribution-profile-top + p { margin-top: 12px; }

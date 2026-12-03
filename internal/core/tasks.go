@@ -16,10 +16,14 @@ const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.ti
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
  EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id), COALESCE(j.status,''),
- CASE WHEN j.status='RUNNING' THEN COALESCE(j.active_stage,'') ELSE '' END FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
+ CASE WHEN j.status='RUNNING' THEN COALESCE(j.active_stage,'') ELSE '' END,
+ COALESCE(NULLIF(u.organization,''),u.name),
+ json_extract(j.result_json,'$.semantic.matches[0].score'),
+ COALESCE((SELECT json_extract(value,'$.verdict') FROM json_each(j.result_json,'$.agents')
+   WHERE json_extract(value,'$.name')='risk' LIMIT 1),'') FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
 	LEFT JOIN moderation_decisions d ON d.id=(SELECT MAX(id) FROM moderation_decisions WHERE version_id=v.id)
  LEFT JOIN moderation_anchors a ON a.version_id=v.id
- LEFT JOIN verification_jobs j ON j.version_id=v.id`
+ LEFT JOIN verification_jobs j ON j.version_id=v.id JOIN users u ON u.id=t.organizer_id`
 
 func scanTask(row scanner) (Task, error) {
 	var task Task
@@ -29,7 +33,7 @@ func scanTask(row scanner) (Task, error) {
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
 		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Location, &task.District, &raw,
-		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage)
+		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage, &task.OrganizerName, &task.Similarity, &task.RiskVerdict)
 	if err != nil {
 		return task, missing(err)
 	}
@@ -63,7 +67,8 @@ func (s Store) Tasks(ctx context.Context, actor Account) ([]Task, error) {
 		for i := range tasks {
 			tasks[i].Decision = nil
 			tasks[i].ReferenceTrusted = false
-			tasks[i].ReviewStatus, tasks[i].ReviewStage = "", ""
+			tasks[i].ReviewStatus, tasks[i].ReviewStage, tasks[i].RiskVerdict = "", "", ""
+			tasks[i].Similarity = nil
 		}
 	}
 	return tasks, err
@@ -73,6 +78,8 @@ func (s Store) PublishedTask(ctx context.Context, id int64) (Task, error) {
 	task, err := scanTask(s.DB.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.status='PUBLISHED'", id))
 	task.Decision = nil
 	task.ReferenceTrusted = false
+	task.ReviewStatus, task.ReviewStage, task.RiskVerdict = "", "", ""
+	task.Similarity = nil
 	return task, err
 }
 

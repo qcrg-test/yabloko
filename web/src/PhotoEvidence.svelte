@@ -56,12 +56,24 @@
   }
 </script>
 
+<div class="photo-heading">
+  <h3>Фотографии результата</h3>
+  <span class="badge">{selected.length} из {maximum}</span>
+</div>
 {#if instructions}<p>{instructions}</p>{/if}
-<label>Выбрать фотографии
-  <input type="file" accept="image/jpeg,image/png" multiple disabled={busy || checking || selected.length >= maximum}
-    onchange={(e) => { const input = e.currentTarget; void add(Array.from(input.files ?? [])); input.value = ''; }} />
-</label>
-<p class="subtle">JPEG или PNG, до 10 МиБ на файл. Выбрано {selected.length} из {maximum}{minimum ? ` · минимум ${minimum}${required ? '' : ' при загрузке'}` : ''}.</p>
+<div class="photo-inputs">
+  <label>Выбрать фотографии
+    <input type="file" accept="image/jpeg,image/png" multiple disabled={busy || checking || selected.length >= maximum}
+      onchange={(e) => { const input = e.currentTarget; void add(Array.from(input.files ?? [])); input.value = ''; }} />
+  </label>
+  {#if typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0}
+    <label class="camera-label">Камера
+      <input type="file" accept="image/jpeg,image/png" capture="environment" disabled={busy || checking || selected.length >= maximum}
+        onchange={(e) => { const input = e.currentTarget; void add(Array.from(input.files ?? [])); input.value = ''; }} />
+    </label>
+  {/if}
+</div>
+<p class="subtle">JPEG или PNG, до 10 МиБ на файл{minimum ? ` · минимум ${minimum}${required ? '' : ' при загрузке'}` : ''}.</p>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 {#if selected.length}
   <ul class="previews">
@@ -80,6 +92,10 @@
 </button>
 
 <style>
+  .photo-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+  .photo-heading h3 { margin: 0; }
+  .photo-inputs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .camera-label { color: var(--primary); }
   .previews { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; }
   .previews li { display: grid; width: min(100%, 112px); gap: 4px; font-size: .82rem; }
   .previews img { width: 100%; aspect-ratio: 1; border-radius: var(--radius); }
