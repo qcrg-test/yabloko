@@ -161,6 +161,7 @@
   let reason = $state('');
   let reportComments = $state<Record<number, string>>({});
   let reviewTask = $state<number>();
+  let queueReturn: { id: number; top: number } | undefined;
   let queueFilter = $state('all');
   let queueCategory = $state('');
   let queueRisk = $state('');
@@ -278,7 +279,10 @@
     if (next === 'task' && page !== 'task' && page !== 'accounts') taskOrigin = page;
     page = next;
     nowSeconds = Math.floor(Date.now() / 1000);
-    if (next !== 'review' && next !== 'accounts') { reviewTask = undefined; reviewRun = undefined; editingEvent = undefined; reviewMenuOpen = false; }
+    if (next !== 'review' && next !== 'accounts') {
+      reviewTask = undefined; reviewRun = undefined; editingEvent = undefined; reviewMenuOpen = false;
+      if (reviewRoute()) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
     error = '';
     if (['overview', 'reports', 'home', 'catalog', 'profile', 'contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
@@ -300,13 +304,30 @@
     }
   }
 
-  function openReview(task: Task) {
-    void run(async () => {
-      reviewTask = task.id;
-      reviewRun = undefined;
-      reason = '';
-      navigate('review');
-    });
+  function reviewRoute() {
+    const id = Number(/^#review\/([1-9]\d*)$/.exec(window.location.hash)?.[1]);
+    return Number.isSafeInteger(id) ? id : undefined;
+  }
+
+  function openReview(id: number) {
+    if (page === 'queue') queueReturn = { id, top: window.scrollY };
+    reviewTask = id;
+    reviewRun = undefined;
+    editingEvent = undefined;
+    reviewMenuOpen = false;
+    reason = '';
+    navigate('review');
+  }
+
+  async function returnToQueue() {
+    const position = queueReturn;
+    queueReturn = undefined;
+    navigate('queue');
+    await tick();
+    if (page === 'queue' && position) {
+      window.scrollTo(0, position.top);
+      document.getElementById(`queue-task-${position.id}`)?.focus({ preventScroll: true });
+    }
   }
 
   function defaultCalendarView(): CalendarView {
@@ -454,7 +475,11 @@
       if (page === 'overview' || page === 'reports') participations = await api('/organizer/participations');
     } else {
       [tasks, reviewStats] = await Promise.all([api<Task[]>('/moderation/tasks'), api<ReviewStats>('/moderation/stats')]);
-      if (reviewTask !== undefined) reviewRun = await api(`/moderation/tasks/${reviewTask}/runs`);
+      const id = reviewTask;
+      if (id !== undefined && tasks.some((task) => task.id === id)) {
+        const details = await api<ReviewRun>(`/moderation/tasks/${id}/runs`);
+        if (id === reviewTask) reviewRun = details;
+      }
     }
     if (page === 'impact') feed = await api(impactPath());
     if (page === 'home' && me.role === 'resident') feed = await api('/impact');
@@ -518,13 +543,29 @@
   }
 
   onMount(() => {
+    function syncReviewRoute() {
+      if (me?.role !== 'moderator') return;
+      const id = reviewRoute();
+      if (id !== undefined && (page !== 'review' || reviewTask !== id)) {
+        openReview(id);
+        void run(async () => {});
+      } else if (id === undefined && page === 'review') {
+        void returnToQueue();
+      }
+    }
     void run(async () => {
       accounts = await api('/demo/accounts');
       me = await api<Account>('/me').catch(() => undefined);
       page = initialPage(me?.role);
+      syncReviewRoute();
     });
+    window.addEventListener('hashchange', syncReviewRoute);
     const timer = setInterval(() => { nowSeconds = Math.floor(Date.now() / 1000); }, 5000);
-    return () => { clearInterval(timer); clearTimeout(toastTimer); };
+    return () => {
+      window.removeEventListener('hashchange', syncReviewRoute);
+      clearInterval(timer);
+      clearTimeout(toastTimer);
+    };
   });
 
   $effect(() => {
@@ -544,7 +585,8 @@
         const [nextTasks, stats, details] = await Promise.all([
           api<Task[]>(queue ? '/moderation/tasks' : '/organizer/tasks'),
           queue ? api<ReviewStats>('/moderation/stats') : undefined,
-          queue && id !== undefined ? api<ReviewRun>(`/moderation/tasks/${id}/runs`) : undefined,
+          queue && id !== undefined && tasks.some((task) => task.id === id)
+            ? api<ReviewRun>(`/moderation/tasks/${id}/runs`) : undefined,
         ]);
         if (!disposed && !busy && owner === me?.id && requestVersion === refreshVersion) {
           tasks = nextTasks;
@@ -579,7 +621,8 @@
       reviewStats = undefined;
       queueFilter = 'all';
       queueCategory = queueRisk = '';
-      page = initialPage(me.role);
+      queueReturn = undefined;
+      navigate(initialPage(me.role));
       previousPage = page;
       catalogFilters = emptyCatalogFilters();
       catalogTasks = [];
@@ -1076,10 +1119,11 @@
       </section>
     {/if}
   {:else if me.role === 'moderator'}
-    {#if page === 'review' && activeReviewTask}
-      {@const task = activeReviewTask}
+    {#if page === 'review'}
       <div class="review-toolbar">
-        <button class="status-link back-link" onclick={() => navigate('queue')}><Icon name="arrow-left" size={16} /> К очереди</button>
+        <button class="status-link back-link" onclick={returnToQueue}><Icon name="arrow-left" size={16} /> К очереди</button>
+        {#if activeReviewTask}
+          {@const task = activeReviewTask}
           <details class="review-menu" bind:open={reviewMenuOpen}>
             <summary aria-label="Настройки" title="Настройки"><Icon name="ellipsis" size={20} /></summary>
             <div class="panel">
@@ -1090,6 +1134,7 @@
               </button>
             </div>
           </details>
+        {/if}
       </div>
     {/if}
     <div class="page-heading">
@@ -1160,13 +1205,24 @@
       {:else}
         <button onclick={() => run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); })} disabled={busy}>Загрузить настройки</button>
       {/if}
-      {:else if page === 'review' && activeReviewTask}
+      {:else if page === 'review'}
+        {#if activeReviewTask}
         {@const task = activeReviewTask}
         <div class="review-layout">
           <div class="stack">
             <article>
               <span class="badge">{task.category}</span>
               <h2>{task.title}</h2>
+              {#if reviewRun?.author.name}
+                <p class="metadata review-author">
+                  <span class="metadata"><Icon name="user" size={16} />
+                    <span>Автор задания: <strong>{reviewRun.author.name}</strong></span>
+                  </span>
+                  {#if reviewRun.author.organization}
+                    <span>Организация: <strong>{reviewRun.author.organization}</strong></span>
+                  {/if}
+                </p>
+              {/if}
               <p>{task.description}</p>
               <p class="metadata"><Icon name="pin" size={16} />{task.location}</p>
               <p>{eventPeriod(task)}</p>
@@ -1215,6 +1271,9 @@
             <p class="inset">Загружаем результаты проверки.</p>
           {/if}
         </div>
+        {:else}
+          <p class="inset">{busy ? 'Загружаем задание.' : 'Заявка не найдена в очереди модерации.'}</p>
+        {/if}
       {:else}
         {#if page === 'overview'}<h2>Заявки организаторов</h2>{/if}
         {#if page === 'queue'}
@@ -1247,9 +1306,12 @@
           </div>
         {/if}
         {#each (page === 'overview' ? tasks.filter((task) => task.status !== 'COMPLETED').slice(0, 5) : moderationTasks) as task (task.id)}
-          <article class="queue-item" class:queue-row={page === 'queue'}>
+          {@const preview = page === 'queue' ? taskPreview(task.description) : ''}
+          <a class="card queue-item queue-link" class:queue-row={page === 'queue'}
+            id={`queue-task-${task.id}`} href={`#review/${task.id}`}>
             <div>
               <h3>{task.title}</h3>
+              {#if preview}<p class="subtle queue-description">{preview}</p>{/if}
               <p class="metadata">{task.location} · {task.points} баллов</p>
               {#if page === 'overview' && task.decision?.reason}<p class="subtle">{task.decision.reason}</p>{/if}
             </div>
@@ -1259,9 +1321,9 @@
               <span class="queue-score">{task.similarity === undefined ? '—' : task.similarity.toFixed(3)}</span>
             {/if}
             <div class="actions">
-              <button class="status-link" onclick={() => openReview(task)} disabled={busy}>{verificationStatus(task)}</button>
+              <span class="badge">{verificationStatus(task)}</span>
             </div>
-          </article>
+          </a>
         {:else}
           <p class="inset">Заявок в этой категории статусов пока нет.</p>
         {/each}

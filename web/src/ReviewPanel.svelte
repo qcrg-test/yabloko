@@ -6,6 +6,7 @@
   };
   export type ReviewRun = {
     version_id: number; status: string; task_status: string; model?: string; policy_version?: string; route_reason?: string;
+    author: { name: string; organization?: string };
     rules: { id: string; status: string; detail: string }[];
     history: DecisionRecord[];
     semantic?: { status: string; model: string; threshold: number; settings_version: number; selected_version_id?: number;

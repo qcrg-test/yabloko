@@ -70,7 +70,7 @@
 
 | Метод и путь | Тело или результат |
 |---|---|
-| GET /moderation/tasks/{id}/runs | Модератор получает запуск проверки текущей редакции |
+| GET /moderation/tasks/{id}/runs | Модератор получает запуск проверки текущей редакции и `author: {name, organization?}` из профиля организатора, создавшего задание. |
 | GET /moderation/settings, PATCH /moderation/settings | Версия, глобальные пороги и настройки по категории |
 | GET /moderation/stats | `{semantic_publications,pending_audit,auto_publications,auto_rejections,days,sources}`. `days` — автоматические и ручные решения за семь дней по Казани. `sources` содержит итоги по источникам решений. |
 | PATCH /moderation/tasks/{id}/trust | `{version_id,trusted}` для редакции, согласованной или подтверждённой аудитом человеком |

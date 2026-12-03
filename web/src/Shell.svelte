@@ -28,7 +28,10 @@
 {/snippet}
 
 <div class:cabinet class:resident={role === 'resident'} class="shell">
-  <a class="skip-link" href="#content">Перейти к содержимому</a>
+  <a class="skip-link" href="#content" onclick={(event) => {
+    event.preventDefault();
+    document.getElementById('content')?.focus();
+  }}>Перейти к содержимому</a>
   {#if cabinet}
     <aside class="sidebar">
       {@render brand(roleLabels[role ?? ''])}

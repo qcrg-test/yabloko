@@ -25,6 +25,11 @@ type reviewJob struct {
 	input           moderation.ReviewInput
 }
 
+type ReviewAuthor struct {
+	Name         string `json:"name"`
+	Organization string `json:"organization,omitempty"`
+}
+
 type ReviewRun struct {
 	VersionID     int64            `json:"version_id"`
 	Status        string           `json:"status"`
@@ -32,6 +37,7 @@ type ReviewRun struct {
 	PolicyVersion string           `json:"policy_version,omitempty"`
 	Rules         []RuleCheck      `json:"rules"`
 	History       []DecisionRecord `json:"history"`
+	Author        ReviewAuthor     `json:"author"`
 	moderation.ReviewResult
 }
 
@@ -39,11 +45,12 @@ func (s Store) ReviewRun(ctx context.Context, taskID int64) (run ReviewRun, err 
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
 		var raw, rules string
 		err := tx.QueryRowContext(ctx, `SELECT t.current_version_id,t.status,COALESCE(j.status,'NONE'),
-			COALESCE(j.result_json,'{}'),COALESCE(x.policy_version,''),COALESCE(x.checks_json,'[]')
-			FROM tasks t LEFT JOIN verification_jobs j ON j.version_id=t.current_version_id
+			COALESCE(j.result_json,'{}'),COALESCE(x.policy_version,''),COALESCE(x.checks_json,'[]'),u.name,u.organization
+			FROM tasks t JOIN users u ON u.id=t.organizer_id
+			LEFT JOIN verification_jobs j ON j.version_id=t.current_version_id
 			LEFT JOIN moderation_submission_trace x ON x.version_id=t.current_version_id
 			WHERE t.id=? AND t.status<>'DRAFT'`, taskID).
-			Scan(&run.VersionID, &run.TaskStatus, &run.Status, &raw, &run.PolicyVersion, &rules)
+			Scan(&run.VersionID, &run.TaskStatus, &run.Status, &raw, &run.PolicyVersion, &rules, &run.Author.Name, &run.Author.Organization)
 		if err != nil {
 			return missing(err)
 		}

@@ -98,6 +98,11 @@ func TestOfflineScenario(t *testing.T) {
 	traceURL := fmt.Sprintf("/moderation/tasks/%d/runs", capped.ID)
 	call(organizer, "GET", traceURL, nil, 403, nil)
 	call(moderator, "GET", traceURL, nil, 200, &trace)
+	var author core.Account
+	call(organizer, "GET", "/me", nil, 200, &author)
+	if trace.Author.Name != author.Name || trace.Author.Organization != author.Organization {
+		t.Fatalf("unexpected task author: %+v", trace.Author)
+	}
 	if len(trace.Rules) != 6 || trace.Rules[2].Status != "FAIL" || trace.Rules[3].Status != "SKIPPED" ||
 		trace.Rules[5].ID != "WORK_TYPES" || trace.Rules[5].Status != "PASS" ||
 		len(trace.History) != 1 || trace.History[0].RuleID != "DEMO_POINTS_CAP" || trace.PolicyVersion != policy.Version {
