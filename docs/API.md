@@ -12,18 +12,24 @@
 
 | Метод и путь | Доступ | Тело или результат |
 |---|---|---|
-| GET /demo/accounts | demo mode | Массив `{id,name,role,organization}` |
+| GET /demo/accounts | demo mode | Массив `{id,name,role,organization,district?}` |
 | POST /session | demo mode | `{user_id}` → аккаунт и cookie |
 | GET /me, DELETE /session | сессия | Аккаунт или 204 |
-| GET /tasks, GET /tasks/{id} | житель | Опубликованные задания |
+| GET /tasks, GET /tasks/{id} | житель | Каталог опубликованных задач и карточка. Записанный житель также может открыть отменённое или завершённое задание. |
+| GET /me/calendar | житель | Список событий с `id,title,category,location,starts_at,ends_at,status,available,participation?`. Персональные события сохраняются после отмены. |
 | GET /organizer/tasks | организатор | Свои задания |
 | POST /tasks, PATCH /tasks/{id} | организатор | Поля TaskInput; PATCH отправляет полную форму черновика или новой редакции |
 | POST /tasks/{id}/submit | владелец | `{version_id}` → задача |
-| GET /moderation/tasks | модератор | Очередь и последнее решение по редакции |
-| POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason}`; action: `approve`, `return`, `reject` |
+| GET /moderation/tasks | модератор | Очередь и последнее решение по редакции. `review_status` — состояние фоновой задачи, `review_stage` — активный `L1` или `L2`. Проверки L0 выполняются при отправке и видны в трассе. |
+| POST /moderation/tasks/{id}/decision | модератор | `{version_id,action,reason?}`, где `reason` — необязательный комментарий. Действия `approve`, `return`, `reject`. |
+| PATCH /moderation/tasks/{id}/event | модератор | `{version_id,description,location,starts_at,ends_at}` → согласованная новая редакция опубликованного мероприятия с уведомлением записанным жителям. |
 | POST /tasks/{id}/participations | житель | → Participation, повтор возвращает существующую запись |
+| GET /me/notifications?before={id} | житель | `{items,unread,next_before?}`. Событие содержит `id,task_id,kind,title,body,created_at,read`. |
+| PUT /me/notifications/{id}/read, PUT /me/notifications/read-all | житель | Отметка одного собственного или всех собственных уведомлений. |
 | GET /me/participations | житель | Массив Participation |
 | POST /participations/{id}/report | владелец | `{text,attachment_ids?}` → Participation. Для шага с обязательным фото нужен ID загруженного вложения. |
+| POST /participations/{id}/evidence | владелец | `{kind,attachment_ids?}`, `kind=photo` или `manual`. Каждый шаг отправляется на проверку организатору. |
+| DELETE /attachments/{id} | житель | Удаляет собственное вложение, если оно ещё не вошло в отчёт. |
 | POST /participations/{id}/survey | владелец | `{answers:{"question_id":"option_id"}}` → Participation |
 | GET /organizer/tasks/{id}/participations | организатор | Очередь своего задания |
 | POST /participations/{id}/review | организатор | `{action,reason}`; action: `approve`, `return`, `reject` |
@@ -41,7 +47,7 @@
 | POST /rewards/{id}/redeem | житель | `{idempotency_key}` → Redemption. Ключ привязан к жителю, повтор с другой наградой даёт 409. |
 | GET /me/redemptions | житель | Массив Redemption |
 
-`TaskInput` содержит `title,description,category,points,starts_at,ends_at,location,district?,steps`. Необязательный код `district` маркирует район задания для статистики. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список объектов `{id,type,questions?,photo_required?,minimum_seconds?}`. Задание содержит от одного до четырёх упорядоченных шагов `report`, `survey`, `code` и `attendance`, по одному шагу каждого типа. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
+`TaskInput` содержит `title,description,category,points,starts_at,ends_at,location,district?,steps`. Необязательный код `district` маркирует район задания для статистики. Задача добавляет `id,version_id,revision,organizer_id,status,decision?`. `steps` — упорядоченный список из одного–четырёх разных типов `report`, `photo`, `survey`, `manual`. `photo` принимает `photo_required,photo_min,photo_max,photo_requirements`. `photo_max` от 1 до 5, `photo_min` от 0 до максимума. Обязательные фото требуют положительного минимума. Для необязательного шага минимум применяется при выборе хотя бы одного фото. Новые редакции с `code` и `attendance` отклоняются, обработчики сохранены для исторических редакций. Участник подтверждает шаги последовательно. Вопрос опроса задаётся объектом `{id,text,options:[{id,text}]}` с обязательным выбором одного варианта.
 
 `Participation` содержит `id,task_id,version_id,resident_id,status,report?,review_reason?`. `Redemption` содержит `id,reward_id,price,code,created_at`.
 
@@ -68,7 +74,7 @@
 
 Настройки передаются как `{version,global,categories}`, где ключи `categories` — категории заявки. Глобальные настройки поддерживают `semantic_auto_enabled,semantic_approve_threshold,agent_auto_approve_enabled,agent_approve_threshold,agent_auto_reject_enabled,agent_reject_threshold,post_approval_audit_rate,semantic_top_k`. Категория переопределяет только переданные поля. PATCH содержит ожидаемую версию и полный новый объект настроек. Устаревшая версия даёт 409.
 
-Вложения принимаются в поле `file` в PNG или JPEG размером до 5 МиБ. Сервер декодирует и повторно кодирует картинку. Организатор получает доступ к фото после включения его в отправленный отчёт.
+Вложения принимаются в поле `file` в PNG или JPEG размером до 10 МиБ. Сервер декодирует и повторно кодирует картинку. Организатор получает доступ к фото после включения его в отправленный отчёт.
 
 ## SQL-схема ядра
 
@@ -299,3 +305,5 @@ CREATE TABLE app_secrets (
 Миграция [00009_impact.sql](../internal/storage/migrations/00009_impact.sql) добавляет отдельные таблицы итогов, фотографий и реакций. У задания одна публикация. Фото хранятся в существующем томе и проходят проверку формата. Частные отчёты и их вложения недоступны через ленту.
 
 [00010_districts.sql](../internal/storage/migrations/00010_districts.sql) добавляет справочник районов и необязательный район редакции задания. Район места задания указывает организатор. Район проживания жителя не собирается. [Справочник портала «Моя Казань»](https://my.kzn.ru/)
+
+Миграции 00011–00013 добавляют этап активной проверки, персистентные уведомления и список новых демо-аккаунтов. Время в API остаётся Unix UTC, календарь и формы показывают время Казани. Сводка вклада скрывает потраченные баллы. Журнал списаний хранится для расчёта баланса.

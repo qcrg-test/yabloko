@@ -74,14 +74,24 @@ func TestMixedVerification(t *testing.T) {
 	}
 	resident, organizer, moderator := login(1), login(2), login(3)
 	var task core.Task
-	call(organizer, "POST", "/tasks", core.TaskInput{Title: "Составное задание", Description: "Проверка всех шагов",
+	input := core.TaskInput{Title: "Составное задание", Description: "Проверка всех шагов",
 		Location: "Казань", Category: "Тест", Points: 25, StartsAt: now().Add(-time.Hour).Unix(), EndsAt: now().Add(time.Hour).Unix(),
 		Steps: []core.Step{
 			{ID: "enter", Type: "code"},
 			{ID: "photo", Type: "report", PhotoRequired: true},
 			{ID: "survey", Type: "survey", Questions: []core.Question{{ID: "q", Text: "Выполнено?", Options: []core.Option{{ID: "yes", Text: "Да"}, {ID: "no", Text: "Нет"}}}}},
 			{ID: "gate", Type: "attendance", MinimumSeconds: 60},
-		}}, 200, &task)
+		}}
+	legacySteps := input.Steps
+	input.Steps = []core.Step{{ID: "report", Type: "report"}}
+	call(organizer, "POST", "/tasks", input, 200, &task)
+	rawSteps, err := json.Marshal(legacySteps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, "UPDATE task_versions SET verification_json=? WHERE id=?", string(rawSteps), task.VersionID); err != nil {
+		t.Fatal(err)
+	}
 	taskPath := fmt.Sprintf("/tasks/%d", task.ID)
 	organizerPath := "/organizer" + taskPath
 	call(organizer, "POST", taskPath+"/submit", map[string]int64{"version_id": task.VersionID}, 200, nil)
@@ -207,7 +217,7 @@ func TestMixedVerification(t *testing.T) {
 		t.Fatalf("confirmed attendance totals: %+v", contribution)
 	}
 	call(organizer, "POST", organizerPath+"/cancel", action{VersionID: task.VersionID, Reason: "Площадка закрылась"}, 200, nil)
-	call(resident, "GET", taskPath, nil, 404, nil)
+	call(resident, "GET", taskPath, nil, 200, nil)
 	call(resident, "GET", "/me/points", nil, 200, &points)
 	if points["balance"] != 25 {
 		t.Fatalf("cancellation reversed points: %v", points)

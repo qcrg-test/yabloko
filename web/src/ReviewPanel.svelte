@@ -47,7 +47,7 @@
       <div><p class="eyebrow">Детерминированный Decision Engine</p><h3>{stateLabel}</h3></div>
       <span class="badge {readyForHuman ? 'warning' : 'info'}">{current ? (labels[current.source] ?? current.source) : (labels[run.status] ?? run.status)}</span>
     </div>
-    {#if current}<p>{current.reason}</p>{/if}
+    {#if current?.reason}<p>{current.reason}</p>{/if}
     {#if readyForHuman}
       <p class="inset"><strong>Почему нужен модератор.</strong>
         {run.route_reason ?? (run.status === 'NONE'
@@ -73,7 +73,7 @@
   </section>
 
   <section class="review-block">
-    <h3>L0 · Детерминированные правила</h3>
+    <h3>L0 · Проверка по правилам</h3>
     {#if run.rules.length}
       <ul class="trace-list">
         {#each run.rules as rule (rule.id)}
@@ -153,7 +153,7 @@
         <li><div>
           <strong>{labels[entry.outcome] ?? entry.outcome}</strong>
           <p class="subtle">{timeFormat.format(entry.created_at * 1000)} · Редакция {entry.revision} · {labels[entry.source] ?? entry.source}{entry.actor ? ' · ' + entry.actor : ''}</p>
-          <p>{entry.reason}</p>
+          {#if entry.reason}<p>{entry.reason}</p>{/if}
           {#if entry.policy_version || entry.settings_version || entry.rule_id || entry.threshold !== undefined}
             <p class="subtle">
               {#if entry.policy_version}Политика {entry.policy_version} · {/if}

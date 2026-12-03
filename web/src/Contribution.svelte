@@ -18,8 +18,8 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte';
-  let { stats, name, rank, rewards, leaders, achievements }: {
-    stats: Stats; name: string; rank?: number; rewards: () => void; leaders: () => void; achievements: () => void;
+  let { stats, name, district, rank, compact = false, rewards, leaders, achievements }: {
+    stats: Stats; name: string; district?: string; rank?: number; compact?: boolean; rewards: () => void; leaders: () => void; achievements: () => void;
   } = $props();
   const numberFormat = new Intl.NumberFormat('ru-RU');
   const shortMonth = new Intl.DateTimeFormat('ru-RU', { month: 'short', timeZone: 'UTC' });
@@ -29,7 +29,7 @@
 <section class="panel contribution-profile">
   <div class="contribution-profile-top">
     <span class="brand-icon"><Icon name="user" /></span>
-    <div><h2>{name}</h2><p class="subtle">Уровень {stats.level.number} · {stats.level.title}</p></div>
+    <div><h2>{name}</h2>{#if district}<p class="subtle">{district} район</p>{/if}<p class="subtle">Уровень {stats.level.number} · {stats.level.title}</p></div>
     <button onclick={achievements}>Достижения</button>
   </div>
   {#if stats.level.next_xp}
@@ -55,12 +55,10 @@
   <div class="stats">
     <article class="stat"><strong>{numberFormat.format(stats.completed)}</strong><span>Завершено заданий</span></article>
     <article class="stat"><strong>{numberFormat.format(stats.rewards)}</strong><span>Получено наград</span></article>
-    <article class="stat"><strong>{numberFormat.format(stats.earned)}</strong><span>Заработано баллов</span></article>
-    <article class="stat"><strong>{numberFormat.format(stats.spent)}</strong><span>Потрачено баллов</span></article>
-    <article class="stat"><strong>{formatDuration(stats.time_seconds)}</strong><span>Подтверждённое время по QR</span></article>
     <article class="stat"><strong>{rank ?? '—'}</strong><span>Место за всё время</span><button onclick={leaders}>Лидеры добрых дел</button></article>
   </div>
 </section>
+{#if !compact}
 <section>
   <h2>Активность по категориям</h2>
   {#if stats.categories.length}
@@ -70,7 +68,7 @@
           <li>
             <div class="category-row">
               <strong>{activity.category}</strong>
-              <span class="subtle">Заданий: {activity.completed} · {formatDuration(activity.time_seconds)} · {activity.xp} XP</span>
+              <span class="subtle">Заданий: {activity.completed} · {activity.xp} XP</span>
             </div>
             <progress max={stats.xp} value={activity.xp} aria-label={`Доля XP в категории «${activity.category}»`}></progress>
           </li>
@@ -97,6 +95,8 @@
     </ul>
   </div>
 </section>
+
+{/if}
 
 <style>
   .contribution-profile-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

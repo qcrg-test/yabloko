@@ -32,7 +32,7 @@ func (c *Contribution) setProgression() {
 	c.Achievements = []Achievement{
 		{ID: "first_task", Title: "Первое дело", Target: "Завершить одно задание", Earned: c.Completed >= 1},
 		{ID: "three_tasks", Title: "Добрая привычка", Target: "Завершить три задания", Earned: c.Completed >= 3},
-		{ID: "time_hour", Title: "Час для города", Target: "Набрать час подтверждённого участия по QR", Earned: c.TimeSeconds >= 3600},
+		{ID: "time_hour", Title: "Час для города", Target: "Набрать час подтверждённого участия по архивным учётным данным", Earned: c.TimeSeconds >= 3600},
 		{ID: "three_categories", Title: "Разносторонний волонтёр", Target: "Завершить задания в трёх категориях", Earned: len(c.Categories) >= 3},
 	}
 }

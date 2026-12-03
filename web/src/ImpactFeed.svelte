@@ -40,7 +40,7 @@
         {/if}
         <dl class="confirmed inset" aria-label="Подтверждённые системой показатели">
           <div><dt>Подтверждённых участников</dt><dd>{numberFormat.format(post.participants)}</dd></div>
-          <div><dt>Подтверждённое время по QR</dt><dd>{formatDuration(post.time_seconds)}</dd></div>
+          <div><dt>Подтверждённое время</dt><dd>{formatDuration(post.time_seconds)}</dd></div>
         </dl>
         <h3>По данным организатора</h3>
         <dl class="reported">

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -57,12 +58,22 @@ func (s Store) Enroll(ctx context.Context, resident, taskID int64) (p Participat
 			return err
 		}
 		now := s.Now().Unix()
-		if now < task.StartsAt || now >= task.EndsAt {
+		if now >= task.EndsAt {
 			return ErrConflict
 		}
 		p = Participation{TaskID: taskID, VersionID: task.VersionID, ResidentID: resident, Status: "IN_PROGRESS", CompletedSteps: []string{}, AttachmentIDs: []int64{}}
-		return tx.QueryRowContext(ctx, `INSERT INTO participations(resident_id,task_id,version_id,status)
-			VALUES (?,?,?,'IN_PROGRESS') RETURNING id`, resident, taskID, task.VersionID).Scan(&p.ID)
+		if err := tx.QueryRowContext(ctx, `INSERT INTO participations(resident_id,task_id,version_id,status)
+			VALUES (?,?,?,'IN_PROGRESS') RETURNING id`, resident, taskID, task.VersionID).Scan(&p.ID); err != nil {
+			return err
+		}
+		if err := s.notification(ctx, tx, p, "ENROLLED", strconv.FormatInt(p.ID, 10), "Вы записались на мероприятие", task.Title); err != nil {
+			return err
+		}
+		if task.StartsAt > now && task.StartsAt <= now+86400 {
+			key := strconv.FormatInt(taskID, 10) + ":" + strconv.FormatInt(task.StartsAt, 10)
+			return s.notification(ctx, tx, p, "REMINDER", key, "Скоро мероприятие", task.Title)
+		}
+		return nil
 	})
 	return p, err
 }
@@ -89,8 +100,19 @@ func (s Store) Participations(ctx context.Context, actor Account, taskID int64) 
 }
 
 func (s Store) Report(ctx context.Context, resident, id int64, body string, attachmentIDs []int64) (p Participation, err error) {
+	return s.submitEvidence(ctx, resident, id, "report", body, attachmentIDs)
+}
+
+func (s Store) SubmitEvidence(ctx context.Context, resident, id int64, kind string, attachmentIDs []int64) (Participation, error) {
+	if kind != "photo" && kind != "manual" {
+		return Participation{}, ErrInvalid
+	}
+	return s.submitEvidence(ctx, resident, id, kind, "", attachmentIDs)
+}
+
+func (s Store) submitEvidence(ctx context.Context, resident, id int64, kind, body string, attachmentIDs []int64) (p Participation, err error) {
 	body = strings.TrimSpace(body)
-	if !textValid(body, 5000) {
+	if kind == "report" && !textValid(body, 5000) {
 		return p, ErrInvalid
 	}
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
@@ -101,11 +123,24 @@ func (s Store) Report(ctx context.Context, resident, id int64, body string, atta
 		if p.Status != "IN_PROGRESS" && p.Status != "CHANGES_REQUESTED" {
 			return ErrConflict
 		}
-		step, err := s.step(ctx, tx, p, "report")
+		step, err := s.step(ctx, tx, p, kind)
 		if err != nil {
 			return err
 		}
-		if len(attachmentIDs) > 3 || (step.PhotoRequired && len(attachmentIDs) == 0) {
+		minimum, maximum := 0, 0
+		switch kind {
+		case "report":
+			maximum = 5
+			if step.PhotoRequired {
+				minimum = 1
+			}
+		case "photo":
+			minimum, maximum = step.PhotoMin, step.PhotoMax
+			if len(attachmentIDs) == 0 && !step.PhotoRequired {
+				minimum = 0
+			}
+		}
+		if len(attachmentIDs) < minimum || len(attachmentIDs) > maximum {
 			return ErrInvalid
 		}
 		var reportID int64
@@ -141,11 +176,11 @@ func (s Store) Report(ctx context.Context, resident, id int64, body string, atta
 	return p, err
 }
 
-func (s Store) step(ctx context.Context, tx *sql.Tx, p Participation, kind string) (Step, error) {
+func (s Store) step(ctx context.Context, tx *sql.Tx, p Participation, kinds ...string) (Step, error) {
 	var status, raw string
 	var starts, ends int64
-	err := tx.QueryRowContext(ctx, `SELECT t.status,v.starts_at,v.ends_at,v.verification_json
-		FROM task_versions v JOIN tasks t ON t.id=v.task_id WHERE v.id=?`, p.VersionID).Scan(&status, &starts, &ends, &raw)
+	err := tx.QueryRowContext(ctx, `SELECT t.status,current.starts_at,current.ends_at,v.verification_json
+		FROM task_versions v JOIN tasks t ON t.id=v.task_id JOIN task_versions current ON current.id=t.current_version_id WHERE v.id=?`, p.VersionID).Scan(&status, &starts, &ends, &raw)
 	if err != nil {
 		return Step{}, err
 	}
@@ -161,7 +196,7 @@ func (s Store) step(ctx context.Context, tx *sql.Tx, p Participation, kind strin
 		if slices.Contains(p.CompletedSteps, step.ID) {
 			continue
 		}
-		if step.Type == kind {
+		if slices.Contains(kinds, step.Type) {
 			return step, nil
 		}
 		break
@@ -194,18 +229,26 @@ func (s Store) Review(ctx context.Context, organizer, id int64, action, reason s
 				return err
 			}
 			for _, step := range steps {
-				if step.Type == "report" {
+				if slices.Contains(p.CompletedSteps, step.ID) {
+					continue
+				}
+				if slices.Contains([]string{"report", "photo", "manual"}, step.Type) {
 					if err := s.completeStep(ctx, tx, &p, step.ID, `{"review":"APPROVED"}`); err != nil {
 						return err
 					}
 					status = p.Status
 					break
 				}
+				return ErrConflict
 			}
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO report_events(participation_id,actor_id,action,body,created_at)
-			VALUES (?,?,?,?,?)`, id, organizer, event, reason, s.Now().Unix())
+		var eventID int64
+		err = tx.QueryRowContext(ctx, `INSERT INTO report_events(participation_id,actor_id,action,body,created_at)
+			VALUES (?,?,?,?,?) RETURNING id`, id, organizer, event, reason, s.Now().Unix()).Scan(&eventID)
 		if err != nil {
+			return err
+		}
+		if err := s.reviewNotification(ctx, tx, p, eventID, event, reason); err != nil {
 			return err
 		}
 		p.Status, p.ReviewReason = status, reason
@@ -275,7 +318,11 @@ func (s Store) completeStep(ctx context.Context, tx *sql.Tx, p *Participation, s
 }
 
 func (s Store) credit(ctx context.Context, tx *sql.Tx, p Participation) error {
-	_, err := tx.ExecContext(ctx, `INSERT INTO point_transactions(resident_id,delta,participation_id,created_at)
-		SELECT ?,points,?,? FROM task_versions WHERE id=?`, p.ResidentID, p.ID, s.Now().Unix(), p.VersionID)
-	return err
+	var delta int64
+	if err := tx.QueryRowContext(ctx, `INSERT INTO point_transactions(resident_id,delta,participation_id,created_at)
+		SELECT ?,points,?,? FROM task_versions WHERE id=? RETURNING delta`,
+		p.ResidentID, p.ID, s.Now().Unix(), p.VersionID).Scan(&delta); err != nil {
+		return err
+	}
+	return s.notification(ctx, tx, p, "POINTS_EARNED", strconv.FormatInt(p.ID, 10), "Баллы начислены", pointsMessage(delta))
 }

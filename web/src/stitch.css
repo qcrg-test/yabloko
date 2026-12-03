@@ -147,3 +147,8 @@ main article, .panel { min-width: 0; }
 .queue-item { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: start; }
 .queue-item p:last-child { margin-bottom: 0; }
 @media (max-width: 950px) { .review-layout { grid-template-columns: minmax(0, 1fr); } }
+.status-link { color: var(--primary); background: transparent; border-color: transparent; text-align: left; text-decoration: underline; text-underline-offset: .2em; }
+.toast { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 9; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: var(--radius); background: var(--primary); color: white; }
+@media (max-width: 640px) { .resident .toast { bottom: calc(70px + env(safe-area-inset-bottom)); } }
+.report-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-photos img { display: block; border-radius: var(--radius); }

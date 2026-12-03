@@ -25,13 +25,15 @@ type communityTest struct {
 	store core.Store
 	srv   *httptest.Server
 	clock *atomic.Int64
+	path  string
 }
 
 func newCommunityTest(t *testing.T) *communityTest {
 	t.Helper()
 	ctx := t.Context()
 	dir := t.TempDir()
-	db, err := storage.Open(ctx, filepath.Join(dir, "state.db"))
+	path := filepath.Join(dir, "state.db")
+	db, err := storage.Open(ctx, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +55,7 @@ func newCommunityTest(t *testing.T) *communityTest {
 		UploadDir: filepath.Join(dir, "images"), QRSecret: secret}
 	srv := httptest.NewServer(New(store, true))
 	t.Cleanup(srv.Close)
-	return &communityTest{t, store, srv, clock}
+	return &communityTest{t, store, srv, clock, path}
 }
 
 func (f *communityTest) call(client *http.Client, method, path string, body any, status int, out any) {
@@ -88,7 +90,7 @@ func (f *communityTest) client(id int64, role string) *http.Client {
 	raw := fmt.Sprintf("%064x", id)
 	hash := sha256.Sum256([]byte(raw))
 	_, err = f.store.DB.ExecContext(ctx, "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES (?,?,?)",
-		hash[:], id, f.store.Now().Add(time.Hour).Unix())
+		hash[:], id, f.store.Now().Add(sessionAge).Unix())
 	if err != nil {
 		f.t.Fatal(err)
 	}

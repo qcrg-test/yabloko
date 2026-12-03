@@ -1,5 +1,5 @@
 <script lang="ts">
-  export type IconName = 'heart' | 'home' | 'grid' | 'gift' | 'user' | 'list' | 'plus' | 'check' | 'settings' | 'pin' | 'rank' | 'news';
+  export type IconName = 'heart' | 'home' | 'grid' | 'gift' | 'user' | 'list' | 'plus' | 'check' | 'settings' | 'pin' | 'rank' | 'news' | 'calendar' | 'bell';
   let { name, size = 20 }: { name: IconName; size?: number } = $props();
   const paths: Record<IconName, string> = {
     heart: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z',
@@ -13,6 +13,8 @@
     settings: 'M4 7h16M4 17h16M8 4v6M16 14v6',
     pin: 'M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
     rank: 'M4 12h5v9H4zM9 5h6v16H9zM15 9h5v12h-5z',
+    calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 15h2M14 15h2',
+    bell: 'M6 17v-6a6 6 0 1 1 12 0v6l2 2H4l2-2ZM10 22h4',
     news: 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h4',
   };
 </script>

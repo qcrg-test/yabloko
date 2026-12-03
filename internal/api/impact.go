@@ -61,7 +61,7 @@ func (s server) publishImpact(r *http.Request, a core.Account, id int64) (core.I
 	}
 	readers := make([]io.Reader, 0, len(files))
 	for _, header := range files {
-		if header.Size > core.MaxPhotoBytes {
+		if header.Size > core.MaxImpactPhotoBytes {
 			return zero, core.ErrInvalid
 		}
 		file, err := header.Open()

@@ -113,7 +113,7 @@ func (s Store) PublishImpact(ctx context.Context, organizer, taskID int64, input
 		}
 	}()
 	for _, file := range files {
-		photo, err := s.savePhoto(file)
+		photo, err := s.savePhoto(file, MaxImpactPhotoBytes)
 		if err != nil {
 			return post, err
 		}

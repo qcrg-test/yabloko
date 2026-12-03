@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/qcrg-test/yabloko/internal/moderation"
@@ -14,9 +15,11 @@ const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.ti
 	v.category, v.points, v.starts_at, v.ends_at, v.location, COALESCE(v.district_code,''), v.verification_json,
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
  COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
- EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id) FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
+ EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id), COALESCE(j.status,''),
+ CASE WHEN j.status='RUNNING' THEN COALESCE(j.active_stage,'') ELSE '' END FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
 	LEFT JOIN moderation_decisions d ON d.id=(SELECT MAX(id) FROM moderation_decisions WHERE version_id=v.id)
- LEFT JOIN moderation_anchors a ON a.version_id=v.id`
+ LEFT JOIN moderation_anchors a ON a.version_id=v.id
+ LEFT JOIN verification_jobs j ON j.version_id=v.id`
 
 func scanTask(row scanner) (Task, error) {
 	var task Task
@@ -26,7 +29,7 @@ func scanTask(row scanner) (Task, error) {
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
 		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Location, &task.District, &raw,
-		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished)
+		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished, &task.ReviewStatus, &task.ReviewStage)
 	if err != nil {
 		return task, missing(err)
 	}
@@ -60,6 +63,7 @@ func (s Store) Tasks(ctx context.Context, actor Account) ([]Task, error) {
 		for i := range tasks {
 			tasks[i].Decision = nil
 			tasks[i].ReferenceTrusted = false
+			tasks[i].ReviewStatus, tasks[i].ReviewStage = "", ""
 		}
 	}
 	return tasks, err
@@ -189,7 +193,8 @@ func (s Store) SubmitTask(ctx context.Context, actor Account, id, version int64)
 
 func (s Store) DecideTask(ctx context.Context, actor Account, id, version int64, action, reason string) (task Task, err error) {
 	outcome := map[string]string{"approve": "PUBLISHED", "return": "CHANGES_REQUESTED", "reject": "REJECTED"}[action]
-	if outcome == "" || !textValid(reason, 2000) {
+	reason = strings.TrimSpace(reason)
+	if outcome == "" || len(reason) > 2000 {
 		return task, ErrInvalid
 	}
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
@@ -315,6 +320,9 @@ func (s Store) CancelTask(ctx context.Context, actor Account, id, version int64,
 		}
 		_, err = tx.ExecContext(ctx, "UPDATE tasks SET status='CANCELLED' WHERE id=?", id)
 		if err != nil {
+			return err
+		}
+		if err := s.taskNotifications(ctx, tx, id, "TASK_CANCELLED", strconv.FormatInt(id, 10), "Мероприятие отменено", task.Title+" · "+reason); err != nil {
 			return err
 		}
 		task.Status, task.ReferenceTrusted = "CANCELLED", false

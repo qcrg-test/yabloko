@@ -1,6 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Shell from './Shell.svelte';
+  import EventEditor from './EventEditor.svelte';
+  import Notifications, { type Inbox, type Notice } from './Notifications.svelte';
+  import Calendar, { kazanTimeZone, type Event } from './Calendar.svelte';
+  import PhotoEvidence from './PhotoEvidence.svelte';
   import SettingSlider from './SettingSlider.svelte';
   import Districts, { type District } from './Districts.svelte';
   import Achievements from './Achievements.svelte';
@@ -11,25 +15,27 @@
   import ReviewPanel, { type Decision, type ReviewRun } from './ReviewPanel.svelte';
   import Icon, { type IconName } from './Icon.svelte';
 
-  type Account = { id: number; name: string; role: 'resident' | 'organizer' | 'moderator' };
+  type Account = { id: number; name: string; district?: string; role: 'resident' | 'organizer' | 'moderator' };
   type Question = { id: string; text: string; options: { id: string; text: string }[] };
-  type StepType = 'report' | 'survey' | 'code' | 'attendance';
-  type Step = { id: string; type: StepType; questions?: Question[]; photo_required?: boolean; minimum_seconds?: number };
+  type Method = 'report' | 'survey' | 'photo' | 'manual';
+  type StepType = Method | 'code' | 'attendance';
+  type Step = { id: string; type: StepType; questions?: Question[]; photo_required?: boolean; photo_min?: number; photo_max?: number; photo_requirements?: string };
   const methodNames: Record<StepType, string> = {
-    report: 'Текстовый отчёт', survey: 'Мини-опрос', code: 'Одноразовый код', attendance: 'QR-вход и выход',
+    report: 'Текстовый отчёт', survey: 'Встроенный опрос', photo: 'Фотографии', manual: 'Ручное подтверждение организатором',
+    code: 'Архивный способ', attendance: 'Архивный способ',
   };
-  const methodTypes = Object.keys(methodNames) as StepType[];
-  type ActivityToken = { token: string; expires_at: number; qr_image?: string };
+  const methodTypes: Method[] = ['report', 'photo', 'survey', 'manual'];
+  function isMethod(kind: StepType): kind is Method { return kind !== 'code' && kind !== 'attendance'; }
   type TaskInput = {
     title: string; description: string; location: string; category: string; district?: string;
     points: number; starts_at: number; ends_at: number; steps: Step[];
   };
   type Task = TaskInput & {
-    id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean;
+    id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean; review_status?: string; review_stage?: string;
     decision?: Decision;
   };
   type Participation = { id: number; task_id: number; status: string; report?: string; review_reason?: string;
-    completed_steps: string[]; attachment_ids: number[]; attendance_phase?: string };
+    completed_steps: string[]; attachment_ids: number[] };
   type Reward = { id: number; name: string; price: number; stock: number };
   type Settings = { semantic_auto_enabled: boolean; semantic_approve_threshold: number;
     semantic_top_k: number; post_approval_audit_rate: number;
@@ -49,7 +55,7 @@
     resident: [
       { id: 'home', label: 'Главная', icon: 'home' },
       { id: 'catalog', label: 'Задания', icon: 'grid' },
-      { id: 'participation', label: 'Участие', icon: 'check' },
+      { id: 'calendar', label: 'Календарь', icon: 'calendar' },
       { id: 'rewards', label: 'Награды', icon: 'gift' },
       { id: 'contribution', label: 'Мой вклад', icon: 'user' },
       { id: 'impact', label: 'Город', icon: 'news' },
@@ -69,19 +75,30 @@
     ],
   };
   const pageTitles: Record<string, string> = {
-    home: 'Город говорит спасибо', catalog: 'Каталог заданий', participation: 'Моё участие',
+    home: 'Город говорит спасибо', calendar: 'Календарь', notifications: 'Уведомления', task: 'Задание', catalog: 'Каталог заданий', participation: 'Моё участие',
     rewards: 'Магазин наград', contribution: 'Мой вклад', achievements: 'Мои достижения', leaderboard: 'Лидеры добрых дел', districts: 'Рейтинг районов', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
     queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка заявки', impact: 'Город меняется',
   };
   const pendingStatuses = ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'];
   const dateFormat = new Intl.DateTimeFormat('ru-RU', {
-    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow',
+    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: kazanTimeZone,
   });
   let page = $state('home');
   let nowSeconds = $state(Math.floor(Date.now() / 1000));
   let categoryFilter = $state('');
   let catalogQuery = $state('');
   let residentTask = $state<number>();
+  let detailTask = $state<Task>();
+  let events = $state<Event[]>([]);
+  let inbox = $state<Inbox>();
+  let inboxVersion = 0;
+  let latestNotice: number | undefined;
+  let toast = $state('');
+  let toastTimer: ReturnType<typeof setTimeout>;
+
+  const upcoming = $derived(events.filter((event) => event.participation && event.status === 'PUBLISHED' && event.starts_at >= nowSeconds).slice(0, 3));
+  function isCurrentTask(task: Task) { return task.steps.every((step) => isMethod(step.type)); }
+
 
   let accounts = $state<Account[]>([]);
   let me = $state<Account>();
@@ -101,6 +118,7 @@
   let editing = $state<number>();
   let error = $state('');
   let busy = $state(false);
+  let refreshVersion = 0;
   let reason = $state('');
   let reviewTask = $state<number>();
   let queueFilter = $state('all');
@@ -121,16 +139,13 @@
   let points = $state(25);
   let start = $state(localInput(new Date()));
   let end = $state(localInput(new Date(Date.now() + 86400000)));
-  let method = $state<StepType>('report');
-  let additionalMethods = $state<StepType[]>([]);
+  let method = $state<Method>('report');
+  let additionalMethods = $state<Method[]>([]);
   let photoRequired = $state(false);
-  let minMinutes = $state(1);
-  let photoIDs = $state<Record<number, number[]>>({});
-  let residentTokens = $state<Record<number, string>>({});
-  let eventTokens = $state<Record<number, ActivityToken>>({});
-  let codes = $state<Record<number, ActivityToken>>({});
-  let activePhase = $state<{ task: number; phase: string }>();
-  let qrLink = $state<{ task: number; token: string }>();
+  let photoMin = $state(1);
+  let photoMax = $state(5);
+  let photoRequirements = $state('');
+  let photoSubmission = $state<number>();
   let question = $state('');
   let previousQuestions = $state<Question[]>([]);
   let options = $state('');
@@ -139,15 +154,16 @@
   const taskCategories = $derived([...new Set(tasks.map((task) => task.category))]);
   const activeReviewTask = $derived(tasks.find((task) => task.id === reviewTask));
   const pendingTasks = $derived(tasks.filter((task) => pendingStatuses.includes(task.status)));
-  const visibleResidentTasks = $derived(tasks.filter((task) => {
-    if (page === 'home') return true;
+  const visibleResidentTasks = $derived(page === 'task' ? (detailTask ? [detailTask] : []) : tasks.filter((task) => {
+    if (page === 'home') return task.ends_at > nowSeconds && isCurrentTask(task);
     if (page === 'participation') return participations.some((item) => item.task_id === task.id);
-    return (!categoryFilter || task.category === categoryFilter) &&
+    return (isCurrentTask(task) || participations.some((item) => item.task_id === task.id)) &&
+      (!categoryFilter || task.category === categoryFilter) &&
       `${task.title} ${task.location} ${task.description}`.toLocaleLowerCase('ru-RU').includes(catalogQuery.trim().toLocaleLowerCase('ru-RU'));
   }).slice(0, page === 'home' ? 3 : undefined));
 
   function initialPage(role?: Account['role']) {
-    return role === 'resident' ? (qrLink ? 'catalog' : 'home') : 'overview';
+    return role === 'resident' ? 'home' : 'overview';
   }
 
   function navigate(next: string) {
@@ -155,11 +171,24 @@
     nowSeconds = Math.floor(Date.now() / 1000);
     if (next !== 'review') { reviewTask = undefined; reviewRun = undefined; }
     error = '';
-    if (['contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
+    if (['home', 'calendar', 'contribution', 'leaderboard', 'impact', 'districts', 'create'].includes(next)) void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
       void run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); });
     }
     window.scrollTo(0, 0);
+  }
+
+  function verificationStatus(task: Task) {
+    const human = task.decision?.source === 'HUMAN';
+    switch (task.status) {
+      case 'CHANGES_REQUESTED': return 'Требуется доработка';
+      case 'REJECTED': return human ? 'Отклонено модератором' : 'Отклонено автоматически';
+      case 'PUBLISHED': return human ? 'Согласовано модератором' : 'Согласовано автоматически';
+      case 'HUMAN_REVIEW': return task.review_status === 'FAILED' ? 'Проверка недоступна' : 'Ожидает решения модератора';
+      case 'VERIFYING': return task.review_stage === 'L1' ? 'Поиск аналогичных заданий' : 'Верификация';
+      case 'SUBMITTED': return task.review_status === 'QUEUED' ? 'Ожидает проверки' : 'Ожидает решения модератора';
+      default: return labels[task.status] ?? task.status;
+    }
   }
 
   function openReview(task: Task) {
@@ -171,10 +200,8 @@
     });
   }
 
-  function locationHash() { return window.location.hash.slice(1); }
-
   function localInput(date: Date) {
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    return new Date(date.getTime() + 10800000).toISOString().slice(0, 16);
   }
 
   async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
@@ -191,16 +218,77 @@
     return response.status === 204 ? undefined as T : response.json();
   }
 
+  function openResidentTask(id: number) {
+    void run(async () => {
+      detailTask = await api<Task>(`/tasks/${id}`);
+      residentTask = id;
+      navigate('task');
+    });
+  }
+
+  function showToast(message: string) {
+    toast = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast = ''; }, 4500);
+  }
+
+  async function refreshInbox(announce = false) {
+    const owner = me?.id;
+    const token = ++inboxVersion;
+    const next = await api<Inbox>('/me/notifications');
+    if (owner !== me?.id || token !== inboxVersion) return;
+    const fresh = latestNotice === undefined ? [] : next.items.filter((item) => item.id > latestNotice! && !item.read);
+    latestNotice = Math.max(latestNotice ?? 0, next.items[0]?.id ?? 0);
+    if (announce && fresh.length) showToast(fresh.length === 1 ? fresh[0].title : `Новые уведомления: ${fresh.length}`);
+    if (page === 'notifications' && inbox && inbox.items.length > next.items.length && !busy) {
+      const firstPage = new Set(next.items.map((item) => item.id));
+      inbox = { ...inbox, ...next, items: [...next.items, ...inbox.items.filter((item) => !firstPage.has(item.id))], next_before: inbox.next_before };
+    } else inbox = next;
+  }
+
+  function markNotice(item?: Notice) {
+    void run(async () => {
+      ++inboxVersion;
+      await api(item ? `/me/notifications/${item.id}/read` : '/me/notifications/read-all', 'PUT');
+      if (inbox) inbox = {
+        ...inbox, unread: item ? Math.max(0, inbox.unread - Number(!item.read)) : 0,
+        items: inbox.items.map((notice) => !item || notice.id === item.id ? { ...notice, read: true } : notice),
+      };
+      showToast(item ? 'Уведомление прочитано' : 'Все уведомления прочитаны');
+    }, false);
+  }
+
+  function openNotice(item: Notice) {
+    void run(async () => {
+      if (!item.read) await api(`/me/notifications/${item.id}/read`, 'PUT');
+      detailTask = await api<Task>(`/tasks/${item.task_id}`);
+      residentTask = item.task_id;
+      navigate('task');
+    });
+  }
+
+  function moreNotices() {
+    void run(async () => {
+      if (!inbox?.next_before) return;
+      const next = await api<Inbox>(`/me/notifications?before=${inbox.next_before}`);
+      inbox = { ...next, items: [...inbox.items, ...next.items] };
+    }, false);
+  }
+
   async function refresh() {
     if (!me) return;
     if (me.role === 'resident') {
+      await refreshInbox(true);
       [tasks, participations, rewards, redemptions, { balance }] = await Promise.all([
         api<Task[]>('/tasks'), api<Participation[]>('/me/participations'), api<Reward[]>('/rewards'),
         api<Redemption[]>('/me/redemptions'), api<{balance: number}>('/me/points'),
       ]);
-      if (page === 'contribution') {
+      if (page === 'contribution' || page === 'home') {
         [contribution, board] = await Promise.all([api<Stats>('/me/contribution'), api<Board>('/leaderboard?period=all')]);
-      } else if (page === 'leaderboard') {
+      }
+      if (page === 'calendar' || page === 'home') events = await api('/me/calendar');
+      if (page === 'task' && residentTask) detailTask = await api(`/tasks/${residentTask}`);
+      if (page === 'leaderboard') {
         board = await api(`/leaderboard?period=${rankPeriod}`);
       }
     } else if (me.role === 'organizer') {
@@ -210,13 +298,14 @@
       [tasks, reviewStats] = await Promise.all([api<Task[]>('/moderation/tasks'), api<ReviewStats>('/moderation/stats')]);
       if (reviewTask !== undefined) reviewRun = await api(`/moderation/tasks/${reviewTask}/runs`);
     }
-    if (page === 'impact') feed = await api('/impact');
+    if (page === 'impact' || (page === 'home' && me.role === 'resident')) feed = await api('/impact');
     if (page === 'districts' || (page === 'create' && !districts.length)) districts = await api('/districts');
   }
 
   async function run(action: () => Promise<unknown>, refreshAfter = true) {
     if (busy) return;
     busy = true;
+    ++refreshVersion;
     error = '';
     try {
       await action();
@@ -258,23 +347,51 @@
   }
 
   onMount(() => {
-    const hash = new URLSearchParams(locationHash());
-    const token = hash.get('attendance');
-    const task = Number(hash.get('task'));
-    if (token && task > 0) qrLink = { task, token };
     void run(async () => {
       accounts = await api('/demo/accounts');
       me = await api<Account>('/me').catch(() => undefined);
       page = initialPage(me?.role);
-      if (qrLink) residentTask = qrLink.task;
     });
     const timer = setInterval(() => { nowSeconds = Math.floor(Date.now() / 1000); }, 5000);
-    return () => clearInterval(timer);
+    return () => { clearInterval(timer); clearTimeout(toastTimer); };
   });
 
   $effect(() => {
-    if (me?.role !== 'moderator' || !reviewRun || !['QUEUED', 'RUNNING'].includes(reviewRun.status)) return;
-    const timer = setInterval(() => { if (!busy) void run(async () => {}); }, 2500);
+    const role = me?.role, screen = page;
+    const queue = role === 'moderator' && ['overview', 'queue', 'review'].includes(screen);
+    const organizerTasks = role === 'organizer' && ['overview', 'tasks'].includes(screen);
+    if (!queue && !organizerTasks) return;
+    let pending = false;
+    let disposed = false;
+    const timer = setInterval(async () => {
+      if (busy || pending) return;
+      pending = true;
+      const owner = me?.id;
+      const id = reviewTask;
+      const requestVersion = refreshVersion;
+      try {
+        const [nextTasks, stats, details] = await Promise.all([
+          api<Task[]>(queue ? '/moderation/tasks' : '/organizer/tasks'),
+          queue ? api<ReviewStats>('/moderation/stats') : undefined,
+          queue && id !== undefined ? api<ReviewRun>(`/moderation/tasks/${id}/runs`) : undefined,
+        ]);
+        if (!disposed && !busy && owner === me?.id && requestVersion === refreshVersion) {
+          tasks = nextTasks;
+          if (stats) reviewStats = stats;
+          if (id === reviewTask && details) reviewRun = details;
+        }
+      } catch {
+        // The next poll retries temporary failures.
+      } finally { pending = false; }
+    }, 2500);
+    return () => { disposed = true; clearInterval(timer); };
+  });
+
+  $effect(() => {
+    if (me?.role !== 'resident') return;
+    const timer = setInterval(() => {
+      if (!busy) void refreshInbox(true).catch(() => undefined);
+    }, 10000);
     return () => clearInterval(timer);
   });
 
@@ -296,7 +413,13 @@
       composerOpen = false;
       impactTask = undefined;
       district = '';
-      residentTask = qrLink?.task;
+      residentTask = undefined;
+      detailTask = undefined;
+      events = [];
+      inbox = undefined;
+      latestNotice = undefined;
+      ++inboxVersion;
+      toast = '';
       selected = undefined;
       reviewTask = undefined;
       reviewRun = undefined;
@@ -305,24 +428,41 @@
       reason = '';
       reports = {};
       answers = {};
-      photoIDs = {};
-      residentTokens = {};
-      activePhase = undefined;
-      eventTokens = {};
-      codes = {};
       redemptionKeys = {};
     });
   }
 
-  function setAdditional(kind: StepType, checked: boolean) {
+  function setAdditional(kind: Method, checked: boolean) {
     additionalMethods = checked ? [...additionalMethods, kind] : additionalMethods.filter((step) => step !== kind);
   }
 
-  async function addPhoto(id: number, file: File) {
-    const form = new FormData();
-    form.set('file', file);
-    const photo = await api<{ id: number }>(`/participations/${id}/attachments`, 'POST', form);
-    photoIDs[id] = [...(photoIDs[id] ?? []), photo.id];
+  function submitPhotos(id: number, files: File[], uploaded: Map<File, number>, legacyReport?: string) {
+    if (busy) return;
+    photoSubmission = id;
+    void run(async () => {
+      try {
+        for (const [file, attachment] of uploaded) {
+          if (!files.includes(file)) {
+            await api(`/attachments/${attachment}`, 'DELETE');
+            uploaded.delete(file);
+          }
+        }
+        for (const file of files) {
+          if (uploaded.has(file)) continue;
+          const form = new FormData();
+          form.set('file', file);
+          const photo = await api<{ id: number }>(`/participations/${id}/attachments`, 'POST', form);
+          uploaded.set(file, photo.id);
+        }
+        const attachment_ids = files.map((file) => uploaded.get(file)!);
+        if (legacyReport !== undefined) {
+          await api(`/participations/${id}/report`, 'POST', { text: legacyReport, attachment_ids });
+        } else {
+          await api(`/participations/${id}/evidence`, 'POST', { kind: 'photo', attachment_ids });
+        }
+        uploaded.clear();
+      } finally { photoSubmission = undefined; }
+    });
   }
 
   function decideTask(task: Task, endpoint: string, action?: string) {
@@ -332,30 +472,6 @@
     });
   }
 
-  async function setPhase(task: number, phase: string, action: 'open' | 'close') {
-    await api(`/organizer/tasks/${task}/attendance/phase`, 'POST', { phase, action });
-    activePhase = action === 'open' ? { task, phase } : undefined;
-    if (action === 'open') eventTokens[task] = await api(`/organizer/tasks/${task}/attendance/qr`);
-    else delete eventTokens[task];
-  }
-
-  $effect(() => {
-    const active = activePhase;
-    if (me?.role !== 'organizer' || !active) return;
-    const timer = setInterval(async () => {
-      if (busy) return;
-      try {
-        eventTokens[active.task] = await api(`/organizer/tasks/${active.task}/attendance/qr`);
-      } catch {
-        if (activePhase?.task === active.task && activePhase.phase === active.phase) {
-          activePhase = undefined;
-          delete eventTokens[active.task];
-        }
-      }
-    }, 2500);
-    return () => clearInterval(timer);
-  });
-
   function edit(task: Task) {
     editing = task.id;
     navigate('create');
@@ -363,10 +479,16 @@
     district = task.district ?? '';
     start = localInput(new Date(task.starts_at * 1000));
     end = localInput(new Date(task.ends_at * 1000));
-    method = task.steps[0].type;
-    additionalMethods = task.steps.slice(1).map((step) => step.type);
-    photoRequired = task.steps.find((step) => step.type === 'report')?.photo_required ?? false;
-    minMinutes = (task.steps.find((step) => step.type === 'attendance')?.minimum_seconds ?? 60) / 60;
+    const methods = task.steps.map((step) => step.type).filter(isMethod);
+    method = methods[0] ?? 'report';
+    additionalMethods = methods.slice(1);
+    const photo = task.steps.find((step) => step.type === 'photo');
+    const oldPhoto = task.steps.some((step) => step.type === 'report' && step.photo_required);
+    if (!photo && oldPhoto) additionalMethods = [...additionalMethods, 'photo'];
+    photoRequired = photo?.photo_required ?? oldPhoto;
+    photoMin = photo?.photo_min ?? 1;
+    photoMax = photo?.photo_max ?? 5;
+    photoRequirements = photo?.photo_requirements ?? '';
     const survey = task.steps.find((step) => step.type === 'survey');
     previousQuestions = survey?.questions ?? [];
     question = previousQuestions[0]?.text ?? '';
@@ -376,8 +498,10 @@
   async function saveTask() {
     const steps: Step[] = [method, ...additionalMethods.filter((kind) => kind !== method)].map((type) => ({
       id: type, type,
-      ...(type === 'report' && photoRequired ? { photo_required: true } : {}),
-      ...(type === 'attendance' ? { minimum_seconds: Math.round(minMinutes * 60) } : {}),
+      ...(type === 'photo' ? {
+        photo_required: photoRequired, photo_min: photoMin,
+        photo_max: photoMax, photo_requirements: photoRequirements.trim(),
+      } : {}),
     }));
     const survey = steps.find((step) => step.type === 'survey');
     if (survey) {
@@ -393,14 +517,16 @@
       survey.questions = [{ id: initial?.id ?? 'question', text: question, options: variants }, ...previousQuestions.slice(1)];
     }
     const form: TaskInput = { title, description, location, category, district, points,
-      starts_at: Date.parse(start) / 1000, ends_at: Date.parse(end) / 1000, steps };
+      starts_at: Date.parse(`${start}:00+03:00`) / 1000, ends_at: Date.parse(`${end}:00+03:00`) / 1000, steps };
     await api(editing ? `/tasks/${editing}` : '/tasks', editing ? 'PATCH' : 'POST', form);
     editing = undefined;
     title = description = location = question = options = district = '';
     additionalMethods = [];
     previousQuestions = [];
     photoRequired = false;
-    minMinutes = 1;
+    photoMin = 1;
+    photoMax = 5;
+    photoRequirements = '';
     navigate('tasks');
   }
 
@@ -434,25 +560,37 @@
   async function redeem(reward: Reward) {
     const key = redemptionKeys[reward.id] ??= Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
     await api(`/rewards/${reward.id}/redeem`, 'POST', { idempotency_key: key });
+    showToast('Промокод получен');
     delete redemptionKeys[reward.id];
   }
 </script>
 
 {#snippet accountsMenu()}
+  {#if me?.role === 'resident'}
+    <Notifications {inbox} openTask={openNotice} mark={markNotice} markAll={() => markNotice()}
+      openAll={() => navigate('notifications')} />
+  {/if}
   {#if accounts.length}
     <label class="account-switch">
       <span>Демо-аккаунт</span>
       <select aria-label="Демонстрационный аккаунт" value={me?.id ?? ''} disabled={busy}
         onchange={(e) => selectAccount(Number(e.currentTarget.value))}>
         {#if !me}<option value="" disabled>Выбрать аккаунт</option>{/if}
-        {#each accounts as account (account.id)}<option value={account.id}>{account.name}</option>{/each}
+        {#each [['resident', 'Жители'], ['organizer', 'Организаторы'], ['moderator', 'Модераторы']] as [role, title]}
+          <optgroup label={title}>
+            {#each accounts.filter((account) => account.role === role) as account (account.id)}
+              <option value={account.id}>{account.name}</option>
+            {/each}
+          </optgroup>
+        {/each}
       </select>
     </label>
   {/if}
 {/snippet}
 
-<Shell role={me?.role} page={page === 'review' ? 'queue' : ['leaderboard', 'achievements', 'districts'].includes(page) ? 'contribution' : page} {busy} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
+<Shell role={me?.role} page={page === 'task' ? 'catalog' : page === 'review' ? 'queue' : ['leaderboard', 'achievements', 'districts'].includes(page) ? 'contribution' : page} {busy} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if toast}<div class="toast" role="status">{toast}</div>{/if}
   {#if !me}
     <section class="hero">
       <h1>Город говорит спасибо</h1>
@@ -515,8 +653,8 @@
         </label>
         <label>Категория <input bind:value={category} required /></label>
         <label>Баллы <input type="number" min="1" max="10000" bind:value={points} required /></label>
-        <label>Начало <input type="datetime-local" bind:value={start} required /></label>
-        <label>Окончание <input type="datetime-local" bind:value={end} required /></label>
+        <label>Начало по Казани <input type="datetime-local" bind:value={start} required /></label>
+        <label>Окончание по Казани <input type="datetime-local" bind:value={end} required /></label>
         <label>Подтверждение
           <select aria-label="Подтверждение" bind:value={method} onchange={() => { additionalMethods = additionalMethods.filter((kind) => kind !== method); }}>
             {#each methodTypes as kind}<option value={kind}>{methodNames[kind]}</option>{/each}
@@ -532,11 +670,14 @@
             <p>{[method, ...additionalMethods].map((kind) => methodNames[kind]).join(' → ')}</p>
           {/if}
         </fieldset>
-        {#if method === 'report' || additionalMethods.includes('report')}
-          <label><span><input type="checkbox" bind:checked={photoRequired} /> Требовать фото к отчёту</span></label>
-        {/if}
-        {#if method === 'attendance' || additionalMethods.includes('attendance')}
-          <label>Минимум минут на площадке <input type="number" min="0.05" max="1440" step="0.05" bind:value={minMinutes} required /></label>
+        {#if method === 'photo' || additionalMethods.includes('photo')}
+          <fieldset>
+            <legend>Фотографии</legend>
+            <label><span><input type="checkbox" bind:checked={photoRequired} /> Фотографии обязательны</span></label>
+            <label>Минимум фотографий <input type="number" min={photoRequired ? 1 : 0} max={photoMax ?? 5} bind:value={photoMin} required /></label>
+            <label>Максимум фотографий <input type="number" min={Math.max(1, photoMin ?? 0)} max="5" bind:value={photoMax} required /></label>
+            <label>Требования к фотографиям <textarea bind:value={photoRequirements} maxlength="650" placeholder="Например, приложите фотографии участка до и после уборки"></textarea></label>
+          </fieldset>
         {/if}
         {#if method === 'survey' || additionalMethods.includes('survey')}
           <label>Вопрос <input bind:value={question} required /></label>
@@ -553,9 +694,9 @@
       {#if page === 'overview'}<h2>Мои задания</h2>{/if}
       {#each tasks as task (task.id)}
         <article>
-          <div class="card-top"><h3>{task.title}</h3><span class="badge">{labels[task.status] ?? task.status}</span></div>
+          <div class="card-top"><h3>{task.title}</h3><span class="badge">{verificationStatus(task)}</span></div>
           <p class="metadata"><Icon name="pin" size={16} />{task.location} · {task.points} баллов</p>
-          {#if task.decision}<p class="subtle">{task.decision.reason}</p>{/if}
+          {#if task.decision?.reason}<p class="subtle">{task.decision.reason}</p>{/if}
           <div class="actions card-actions">
           {#if ['DRAFT', 'CHANGES_REQUESTED', 'REJECTED'].includes(task.status)}
             <button onclick={() => edit(task)} disabled={busy}>Редактировать</button>
@@ -567,23 +708,6 @@
             {#if task.ends_at <= nowSeconds}
               <button onclick={() => run(() => api(`/organizer/tasks/${task.id}/complete`, 'POST', { version_id: task.version_id }))}
                 disabled={busy} title="Сначала разберите отчёты, ожидающие проверки">Завершить задание</button>
-            {/if}
-            {#if task.steps.some((step) => step.type === 'code')}
-              <button onclick={() => run(async () => { codes[task.id] = await api(`/organizer/tasks/${task.id}/codes`, 'POST'); })}
-                disabled={busy}>Выдать одноразовый код</button>
-              {#if codes[task.id]}<p><code>{codes[task.id].token}</code> · Действует до {new Date(codes[task.id].expires_at * 1000).toLocaleTimeString('ru-RU')}</p>{/if}
-            {/if}
-            {#if task.steps.some((step) => step.type === 'attendance')}
-              {#each [['check_in', 'вход'], ['check_out', 'выход']] as [phase, label]}
-                <button onclick={() => run(() => setPhase(task.id, phase, 'open'))} disabled={busy}>Открыть {label}</button>
-                <button onclick={() => run(() => setPhase(task.id, phase, 'close'))} disabled={busy}>Закрыть {label}</button>
-              {/each}
-              <button onclick={() => run(async () => { eventTokens[task.id] = await api(`/organizer/tasks/${task.id}/attendance/qr`); })}
-                disabled={busy}>Получить QR</button>
-              {#if eventTokens[task.id]?.qr_image}
-                <p><img width="220" height="220" src={eventTokens[task.id].qr_image} alt="QR для отметки участия" /></p>
-                <label>Ручной ввод <input readonly value={eventTokens[task.id].token} /></label>
-              {/if}
             {/if}
           {:else if task.status === 'COMPLETED'}
             {#if task.impact_published}<span class="badge success">Итоги опубликованы</span>
@@ -615,11 +739,23 @@
           <label>Комментарий к решению <textarea bind:value={reason}></textarea></label>
         {/if}
         {#each participations as item (item.id)}
+          {@const current = tasks.find((task) => task.id === selected)?.steps.find((step) => !item.completed_steps.includes(step.id))}
           <article>
-            <p>{item.report ?? 'Отчёт пока отсутствует'}</p>
-            {#each item.attachment_ids as id (id)}
-              <a href={`/api/v1/attachments/${id}`} target="_blank" rel="noreferrer">Фото {id}</a>
-            {/each}
+            {#if item.report}<p>{item.report}</p>
+            {:else if item.status === 'PENDING_REVIEW' && current?.type === 'photo'}
+              <h3>Фотографии на проверке</h3>
+            {:else if item.status === 'PENDING_REVIEW' && current?.type === 'manual'}
+              <h3>Запрос ручного подтверждения</h3>
+            {:else}<p>Отчёт пока отсутствует</p>{/if}
+            {#if item.attachment_ids.length}
+              <div class="report-photos">
+                {#each item.attachment_ids as id, i (id)}
+                  <a href={`/api/v1/attachments/${id}`} target="_blank" rel="noreferrer">
+                    <img width="112" height="90" loading="lazy" src={`/api/v1/attachments/${id}`} alt={`Фото к подтверждению ${i+1}`} />
+                  </a>
+                {/each}
+              </div>
+            {/if}
             <p>{labels[item.status] ?? item.status}</p>
             {#if item.status === 'PENDING_REVIEW'}
               {#each [['approve', 'Принять'], ['return', 'Вернуть'], ['reject', 'Отклонить']] as [action, label]}
@@ -693,16 +829,16 @@
               <p>{dateFormat.format(task.starts_at * 1000)} — {dateFormat.format(task.ends_at * 1000)}</p>
               <p class="points">+{task.points} баллов</p>
               <h3>Подтверждение участия</h3>
-              <ol>{#each task.steps as step (step.id)}<li>{methodNames[step.type]}{step.photo_required ? ' с обязательным фото' : ''}</li>{/each}</ol>
+              <ol>{#each task.steps.filter((step) => isMethod(step.type)) as step (step.id)}<li>{methodNames[step.type]}{step.photo_required ? ' с обязательным фото' : ''}</li>{/each}</ol>
             </article>
             {#if pendingStatuses.includes(task.status) || task.status === 'PUBLISHED' || task.decision?.audit_pending}
               <article>
                 <h3>Решение модератора</h3>
-                <label>Причина решения <textarea bind:value={reason}></textarea></label>
+                <label>Комментарий <textarea bind:value={reason} placeholder={pendingStatuses.includes(task.status) ? 'Необязательно' : 'Обязателен для аудита или отмены'}></textarea></label>
                 <div class="actions">
                   {#if pendingStatuses.includes(task.status)}
                     {#each [['approve', 'Опубликовать'], ['return', 'Вернуть'], ['reject', 'Отклонить']].filter(([action]) => action !== 'approve' || task.decision?.rule_id !== 'DEMO_PROHIBITED_CATEGORY') as [action, label]}
-                      <button class:primary={action === 'approve'} onclick={() => decideTask(task, 'decision', action)} disabled={busy || !reason.trim()}>{label}</button>
+                      <button class:primary={action === 'approve'} onclick={() => decideTask(task, 'decision', action)} disabled={busy}>{label}</button>
                     {/each}
                   {:else}
                     {#if task.decision?.audit_pending}
@@ -715,12 +851,22 @@
                 </div>
               </article>
             {/if}
+            {#if task.status === 'PUBLISHED' && !task.decision?.audit_pending && isCurrentTask(task) && task.ends_at > nowSeconds}
+              <article>
+                {#key task.version_id}
+                  <EventEditor {task} {busy} save={(input) => run(async () => {
+                    await api(`/moderation/tasks/${task.id}/event`, 'PATCH', input);
+                    showToast('Изменения опубликованы');
+                  })} />
+                {/key}
+              </article>
+            {/if}
             {#if ['PUBLISHED', 'COMPLETED'].includes(task.status) && task.decision?.source === 'HUMAN'}
               <div><button disabled={busy} onclick={() => trust(task)}>{task.reference_trusted ? 'Отозвать доверие' : 'Доверять как образцу'}</button></div>
             {/if}
           </div>
           {#if reviewRun?.version_id === task.version_id}
-            <ReviewPanel run={reviewRun} stateLabel={labels[reviewRun.task_status] ?? reviewRun.task_status} />
+            <ReviewPanel run={reviewRun} stateLabel={verificationStatus(task)} />
           {:else}
             <p class="inset">Загружаем результаты проверки.</p>
           {/if}
@@ -743,11 +889,10 @@
             <div>
               <h3>{task.title}</h3>
               <p class="metadata">{task.category} · {task.location} · {task.points} баллов</p>
-              {#if task.decision}<p class="subtle">{task.decision.reason}</p>{/if}
+              {#if task.decision?.reason}<p class="subtle">{task.decision.reason}</p>{/if}
             </div>
             <div class="actions">
-              <span class="badge {pendingStatuses.includes(task.status) ? 'warning' : task.status === 'PUBLISHED' ? 'success' : ''}">{labels[task.status] ?? task.status}</span>
-              <button onclick={() => openReview(task)} disabled={busy}>Проверка ИИ</button>
+              <button class="status-link" onclick={() => openReview(task)} disabled={busy}>{verificationStatus(task)}</button>
             </div>
           </article>
         {:else}
@@ -756,20 +901,33 @@
       {/if}
     </section>
   {:else}
-    {#if page === 'home'}
-      <section class="hero">
-        <h1>Добрые дела меняют город</h1>
-        <p>Выберите задание, помогите городу и получите баллы за подтверждённое участие.</p>
-        <button onclick={() => navigate('catalog')}>Найти задание</button>
+    <div class="page-heading"><h1>{page === 'home' ? 'Мой вклад' : page === 'task' && detailTask ? detailTask.title : pageTitles[page]}</h1>
+      {#if page === 'rewards'}<span class="badge teal">Баланс · {balance} баллов</span>{/if}
+    </div>
+    {#if page === 'home' && contribution}
+      <Contribution stats={contribution} name={me.name} district={me.district} rank={board?.place} compact rewards={() => navigate('rewards')}
+        leaders={() => navigate('leaderboard')} achievements={() => navigate('achievements')} />
+      <section>
+        <div class="page-heading"><h2>Мои ближайшие мероприятия</h2><button onclick={() => navigate('calendar')}>Открыть календарь</button></div>
+        {#if upcoming.length}
+          <div class="stack">
+          {#each upcoming as event (event.id)}
+            <article><h3>{event.title}</h3><p class="metadata">{dateFormat.format(event.starts_at * 1000)} · {event.location}</p>
+              <button onclick={() => openResidentTask(event.id)}>Открыть задание</button></article>
+          {/each}
+          </div>
+        {:else}
+          <p class="inset">Предстоящих записей пока нет.</p>
+        {/if}
       </section>
-    {:else}
-      <div class="page-heading"><h1>{pageTitles[page]}</h1>
-        {#if page === 'rewards'}<span class="badge teal">Баланс · {balance} баллов</span>{/if}
-      </div>
     {/if}
-    {#if page === 'catalog' || page === 'home' || page === 'participation'}
+    {#if page === 'notifications'}
+      <Notifications {inbox} full openTask={openNotice} mark={markNotice} markAll={() => markNotice()} loadMore={moreNotices} />
+    {:else if page === 'calendar'}
+      <Calendar {events} {labels} open={openResidentTask} />
+    {:else if ['catalog', 'home', 'participation', 'task'].includes(page)}
     <section>
-      {#if page === 'home'}<h2>Доступные задания</h2>{/if}
+      {#if page === 'home'}<div class="page-heading"><h2>Доступные задания</h2><button onclick={() => navigate('catalog')}>Найти задание</button></div>{/if}
       {#if page === 'catalog'}
         <label>Поиск заданий <input type="search" bind:value={catalogQuery} placeholder="Название, место или описание" /></label>
         {#if taskCategories.length}
@@ -787,38 +945,54 @@
         <article class="task-card">
           <div class="card-body">
           <div class="card-top"><span class="badge teal">{task.category}</span><span class="points">+{task.points} баллов</span></div>
-          <h3>{task.title}</h3>
+          {#if page !== 'task'}<h3>{task.title}</h3>{/if}
           <p>{task.description}</p>
           <p class="metadata"><Icon name="pin" size={16} />{dateFormat.format(task.starts_at * 1000)} · {task.location}</p>
-          <p class="metadata">Подтверждение · {task.steps.map((step) => methodNames[step.type]).join(' → ')}</p>
+          <p class="metadata">Подтверждение · {task.steps.filter((step) => isMethod(step.type)).map((step) => methodNames[step.type]).join(' → ')}</p>
           <div class="card-actions">
-          {#if !participation && task.starts_at > nowSeconds}
-            <span class="badge info">Запись откроется к началу</span>
-          {:else if !participation && task.ends_at <= nowSeconds}
+          {#if task.status === 'CANCELLED'}
+            <span class="badge danger">Мероприятие отменено</span>
+          {:else if task.status === 'COMPLETED'}
+            <span class="badge">Мероприятие завершено</span>
+            {#if participation}<p>{labels[participation.status] ?? participation.status}</p>{/if}
+          {:else if !participation && (task.ends_at <= nowSeconds || !isCurrentTask(task))}
             <span class="badge">Запись завершена</span>
           {:else if !participation}
             <button class="primary" onclick={() => run(async () => {
               await api(`/tasks/${task.id}/participations`, 'POST');
               residentTask = task.id;
-              navigate('participation');
+              detailTask = task;
+              navigate('task');
             })} disabled={busy}>Участвовать</button>
           {:else}
             <span class="badge {participation.status === 'REWARDED' ? 'success' : ''}">{labels[participation.status] ?? participation.status}</span>
             {#if participation.review_reason}<p>{participation.review_reason}</p>{/if}
-            {#if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && residentTask !== task.id}
-              <button onclick={() => { residentTask = task.id; if (page === 'home') navigate('participation'); }}>Продолжить</button>
+            {#if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && task.starts_at > nowSeconds}
+              <p class="subtle">Подтверждение откроется к началу мероприятия.</p>
+            {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && task.ends_at <= nowSeconds}
+              <p class="subtle">Срок подтверждения истёк.</p>
+            {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && residentTask !== task.id}
+              <button onclick={() => openResidentTask(task.id)}>Продолжить</button>
             {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status)}
               {@const step = task.steps.find((candidate) => !participation.completed_steps.includes(candidate.id))}
               {#if step?.type === 'report'}
                 <label>Отчёт <textarea bind:value={reports[participation.id]}></textarea></label>
-                <label>{step.photo_required ? 'Фото к отчёту (обязательно)' : 'Фото к отчёту'}
-                  <input type="file" accept="image/jpeg,image/png" disabled={busy || (photoIDs[participation.id]?.length ?? 0) >= 3}
-                    onchange={(e) => { const file = e.currentTarget.files?.[0]; if (file) void run(() => addPhoto(participation.id, file)); }} />
-                </label>
-                {#if photoIDs[participation.id]?.length}<p>Фото загружено: {photoIDs[participation.id].length}</p>{/if}
-                <button onclick={() => run(() => api(`/participations/${participation.id}/report`, 'POST',
-                  { text: reports[participation.id], attachment_ids: photoIDs[participation.id] ?? [] }))}
-                  disabled={busy || !reports[participation.id]?.trim() || (step.photo_required && !photoIDs[participation.id]?.length)}>Отправить отчёт</button>
+                {#if step.photo_required}
+                  {#if reports[participation.id]?.trim()}
+                    <PhotoEvidence minimum={1} maximum={5} required busy={photoSubmission === participation.id}
+                      submit={(files, uploaded) => submitPhotos(participation.id, files, uploaded, reports[participation.id])} />
+                  {:else}<p class="subtle">Сначала заполните отчёт.</p>{/if}
+                {:else}
+                  <button onclick={() => run(() => api(`/participations/${participation.id}/report`, 'POST', { text: reports[participation.id] }))}
+                    disabled={busy || !reports[participation.id]?.trim()}>Отправить отчёт</button>
+                {/if}
+              {:else if step?.type === 'photo'}
+                <PhotoEvidence minimum={step.photo_min ?? 0} maximum={step.photo_max ?? 5}
+                  required={step.photo_required} instructions={step.photo_requirements} busy={photoSubmission === participation.id}
+                  submit={(files, uploaded) => submitPhotos(participation.id, files, uploaded)} />
+              {:else if step?.type === 'manual'}
+                <button class="primary" disabled={busy}
+                  onclick={() => run(() => api(`/participations/${participation.id}/evidence`, 'POST', { kind: 'manual' }))}>Запросить подтверждение</button>
               {:else if step?.type === 'survey'}
                 <form onsubmit={(e) => {
                   e.preventDefault();
@@ -836,30 +1010,8 @@
                   {/each}
                   <button disabled={busy}>Отправить ответы</button>
                 </form>
-              {:else if step?.type === 'code' || step?.type === 'attendance'}
-                {@const fromQR = step.type === 'attendance' && qrLink?.task === task.id ? qrLink.token : ''}
-                {#if step.type === 'attendance' && participation.attendance_phase === 'check_in'}
-                  <p>Вход отмечен. Подтвердите выход после {step.minimum_seconds ?? 0} секунд на площадке.</p>
-                {/if}
-                <form onsubmit={(e) => {
-                  e.preventDefault();
-                  const token = (residentTokens[participation.id] ?? fromQR).trim();
-                  const body = step.type === 'code' ? { step_id: step.id, code: token } : { step_id: step.id, token };
-                  void run(async () => {
-                    await api(`/participations/${participation.id}/${step.type}`, 'POST', body);
-                    delete residentTokens[participation.id];
-                    if (fromQR) {
-                      qrLink = undefined;
-                      history.replaceState(null, '', window.location.pathname + window.location.search);
-                    }
-                  });
-                }}>
-                  <label>{step.type === 'code' ? 'Одноразовый код' : 'Токен QR'}
-                    <input required value={residentTokens[participation.id] ?? fromQR}
-                      oninput={(e) => { residentTokens[participation.id] = e.currentTarget.value; }} />
-                  </label>
-                  <button disabled={busy}>Подтвердить {step.type === 'code' ? 'код' : 'отметку'}</button>
-                </form>
+              {:else if step}
+                <p class="subtle">Этот шаг использует архивный способ подтверждения.</p>
               {/if}
             {/if}
           {/if}
@@ -871,9 +1023,23 @@
       {/each}
       </div>
     </section>
+    {#if page === 'home'}
+      <section>
+        <div class="page-heading"><h2>Город меняется</h2><button onclick={() => navigate('impact')}>Вся лента</button></div>
+        <ImpactFeed feed={feed ? { posts: feed.posts.slice(0, 2) } : undefined} {busy} react={reactToImpact} loadNext={moreImpact} />
+      </section>
+      <section>
+        <div class="page-heading"><h2>Награды</h2><button onclick={() => navigate('rewards')}>В магазин наград</button></div>
+        <div class="card-grid">
+          {#each rewards.slice(0, 3) as reward (reward.id)}
+            <article><h3>{reward.name}</h3><p class="points">{reward.price} баллов</p></article>
+          {:else}<p class="inset">Пока нет доступных наград.</p>{/each}
+        </div>
+      </section>
+    {/if}
     {:else if page === 'contribution'}
       {#if contribution}
-        <Contribution stats={contribution} name={me.name} rank={board?.place} rewards={() => navigate('rewards')}
+        <Contribution stats={contribution} name={me.name} district={me.district} rank={board?.place} rewards={() => navigate('rewards')}
           leaders={() => navigate('leaderboard')} achievements={() => navigate('achievements')} />
       {/if}
     {:else if page === 'achievements'}

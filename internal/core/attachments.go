@@ -14,7 +14,8 @@ import (
 	"path/filepath"
 )
 
-const MaxPhotoBytes = 5 << 20
+const MaxPhotoBytes = 10 << 20
+const MaxImpactPhotoBytes = 5 << 20
 
 type Attachment struct {
 	ID    int64  `json:"id"`
@@ -22,12 +23,12 @@ type Attachment struct {
 	Bytes int64  `json:"bytes"`
 }
 
-func cleanImage(input io.Reader) ([]byte, string, error) {
-	raw, err := io.ReadAll(io.LimitReader(input, MaxPhotoBytes+1))
+func cleanImage(input io.Reader, limit int64) ([]byte, string, error) {
+	raw, err := io.ReadAll(io.LimitReader(input, limit+1))
 	if err != nil {
 		return nil, "", err
 	}
-	if len(raw) > MaxPhotoBytes {
+	if int64(len(raw)) > limit {
 		return nil, "", ErrInvalid
 	}
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(raw))
@@ -49,7 +50,7 @@ func cleanImage(input io.Reader) ([]byte, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	if encoded.Len() > MaxPhotoBytes {
+	if int64(encoded.Len()) > limit {
 		return nil, "", ErrInvalid
 	}
 	return encoded.Bytes(), "image/" + format, nil
@@ -63,7 +64,7 @@ func (s Store) AddAttachment(ctx context.Context, resident, id int64, input io.R
 	if _, err := scanParticipation(s.DB.QueryRowContext(ctx, participationQuery+" WHERE p.id=? AND p.resident_id=?", id, resident)); err != nil {
 		return attachment, err
 	}
-	photo, err := s.savePhoto(input)
+	photo, err := s.savePhoto(input, MaxPhotoBytes)
 	if err != nil {
 		return attachment, err
 	}
@@ -82,11 +83,11 @@ func (s Store) AddAttachment(ctx context.Context, resident, id int64, input io.R
 		if p.Status != "IN_PROGRESS" && p.Status != "CHANGES_REQUESTED" {
 			return ErrConflict
 		}
-		if _, err := s.step(ctx, tx, p, "report"); err != nil {
+		if _, err := s.step(ctx, tx, p, "report", "photo"); err != nil {
 			return err
 		}
 		var count int
-		if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM attachments WHERE participation_id=?", id).Scan(&count); err != nil {
+		if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM attachments a WHERE participation_id=? AND NOT EXISTS (SELECT 1 FROM report_attachments WHERE attachment_id=a.id)", id).Scan(&count); err != nil {
 			return err
 		}
 		if count >= 12 {
@@ -97,6 +98,20 @@ func (s Store) AddAttachment(ctx context.Context, resident, id int64, input io.R
 	})
 	saved = err == nil
 	return attachment, err
+}
+
+func (s Store) DeleteDraftAttachment(ctx context.Context, owner, id int64) error {
+	var key string
+	err := s.DB.QueryRowContext(ctx, `DELETE FROM attachments WHERE id=? AND owner_id=?
+		AND NOT EXISTS (SELECT 1 FROM report_attachments WHERE attachment_id=?) RETURNING storage_key`,
+		id, owner, id).Scan(&key)
+	if err != nil {
+		return missing(err)
+	}
+	if filepath.Base(key) == key && s.UploadDir != "" {
+		_ = os.Remove(filepath.Join(s.UploadDir, key))
+	}
+	return nil
 }
 
 func (s Store) OpenAttachment(ctx context.Context, actor Account, id int64) (Attachment, *os.File, error) {
@@ -121,12 +136,12 @@ type storedPhoto struct {
 	Hash  [32]byte
 }
 
-func (s Store) savePhoto(input io.Reader) (storedPhoto, error) {
+func (s Store) savePhoto(input io.Reader, limit int64) (storedPhoto, error) {
 	var photo storedPhoto
 	if s.UploadDir == "" {
 		return photo, ErrConflict
 	}
-	content, contentType, err := cleanImage(input)
+	content, contentType, err := cleanImage(input, limit)
 	if err != nil {
 		return photo, err
 	}

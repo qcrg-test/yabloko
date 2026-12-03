@@ -46,6 +46,9 @@ func run() error {
 		if err := storage.SeedDemo(ctx, db); err != nil {
 			return err
 		}
+		if err := storage.SeedDemoCommunity(ctx, db, time.Now()); err != nil {
+			return err
+		}
 	}
 	policy, err := moderation.DemoPolicy()
 	if err != nil {
@@ -61,6 +64,9 @@ func run() error {
 			return err
 		}
 	}
+	remindersDone := make(chan struct{})
+	go func() { defer close(remindersDone); store.RunReminders(ctx) }()
+	defer func() { stop(); <-remindersDone }()
 	workerDone := make(chan struct{})
 	var reviewer moderation.Reviewer
 	var embedder *semantic.Ollama

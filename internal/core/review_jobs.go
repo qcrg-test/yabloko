@@ -103,6 +103,9 @@ func (s Store) runReview(ctx context.Context, job reviewJob, reviewer moderation
 	defer cancel()
 	var report *moderation.SemanticReview
 	if embedder != nil {
+		if !s.markReviewStage(jobContext, job, "L1") {
+			return
+		}
 		semanticContext, semanticCancel := context.WithTimeout(jobContext, 35*time.Second)
 		var err error
 		report, err = s.semanticReview(semanticContext, embedder, job)
@@ -122,6 +125,9 @@ func (s Store) runReview(ctx context.Context, job reviewJob, reviewer moderation
 	var result moderation.ReviewResult
 	var reviewErr error
 	if reviewer != nil {
+		if !s.markReviewStage(ctx, job, "L2") {
+			return
+		}
 		result, reviewErr = reviewer.Review(jobContext, job.input)
 	}
 	if ctx.Err() != nil {
@@ -135,6 +141,17 @@ func (s Store) runReview(ctx context.Context, job reviewJob, reviewer moderation
 		(reviewer == nil && (report == nil || report.Status != "SEARCHED"))); err != nil {
 		slog.Error("persist moderation review", "version_id", job.input.VersionID, "error", err)
 	}
+}
+
+func (s Store) markReviewStage(ctx context.Context, job reviewJob, stage string) bool {
+	result, err := s.DB.ExecContext(ctx, `UPDATE verification_jobs SET active_stage=?
+		WHERE id=? AND status='RUNNING' AND claim_token=? AND lease_until>?`, stage, job.id, job.token, s.Now().Unix())
+	if err != nil {
+		slog.Error("record moderation stage", "stage", stage, "error", err)
+		return false
+	}
+	count, err := result.RowsAffected()
+	return err == nil && count == 1
 }
 
 func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
@@ -185,7 +202,7 @@ func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
 		var token [16]byte
 		rand.Read(token[:])
 		job.token = hex.EncodeToString(token[:])
-		if _, err := tx.ExecContext(ctx, `UPDATE verification_jobs SET status='RUNNING',attempts=attempts+1,
+		if _, err := tx.ExecContext(ctx, `UPDATE verification_jobs SET status='RUNNING',attempts=attempts+1,active_stage=NULL,
 			lease_until=?,claim_token=? WHERE id=?`, now.Add(reviewLease).Unix(), job.token, job.id); err != nil {
 			return err
 		}

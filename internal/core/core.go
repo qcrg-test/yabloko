@@ -31,6 +31,7 @@ type Account struct {
 	Name         string `json:"name"`
 	Role         string `json:"role"`
 	Organization string `json:"organization"`
+	District     string `json:"district,omitempty"`
 }
 
 type Option struct {
@@ -45,11 +46,14 @@ type Question struct {
 }
 
 type Step struct {
-	ID             string     `json:"id"`
-	Type           string     `json:"type"`
-	Questions      []Question `json:"questions,omitempty"`
-	PhotoRequired  bool       `json:"photo_required,omitempty"`
-	MinimumSeconds int64      `json:"minimum_seconds,omitempty"`
+	ID                string     `json:"id"`
+	Type              string     `json:"type"`
+	Questions         []Question `json:"questions,omitempty"`
+	PhotoMin          int        `json:"photo_min,omitempty"`
+	PhotoMax          int        `json:"photo_max,omitempty"`
+	PhotoRequirements string     `json:"photo_requirements,omitempty"`
+	PhotoRequired     bool       `json:"photo_required,omitempty"`
+	MinimumSeconds    int64      `json:"minimum_seconds,omitempty"`
 }
 
 type TaskInput struct {
@@ -81,6 +85,8 @@ type Task struct {
 	Status           string    `json:"status"`
 	Decision         *Decision `json:"decision,omitempty"`
 	ReferenceTrusted bool      `json:"reference_trusted,omitempty"`
+	ReviewStatus     string    `json:"review_status,omitempty"`
+	ReviewStage      string    `json:"review_stage,omitempty"`
 	ImpactPublished  bool      `json:"impact_published,omitempty"`
 }
 
@@ -149,13 +155,21 @@ func validateTask(input TaskInput) bool {
 }
 
 func validStep(step Step) bool {
+	if step.MinimumSeconds != 0 {
+		return false
+	}
+	if step.Type != "photo" && (step.PhotoMin != 0 || step.PhotoMax != 0 || step.PhotoRequirements != "") {
+		return false
+	}
 	switch step.Type {
 	case "report":
-		return len(step.Questions) == 0 && step.MinimumSeconds == 0
-	case "code":
-		return len(step.Questions) == 0 && step.MinimumSeconds == 0 && !step.PhotoRequired
-	case "attendance":
-		return len(step.Questions) == 0 && !step.PhotoRequired && step.MinimumSeconds >= 1 && step.MinimumSeconds <= 86400
+		return len(step.Questions) == 0 && !step.PhotoRequired
+	case "manual":
+		return len(step.Questions) == 0 && !step.PhotoRequired
+	case "photo":
+		return len(step.Questions) == 0 && step.PhotoMax >= 1 && step.PhotoMax <= 5 &&
+			step.PhotoMin >= 0 && step.PhotoMin <= step.PhotoMax &&
+			(!step.PhotoRequired || step.PhotoMin > 0) && len(step.PhotoRequirements) <= 2000
 	case "survey":
 		if step.PhotoRequired || step.MinimumSeconds != 0 || len(step.Questions) < 1 || len(step.Questions) > 20 {
 			return false

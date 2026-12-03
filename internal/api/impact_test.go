@@ -25,10 +25,18 @@ func TestImpactFeed(t *testing.T) {
 	otherResident, otherOrganizer := f.client(4, "resident"), f.client(5, "organizer")
 	now := f.store.Now()
 	var task core.Task
-	f.call(organizer, "POST", "/tasks", core.TaskInput{Title: "Уборка двора", Description: "Соберите мусор во дворе.",
+	inputTask := core.TaskInput{Title: "Уборка двора", Description: "Соберите мусор во дворе.",
 		Category: "Экология", Points: 25, StartsAt: now.Add(-time.Hour).Unix(), EndsAt: now.Add(15 * time.Minute).Unix(),
-		Location: "Казань", Steps: []core.Step{{ID: "report", Type: "report"}, {ID: "qr", Type: "attendance", MinimumSeconds: 60}}},
-		200, &task)
+		Location: "Казань", Steps: []core.Step{{ID: "report", Type: "report"}}}
+	f.call(organizer, "POST", "/tasks", inputTask, 200, &task)
+	legacy := append(inputTask.Steps, core.Step{ID: "qr", Type: "attendance", MinimumSeconds: 60})
+	rawSteps, err := json.Marshal(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.store.DB.ExecContext(t.Context(), "UPDATE task_versions SET verification_json=? WHERE id=?", string(rawSteps), task.VersionID); err != nil {
+		t.Fatal(err)
+	}
 	taskPath := fmt.Sprintf("/tasks/%d", task.ID)
 	organizerPath := "/organizer" + taskPath
 	complete := map[string]int64{"version_id": task.VersionID}

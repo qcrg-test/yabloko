@@ -22,7 +22,7 @@
             <span class="points">{numberFormat.format(item.xp)} XP</span>
           </div>
           <progress max={maximum} value={item.xp} aria-label={`XP · ${item.name}`}></progress>
-          <p class="metadata">Подтверждений: {item.completed} · Жителей: {item.participants} · По QR: {formatDuration(item.time_seconds)}</p>
+          <p class="metadata">Подтверждений: {item.completed} · Жителей: {item.participants} · Время: {formatDuration(item.time_seconds)}</p>
         </li>
       {/each}
     </ol>
