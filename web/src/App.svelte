@@ -41,7 +41,8 @@
     decision?: Decision;
   };
   type Participation = { id: number; resident_id: number; task_id: number; status: string; report?: string; review_reason?: string; resident_name?: string; task_title?: string; report_at?: number;
-    completed_steps: string[]; attachment_ids: number[] };
+    completed_steps: string[]; attachment_ids: number[]; report_id?: number;
+    review_history?: { id: number; action: string; comment?: string; created_at: number }[] };
   type Settings = { semantic_auto_enabled: boolean; semantic_approve_threshold: number;
     semantic_top_k: number; post_approval_audit_rate: number;
     agent_auto_approve_enabled: boolean; agent_approve_threshold: number;
@@ -51,7 +52,7 @@
     COMPLETED: 'Завершено', CANCELLED: 'Отменено', DRAFT: 'Черновик', SUBMITTED: 'На модерации', PUBLISHED: 'Опубликовано',
     HUMAN_REVIEW: 'Требуется решение модератора', VERIFYING: 'Проверяется',
     CHANGES_REQUESTED: 'На доработке', REJECTED: 'Отклонено', IN_PROGRESS: 'В процессе',
-    PENDING_REVIEW: 'Отчёт на проверке', REWARDED: 'Баллы начислены',
+    PENDING_REVIEW: 'Отчёт на проверке', REWARDED: 'Баллы начислены', EXCLUDED: 'Исключён из задания', WITHDRAWN: 'Участие отменено',
   };
 
   const roleNav: Record<Account['role'], { id: string; label: string; icon: IconName }[]> = {
@@ -135,6 +136,7 @@
   let busy = $state(false);
   let refreshVersion = 0;
   let reason = $state('');
+  let reportComments = $state<Record<number, string>>({});
   let reviewTask = $state<number>();
   let queueFilter = $state('all');
   let queueCategory = $state('');
@@ -266,6 +268,27 @@
       detailTask = await api<Task>(`/tasks/${id}`);
       residentTask = id;
       navigate('task');
+    });
+  }
+
+  function reviewReport(item: Participation, action: 'approve' | 'reject') {
+    const key = item.report_id ?? item.id;
+    void run(async () => {
+      await api(`/participations/${item.id}/review`, 'POST', { action, report_id: item.report_id, reason: reportComments[key] ?? '' });
+      delete reportComments[key];
+      showToast(action === 'approve' ? 'Отчёт принят' : 'Отчёт можно исправить');
+    });
+  }
+
+  function exitParticipation(item: Participation, action: 'exclude' | 'withdraw') {
+    const exclusion = action === 'exclude';
+    const name = item.resident_name ?? 'участника';
+    const message = exclusion ? `Исключить из задания: ${name}?` : 'Отменить участие в этом задании?';
+    if (!window.confirm(message)) return;
+    void run(async () => {
+      await api(`/participations/${item.id}/${action}`, 'POST');
+      delete reportComments[item.report_id ?? item.id];
+      showToast(exclusion ? 'Участник исключён' : 'Участие отменено');
     });
   }
 
@@ -499,6 +522,7 @@
       toast = '';
       selected = undefined;
       reportFilter = 'all';
+      reportComments = {};
       reviewTask = undefined;
       reviewRun = undefined;
       reviewConfig = undefined;
@@ -649,6 +673,23 @@
     delete redemptionKeys[reward.id];
   }
 </script>
+
+{#snippet reportHistory(item: Participation)}
+  {#if item.review_history?.length}
+    <details class="report-history">
+      <summary>История проверки</summary>
+      <ul>
+        {#each item.review_history as entry (entry.id)}
+          <li>
+            <strong>{entry.action === 'APPROVED' ? 'Принято' : 'Запрошено исправление'}</strong>
+            <small class="subtle">{dateFormat.format(entry.created_at * 1000)}</small>
+            {#if entry.comment}<p>{entry.comment}</p>{/if}
+          </li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
+{/snippet}
 
 {#snippet accountsMenu()}
   {#if me?.role === 'resident'}
@@ -861,11 +902,10 @@
             <option value="CHANGES_REQUESTED">На доработке</option>
             <option value="REWARDED">Подтверждено</option>
             <option value="REJECTED">Отклонено</option>
+            <option value="EXCLUDED">Исключены</option>
+            <option value="WITHDRAWN">Участие отменено</option>
           </select>
         </label>
-        {#if visibleReports.some((item) => item.status === 'PENDING_REVIEW')}
-          <label>Комментарий к решению <textarea bind:value={reason}></textarea></label>
-        {/if}
       </section>
       <section class="stack report-queue">
         <h2>Отчёты участников</h2>
@@ -894,15 +934,19 @@
             {/if}
             {#if item.report_at}<p class="subtle">{dateFormat.format(item.report_at * 1000)}</p>{/if}
             {#if item.review_reason}<p class="inset">{item.review_reason}</p>{/if}
+            {@render reportHistory(item)}
             {#if item.status === 'PENDING_REVIEW' && task?.status !== 'CANCELLED'}
+              <label>Комментарий
+                <textarea rows="2" maxlength="500" placeholder="Добавьте комментарий при необходимости"
+                  bind:value={reportComments[item.report_id ?? item.id]}></textarea>
+              </label>
               <div class="card-actions actions">
-              {#each [['approve', 'Принять'], ['return', 'Вернуть'], ['reject', 'Отклонить']] as [action, label]}
-                <button class:primary={action === 'approve'} onclick={() => run(async () => {
-                  await api(`/participations/${item.id}/review`, 'POST', { action, reason });
-                  reason = '';
-                })} disabled={busy || !reason.trim()}>{label}</button>
-              {/each}
+                <button class="primary" onclick={() => reviewReport(item, 'approve')} disabled={busy}>Принять</button>
+                <button onclick={() => reviewReport(item, 'reject')} disabled={busy}>Отклонить</button>
+                <button onclick={() => exitParticipation(item, 'exclude')} disabled={busy}>Исключить участника</button>
               </div>
+            {:else if task?.status === 'PUBLISHED' && ['IN_PROGRESS', 'CHANGES_REQUESTED', 'REWARDED'].includes(item.status)}
+              <button onclick={() => exitParticipation(item, 'exclude')} disabled={busy}>Исключить участника</button>
             {/if}
           </article>
         {:else}
@@ -1172,7 +1216,13 @@
             })} disabled={busy}>Участвовать</button>
           {:else}
             <span class="badge {participation.status === 'REWARDED' ? 'success' : ''}">{labels[participation.status] ?? participation.status}</span>
-            {#if participation.review_reason}<p>{participation.review_reason}</p>{/if}
+            {#if page === 'task'}
+              {#if participation.review_reason}<p>{participation.review_reason}</p>{/if}
+              {@render reportHistory(participation)}
+              {#if ['IN_PROGRESS', 'PENDING_REVIEW', 'CHANGES_REQUESTED'].includes(participation.status)}
+                <button onclick={() => exitParticipation(participation, 'withdraw')} disabled={busy}>Отменить участие</button>
+              {/if}
+            {/if}
             {#if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && task.starts_at > nowSeconds}
               <p class="subtle">Подтверждение откроется к началу мероприятия.</p>
             {:else if ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(participation.status) && (task.report_due_at || task.ends_at) <= nowSeconds}

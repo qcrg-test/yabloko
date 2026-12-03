@@ -31,9 +31,9 @@ type CalendarQuery struct {
 func (s Store) Calendar(ctx context.Context, resident int64, filter CalendarQuery) ([]CalendarEvent, error) {
 	now := s.Now().Unix()
 	query := `SELECT t.id,v.title,v.category,v.location,v.points,v.starts_at,v.ends_at,v.schedule,t.status,
-		COALESCE(p.status,''),(` + publiclyAvailable + `)
+		COALESCE(x.kind,p.status,''),(` + publiclyAvailable + `)
 		FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
-		LEFT JOIN participations p ON p.task_id=t.id AND p.resident_id=? WHERE `
+		LEFT JOIN participations p ON p.task_id=t.id AND p.resident_id=? LEFT JOIN participation_exits x ON x.participation_id=p.id WHERE `
 	args := []any{now, resident}
 	switch filter.Scope {
 	case "all":

@@ -160,8 +160,17 @@ func New(store core.Store, demo bool) http.Handler {
 		}) (core.Participation, error) {
 			return store.Survey(r.Context(), a.ID, id, in.Answers)
 		})))
-		r.Post("/participations/{id}/review", s.require("organizer", withInput(func(r *http.Request, a core.Account, id int64, in action) (core.Participation, error) {
-			return store.Review(r.Context(), a.ID, id, in.Action, in.Reason)
+		r.Post("/participations/{id}/review", s.require("organizer", withInput(func(r *http.Request, a core.Account, id int64, in struct {
+			action
+			ReportID int64 `json:"report_id,omitempty"`
+		}) (core.Participation, error) {
+			return store.Review(r.Context(), a.ID, id, in.ReportID, in.Action, in.Reason)
+		})))
+		r.Post("/participations/{id}/exclude", s.require("organizer", withID(func(r *http.Request, a core.Account, id int64) (core.Participation, error) {
+			return store.ExitParticipation(r.Context(), a, id)
+		})))
+		r.Post("/participations/{id}/withdraw", s.require("resident", withID(func(r *http.Request, a core.Account, id int64) (core.Participation, error) {
+			return store.ExitParticipation(r.Context(), a, id)
 		})))
 		r.Get("/me/contribution", s.require("resident", func(w http.ResponseWriter, r *http.Request, a core.Account) {
 			respond(w, values(store.Contribution(r.Context(), a.ID)))

@@ -77,7 +77,8 @@ func (s Store) CompleteTask(ctx context.Context, organizer, taskID, versionID in
 		}
 		var pending bool
 		if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM participations
-			WHERE task_id=? AND status='PENDING_REVIEW')`, taskID).Scan(&pending); err != nil {
+			WHERE task_id=? AND status='PENDING_REVIEW'
+			AND NOT EXISTS (SELECT 1 FROM participation_exits x WHERE x.participation_id=participations.id))`, taskID).Scan(&pending); err != nil {
 			return err
 		}
 		if pending {

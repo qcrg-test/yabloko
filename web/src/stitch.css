@@ -203,3 +203,8 @@ main article, .panel { min-width: 0; }
 .demo-switch { max-width: min(250px, 40vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 20; padding: 8px 12px; background: var(--panel); border: 1px solid var(--primary); border-radius: var(--radius); transform: translateY(calc(-100% - 12px)); }
 .skip-link:focus { transform: none; }
+
+.report-history summary { cursor: pointer; color: var(--primary); }
+.report-history ul { margin-block: 4px 12px; }
+.report-history li small { margin-inline-start: 8px; }
+.report-queue textarea { min-height: 0; resize: vertical; }

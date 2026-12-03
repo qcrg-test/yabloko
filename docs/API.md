@@ -42,6 +42,8 @@
 | GET /impact/photos/{id} | сессия | Фото, отдельно загруженное в опубликованные итоги. |
 | PUT /impact/{id}/thanks, DELETE /impact/{id}/thanks | сессия | Установить или убрать «Спасибо». Повторы идемпотентны, ответ `{thanks,thanked}`. |
 | GET /districts | сессия | Районы по убыванию XP. Каждый результат содержит код, название, XP, число подтверждений, уникальных участников и историческое время участия. |
+| POST /participations/{id}/exclude | организатор | Исключает участника из своего задания, сохраняя историю и начисления. |
+| POST /participations/{id}/withdraw | житель | Отменяет собственное незавершённое участие. |
 | GET /me/points | житель | `{balance}` |
 | GET /me/points/history?before={id} | житель | `{items,next_before?}`. Запись содержит `id,title,task_id?,delta,created_at`. История доступна только её владельцу. |
 | GET /me/contribution | житель | `{balance,earned,spent,completed,rewards,time_seconds,xp,categories,months,level,achievements}` |
@@ -56,7 +58,7 @@
 
 `starts_at` и `ends_at` задают период проведения мероприятия. Окончание строго позже начала. `schedule` принимает `timed`, `all_day` и `untimed`. По умолчанию используется `timed`. Для двух форматов без часов границы задаются в полночь по Казани (`Europe/Moscow`), правая граница — полночь после последнего дня. `report_due_at` задаёт отдельный срок подтверждения в Unix-секундах UTC и может совпадать с окончанием события или следовать за ним. При отсутствии срока действуют прежние границы. Организатор завершает задание после истечения срока и проверки ожидающих отчётов. В PATCH мероприятия отсутствие поля сохраняет текущий срок, а значение 0 сбрасывает его.
 
-`Participation` содержит `id,task_id,version_id,resident_id,status,report?,review_reason?`. `Redemption` содержит `id,reward_id,price,code,created_at`.
+`Participation` содержит `id,task_id,version_id,resident_id,status,report?,report_id?,review_reason?,review_history?`. При проверке передавайте текущий `report_id` и необязательный `reason`. Действие `reject` разрешает повторную отправку. История содержит дату, действие и комментарий. `Redemption` содержит `id,reward_id,price,code,created_at`.
 
 Проверка заявок и дополнительные способы подтверждения участия используют тот же префикс и правила доступа.
 

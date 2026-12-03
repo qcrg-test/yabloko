@@ -9,23 +9,32 @@ import (
 	"strings"
 )
 
-type Participation struct {
-	ID              int64    `json:"id"`
-	TaskID          int64    `json:"task_id"`
-	VersionID       int64    `json:"version_id"`
-	ResidentID      int64    `json:"resident_id"`
-	Status          string   `json:"status"`
-	Report          string   `json:"report,omitempty"`
-	ReviewReason    string   `json:"review_reason,omitempty"`
-	CompletedSteps  []string `json:"completed_steps"`
-	AttachmentIDs   []int64  `json:"attachment_ids"`
-	ResidentName    string   `json:"resident_name,omitempty"`
-	TaskTitle       string   `json:"task_title,omitempty"`
-	ReportAt        int64    `json:"report_at,omitempty"`
-	AttendancePhase string   `json:"attendance_phase,omitempty"`
+type ReportDecision struct {
+	ID        int64  `json:"id"`
+	Action    string `json:"action"`
+	Comment   string `json:"comment,omitempty"`
+	CreatedAt int64  `json:"created_at"`
 }
 
-const participationQuery = `SELECT p.id,p.task_id,p.version_id,p.resident_id,p.status,
+type Participation struct {
+	ID              int64            `json:"id"`
+	TaskID          int64            `json:"task_id"`
+	VersionID       int64            `json:"version_id"`
+	ResidentID      int64            `json:"resident_id"`
+	Status          string           `json:"status"`
+	Report          string           `json:"report,omitempty"`
+	ReviewReason    string           `json:"review_reason,omitempty"`
+	CompletedSteps  []string         `json:"completed_steps"`
+	AttachmentIDs   []int64          `json:"attachment_ids"`
+	ResidentName    string           `json:"resident_name,omitempty"`
+	TaskTitle       string           `json:"task_title,omitempty"`
+	ReportID        int64            `json:"report_id,omitempty"`
+	ReviewHistory   []ReportDecision `json:"review_history,omitempty"`
+	ReportAt        int64            `json:"report_at,omitempty"`
+	AttendancePhase string           `json:"attendance_phase,omitempty"`
+}
+
+const participationQuery = `SELECT p.id,p.task_id,p.version_id,p.resident_id,COALESCE(x.kind,p.status),
 	COALESCE((SELECT body FROM report_events WHERE participation_id=p.id AND action='SUBMITTED' ORDER BY id DESC LIMIT 1),''),
 	COALESCE((SELECT body FROM report_events WHERE participation_id=p.id AND action<>'SUBMITTED' AND
 	id > COALESCE((SELECT MAX(id) FROM report_events WHERE participation_id=p.id AND action='SUBMITTED'),0)
@@ -37,19 +46,25 @@ const participationQuery = `SELECT p.id,p.task_id,p.version_id,p.resident_id,p.s
 	(SELECT name FROM users WHERE id=p.resident_id),
 	(SELECT title FROM task_versions WHERE id=p.version_id),
 	COALESCE((SELECT created_at FROM report_events WHERE participation_id=p.id AND action='SUBMITTED' ORDER BY id DESC LIMIT 1),0)
-	FROM participations p JOIN tasks t ON t.id=p.task_id`
+	 ,COALESCE((SELECT MAX(id) FROM report_events WHERE participation_id=p.id AND action='SUBMITTED'),0),
+	(SELECT json_group_array(json_object('id',id,'action',action,'comment',body,'created_at',created_at))
+		FROM (SELECT id,action,body,created_at FROM report_events WHERE participation_id=p.id AND action<>'SUBMITTED' ORDER BY id DESC))
+	FROM participations p JOIN tasks t ON t.id=p.task_id LEFT JOIN participation_exits x ON x.participation_id=p.id`
 
 func scanParticipation(row scanner) (Participation, error) {
 	var p Participation
-	var steps, attachments string
-	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase, &p.ResidentName, &p.TaskTitle, &p.ReportAt)
+	var steps, attachments, history string
+	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase, &p.ResidentName, &p.TaskTitle, &p.ReportAt, &p.ReportID, &history)
 	if err != nil {
 		return p, missing(err)
 	}
 	if err := json.Unmarshal([]byte(steps), &p.CompletedSteps); err != nil {
 		return p, err
 	}
-	err = json.Unmarshal([]byte(attachments), &p.AttachmentIDs)
+	if err := json.Unmarshal([]byte(attachments), &p.AttachmentIDs); err != nil {
+		return p, err
+	}
+	err = json.Unmarshal([]byte(history), &p.ReviewHistory)
 	return p, err
 }
 
@@ -57,6 +72,9 @@ func (s Store) Enroll(ctx context.Context, resident, taskID int64) (p Participat
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
 		p, err = scanParticipation(tx.QueryRowContext(ctx, participationQuery+" WHERE p.task_id=? AND p.resident_id=?", taskID, resident))
 		if err != ErrMissing {
+			if p.Status == "EXCLUDED" || p.Status == "WITHDRAWN" {
+				return ErrConflict
+			}
 			return err
 		}
 		task, err := scanTask(tx.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.status='PUBLISHED'", taskID))
@@ -180,6 +198,7 @@ func (s Store) submitEvidence(ctx context.Context, resident, id int64, kind, bod
 			}
 		}
 		p.Status, p.Report, p.ReviewReason = "PENDING_REVIEW", body, ""
+		p.ReportID, p.ReportAt = reportID, s.Now().Unix()
 		p.AttachmentIDs = append([]int64{}, attachmentIDs...)
 		_, err = tx.ExecContext(ctx, "UPDATE participations SET status=? WHERE id=?", p.Status, id)
 		return err
@@ -215,9 +234,10 @@ func (s Store) step(ctx context.Context, tx *sql.Tx, p Participation, kinds ...s
 	return Step{}, ErrConflict
 }
 
-func (s Store) Review(ctx context.Context, organizer, id int64, action, reason string) (p Participation, err error) {
-	status := map[string]string{"approve": "REWARDED", "return": "CHANGES_REQUESTED", "reject": "REJECTED"}[action]
-	if status == "" || !textValid(reason, 2000) {
+func (s Store) Review(ctx context.Context, organizer, id, reportID int64, action, reason string) (p Participation, err error) {
+	status := map[string]string{"approve": "REWARDED", "return": "CHANGES_REQUESTED", "reject": "CHANGES_REQUESTED"}[action]
+	reason = strings.TrimSpace(reason)
+	if status == "" || len(reason) > 2000 || reportID < 0 {
 		return p, ErrInvalid
 	}
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
@@ -225,10 +245,13 @@ func (s Store) Review(ctx context.Context, organizer, id int64, action, reason s
 		if err != nil {
 			return err
 		}
-		if p.Status != "PENDING_REVIEW" {
+		if p.Status != "PENDING_REVIEW" || (reportID != 0 && p.ReportID != reportID) {
 			return ErrConflict
 		}
 		event := status
+		if action == "reject" {
+			event = "REJECTED"
+		}
 		if action == "approve" {
 			event = "APPROVED"
 			var raw string
@@ -262,9 +285,39 @@ func (s Store) Review(ctx context.Context, organizer, id int64, action, reason s
 		if err := s.reviewNotification(ctx, tx, p, eventID, event, reason); err != nil {
 			return err
 		}
+		p.ReviewHistory = append([]ReportDecision{{ID: eventID, Action: event, Comment: reason, CreatedAt: s.Now().Unix()}}, p.ReviewHistory...)
 		p.Status, p.ReviewReason = status, reason
 		_, err = tx.ExecContext(ctx, "UPDATE participations SET status=? WHERE id=?", status, id)
 		return err
+	})
+	return p, err
+}
+
+func (s Store) ExitParticipation(ctx context.Context, actor Account, id int64) (p Participation, err error) {
+	kind, match := "WITHDRAWN", "p.resident_id"
+	if actor.Role == "organizer" {
+		kind, match = "EXCLUDED", "t.organizer_id"
+	} else if actor.Role != "resident" {
+		return p, ErrMissing
+	}
+	err = s.transaction(ctx, func(tx *sql.Tx) error {
+		p, err = scanParticipation(tx.QueryRowContext(ctx, participationQuery+" WHERE p.id=? AND "+match+"=?", id, actor.ID))
+		if err != nil || p.Status == kind {
+			return err
+		}
+		if p.Status == "EXCLUDED" || p.Status == "WITHDRAWN" || (kind == "WITHDRAWN" && p.Status == "REWARDED") {
+			return ErrConflict
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO participation_exits(participation_id,actor_id,kind,created_at)
+			VALUES (?,?,?,?)`, id, actor.ID, kind, s.Now().Unix()); err != nil {
+			return err
+		}
+		p.Status = kind
+		if kind == "EXCLUDED" {
+			return s.notification(ctx, tx, p, "PARTICIPANT_EXCLUDED", strconv.FormatInt(id, 10),
+				"Вы исключены из задания", p.TaskTitle)
+		}
+		return nil
 	})
 	return p, err
 }

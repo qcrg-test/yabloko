@@ -49,7 +49,7 @@ func (s Store) reviewNotification(ctx context.Context, tx *sql.Tx, p Participati
 	case "CHANGES_REQUESTED":
 		kind, title = "REPORT_RETURNED", "Отчёт возвращён на доработку"
 	case "REJECTED":
-		kind, title = "REPORT_REJECTED", "Отчёт отклонён"
+		kind, title = "REPORT_REJECTED", "Отчёт отклонён. Его можно исправить"
 	}
 	if kind == "" {
 		return nil
@@ -66,6 +66,7 @@ func (s Store) CreateReminders(ctx context.Context) error {
 		FROM participations p JOIN tasks t ON t.id=p.task_id JOIN task_versions v ON v.id=t.current_version_id
 		WHERE t.status='PUBLISHED' AND p.status IN ('IN_PROGRESS','CHANGES_REQUESTED')
 			AND v.starts_at>? AND v.starts_at<=?
+			AND NOT EXISTS (SELECT 1 FROM participation_exits x WHERE x.participation_id=p.id)
 		ON CONFLICT(resident_id,kind,event_key) DO NOTHING`, now, now, now+86400)
 	return err
 }
