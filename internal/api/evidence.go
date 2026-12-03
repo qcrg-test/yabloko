@@ -93,6 +93,10 @@ func (s server) download(w http.ResponseWriter, r *http.Request, a core.Account)
 		return
 	}
 	defer f.Close()
+	serveImage(w, attachment, f)
+}
+
+func serveImage(w http.ResponseWriter, attachment core.Attachment, f io.Reader) {
 	w.Header().Set("Content-Type", attachment.Type)
 	w.Header().Set("Content-Length", strconv.FormatInt(attachment.Bytes, 10))
 	w.Header().Set("X-Content-Type-Options", "nosniff")

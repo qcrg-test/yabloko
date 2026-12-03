@@ -78,11 +78,16 @@ func (s Store) commitAgentDecision(ctx context.Context, tx *sql.Tx, job reviewJo
 		return human, nil
 	}
 	result.RouteReason = ""
+	var ruleID string
+	if outcome == "REJECTED" {
+		ruleID = moderation.ProhibitedCategoryRule
+	}
 	evidence, err := json.Marshal(struct {
 		moderation.ReviewResult
 		AnchorID  int64   `json:"anchor_id,omitempty"`
+		RuleID    string  `json:"rule_id,omitempty"`
 		Threshold float64 `json:"threshold"`
-	}{*result, anchorID, threshold})
+	}{*result, anchorID, ruleID, threshold})
 	if err != nil {
 		return human, err
 	}

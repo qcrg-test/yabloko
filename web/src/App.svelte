@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import Shell from './Shell.svelte';
   import Contribution, { type Stats } from './Contribution.svelte';
+  import ImpactFeed, { type Feed, type ImpactPost, type ImpactReaction } from './ImpactFeed.svelte';
+  import ImpactComposer from './ImpactComposer.svelte';
   import Leaderboard, { type Board, type RankPeriod } from './Leaderboard.svelte';
   import ReviewPanel, { type Decision, type ReviewRun } from './ReviewPanel.svelte';
   import Icon, { type IconName } from './Icon.svelte';
@@ -20,7 +22,7 @@
     points: number; starts_at: number; ends_at: number; steps: Step[];
   };
   type Task = TaskInput & {
-    id: number; status: string; version_id: number; reference_trusted?: boolean;
+    id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean;
     decision?: Decision;
   };
   type Participation = { id: number; task_id: number; status: string; report?: string; review_reason?: string;
@@ -47,23 +49,26 @@
       { id: 'participation', label: 'Участие', icon: 'check' },
       { id: 'rewards', label: 'Награды', icon: 'gift' },
       { id: 'contribution', label: 'Мой вклад', icon: 'user' },
+      { id: 'impact', label: 'Город', icon: 'news' },
     ],
     organizer: [
       { id: 'overview', label: 'Обзор', icon: 'home' },
       { id: 'tasks', label: 'Мои задания', icon: 'list' },
       { id: 'create', label: 'Создать задание', icon: 'plus' },
       { id: 'reports', label: 'Проверка отчётов', icon: 'check' },
+      { id: 'impact', label: 'Город меняется', icon: 'news' },
     ],
     moderator: [
       { id: 'overview', label: 'Обзор', icon: 'home' },
       { id: 'queue', label: 'Очередь модерации', icon: 'list' },
       { id: 'settings', label: 'Настройки', icon: 'settings' },
+      { id: 'impact', label: 'Город меняется', icon: 'news' },
     ],
   };
   const pageTitles: Record<string, string> = {
     home: 'Город говорит спасибо', catalog: 'Каталог заданий', participation: 'Моё участие',
     rewards: 'Магазин наград', contribution: 'Мой вклад', leaderboard: 'Лидеры добрых дел', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
-    queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка заявки',
+    queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка заявки', impact: 'Город меняется',
   };
   const pendingStatuses = ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'];
   const dateFormat = new Intl.DateTimeFormat('ru-RU', {
@@ -84,6 +89,9 @@
   let contribution = $state<Stats>();
   let board = $state<Board>();
   let rankPeriod = $state<RankPeriod>('month');
+  let feed = $state<Feed>();
+  let composerOpen = $state(false);
+  let impactTask = $state<number>();
   let selected = $state<number>();
   let editing = $state<number>();
   let error = $state('');
@@ -121,6 +129,7 @@
   let previousQuestions = $state<Question[]>([]);
   let options = $state('');
 
+  const readyForImpact = $derived(tasks.filter((task) => task.status === 'COMPLETED' && !task.impact_published));
   const taskCategories = $derived([...new Set(tasks.map((task) => task.category))]);
   const activeReviewTask = $derived(tasks.find((task) => task.id === reviewTask));
   const pendingTasks = $derived(tasks.filter((task) => pendingStatuses.includes(task.status)));
@@ -139,7 +148,7 @@
     page = next;
     if (next !== 'review') { reviewTask = undefined; reviewRun = undefined; }
     error = '';
-    if (next === 'contribution' || next === 'leaderboard') void run(async () => {});
+    if (next === 'contribution' || next === 'leaderboard' || next === 'impact') void run(async () => {});
     if (next === 'settings' && !reviewConfig) {
       void run(async () => { reviewConfig = await api('/moderation/settings'); loadOverride(); });
     }
@@ -162,10 +171,11 @@
   }
 
   async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+    const multipart = body instanceof FormData;
     const response = await fetch('/api/v1' + path, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: multipart || body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
     });
     if (!response.ok) {
       const problem = await response.json().catch(() => ({}));
@@ -193,20 +203,50 @@
       [tasks, reviewStats] = await Promise.all([api<Task[]>('/moderation/tasks'), api<ReviewStats>('/moderation/stats')]);
       if (reviewTask !== undefined) reviewRun = await api(`/moderation/tasks/${reviewTask}/runs`);
     }
+    if (page === 'impact') feed = await api('/impact');
   }
 
-  async function run(action: () => Promise<unknown>) {
+  async function run(action: () => Promise<unknown>, refreshAfter = true) {
     if (busy) return;
     busy = true;
     error = '';
     try {
       await action();
-      await refresh();
+      if (refreshAfter) await refresh();
     } catch (problem) {
       error = problem instanceof Error ? problem.message : String(problem);
     } finally {
       busy = false;
     }
+  }
+
+  function openComposer(task?: Task) {
+    impactTask = task?.id;
+    composerOpen = true;
+    navigate('impact');
+  }
+
+  function publishImpact(id: number, form: FormData) {
+    void run(async () => {
+      await api(`/organizer/tasks/${id}/impact`, 'POST', form);
+      composerOpen = false;
+      impactTask = undefined;
+    });
+  }
+
+  function reactToImpact(post: ImpactPost) {
+    void run(async () => {
+      const result = await api<ImpactReaction>(`/impact/${post.id}/thanks`, post.thanked ? 'DELETE' : 'PUT');
+      Object.assign(post, result);
+    }, false);
+  }
+
+  function moreImpact() {
+    void run(async () => {
+      if (!feed?.next_before) return;
+      const next = await api<Feed>(`/impact?before=${feed.next_before}`);
+      feed = { posts: [...feed.posts, ...next.posts], next_before: next.next_before };
+    }, false);
   }
 
   onMount(() => {
@@ -231,11 +271,20 @@
   function selectAccount(user_id: number) {
     void run(async () => {
       me = await api<Account>('/session', 'POST', { user_id });
+      tasks = [];
+      participations = [];
+      rewards = [];
+      redemptions = [];
+      balance = 0;
+      reviewStats = undefined;
       page = initialPage(me.role);
       categoryFilter = catalogQuery = '';
       contribution = undefined;
       board = undefined;
       rankPeriod = 'month';
+      feed = undefined;
+      composerOpen = false;
+      impactTask = undefined;
       residentTask = qrLink?.task;
       selected = undefined;
       reviewTask = undefined;
@@ -261,10 +310,15 @@
   async function addPhoto(id: number, file: File) {
     const form = new FormData();
     form.set('file', file);
-    const response = await fetch(`/api/v1/participations/${id}/attachments`, { method: 'POST', body: form });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.message ?? 'Фото не загружено');
-    photoIDs[id] = [...(photoIDs[id] ?? []), data.id];
+    const photo = await api<{ id: number }>(`/participations/${id}/attachments`, 'POST', form);
+    photoIDs[id] = [...(photoIDs[id] ?? []), photo.id];
+  }
+
+  function decideTask(task: Task, endpoint: string, action?: string) {
+    void run(async () => {
+      await api(`/moderation/tasks/${task.id}/${endpoint}`, 'POST', { version_id: task.version_id, reason, action });
+      reason = '';
+    });
   }
 
   async function setPhase(task: number, phase: string, action: 'open' | 'close') {
@@ -385,7 +439,7 @@
   {/if}
 {/snippet}
 
-<Shell role={me?.role} {page} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
+<Shell role={me?.role} page={page === 'review' ? 'queue' : page === 'leaderboard' ? 'contribution' : page} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if !me}
     <section class="hero">
@@ -400,6 +454,22 @@
         </article>
       {/each}
     </div>
+  {:else if page === 'impact'}
+    <div class="page-heading">
+      <div><h1>Город меняется</h1><p>Результаты завершённых городских заданий</p></div>
+      {#if me.role === 'organizer' && readyForImpact.length && !composerOpen}
+        <button class="primary" onclick={() => openComposer()}>Опубликовать итоги</button>
+      {/if}
+    </div>
+    {#if me.role === 'organizer' && composerOpen && readyForImpact.length}
+      {#key impactTask}
+        <section>
+          <ImpactComposer tasks={readyForImpact} taskID={impactTask} {busy} publish={publishImpact}
+            cancel={() => { composerOpen = false; impactTask = undefined; }} />
+        </section>
+      {/key}
+    {/if}
+    <ImpactFeed {feed} {busy} react={reactToImpact} loadNext={moreImpact} />
   {:else if me.role === 'organizer'}
     <div class="page-heading">
       <div><h1>{page === 'overview' ? 'Кабинет организатора' : editing && page === 'create' ? 'Редактирование задания' : pageTitles[page]}</h1>
@@ -474,6 +544,10 @@
             <button onclick={() => run(() => api(`/tasks/${task.id}/submit`, 'POST', { version_id: task.version_id }))} disabled={busy}>Отправить на модерацию</button>
           {:else if task.status === 'PUBLISHED'}
             <button onclick={() => run(async () => { selected = task.id; reason = ''; navigate('reports'); })} disabled={busy}>Открыть отчёты</button>
+            {#if task.ends_at <= Date.now() / 1000}
+              <button onclick={() => run(() => api(`/organizer/tasks/${task.id}/complete`, 'POST', { version_id: task.version_id }))}
+                disabled={busy} title="Сначала разберите отчёты, ожидающие проверки">Завершить задание</button>
+            {/if}
             {#if task.steps.some((step) => step.type === 'code')}
               <button onclick={() => run(async () => { codes[task.id] = await api(`/organizer/tasks/${task.id}/codes`, 'POST'); })}
                 disabled={busy}>Выдать одноразовый код</button>
@@ -491,6 +565,9 @@
                 <label>Ручной ввод <input readonly value={eventTokens[task.id].token} /></label>
               {/if}
             {/if}
+          {:else if task.status === 'COMPLETED'}
+            {#if task.impact_published}<span class="badge success">Итоги опубликованы</span>
+            {:else}<button onclick={() => openComposer(task)}>Опубликовать итоги</button>{/if}
           {/if}
           </div>
         </article>
@@ -589,23 +666,22 @@
               <h3>Подтверждение участия</h3>
               <ol>{#each task.steps as step (step.id)}<li>{methodNames[step.type]}{step.photo_required ? ' с обязательным фото' : ''}</li>{/each}</ol>
             </article>
-            {#if pendingStatuses.includes(task.status) || task.status === 'PUBLISHED'}
+            {#if pendingStatuses.includes(task.status) || task.status === 'PUBLISHED' || task.decision?.audit_pending}
               <article>
                 <h3>Решение модератора</h3>
                 <label>Причина решения <textarea bind:value={reason}></textarea></label>
                 <div class="actions">
                   {#if pendingStatuses.includes(task.status)}
                     {#each [['approve', 'Опубликовать'], ['return', 'Вернуть'], ['reject', 'Отклонить']].filter(([action]) => action !== 'approve' || task.decision?.rule_id !== 'DEMO_PROHIBITED_CATEGORY') as [action, label]}
-                      <button class:primary={action === 'approve'} onclick={() => run(() => api(`/moderation/tasks/${task.id}/decision`, 'POST',
-                        { action, reason, version_id: task.version_id }))} disabled={busy || !reason.trim()}>{label}</button>
+                      <button class:primary={action === 'approve'} onclick={() => decideTask(task, 'decision', action)} disabled={busy || !reason.trim()}>{label}</button>
                     {/each}
                   {:else}
                     {#if task.decision?.audit_pending}
-                      <button disabled={busy || !reason.trim()} onclick={() => run(() => api(`/moderation/tasks/${task.id}/audit`, 'POST',
-                        { version_id: task.version_id, reason }))}>Подтвердить аудит</button>
+                      <button disabled={busy || !reason.trim()} onclick={() => decideTask(task, 'audit')}>Подтвердить аудит</button>
                     {/if}
-                    <button disabled={busy || !reason.trim()} onclick={() => run(() => api(`/moderation/tasks/${task.id}/cancel`, 'POST',
-                      { version_id: task.version_id, reason }))}>Отменить публикацию</button>
+                    {#if task.status === 'PUBLISHED'}
+                      <button disabled={busy || !reason.trim()} onclick={() => decideTask(task, 'cancel')}>Отменить публикацию</button>
+                    {/if}
                   {/if}
                 </div>
               </article>

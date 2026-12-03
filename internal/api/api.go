@@ -50,6 +50,7 @@ func New(store core.Store, demo bool) http.Handler {
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Use(sameOrigin)
 		s.evidenceRoutes(r)
+		s.impactRoutes(r)
 		if demo {
 			r.Get("/demo/accounts", s.accounts)
 			r.Post("/session", s.login)
@@ -221,6 +222,9 @@ func sameOrigin(next http.Handler) http.Handler {
 			if r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/api/v1/participations/") &&
 				strings.HasSuffix(r.URL.Path, "/attachments") {
 				limit = core.MaxPhotoBytes + (64 << 10)
+			} else if r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/api/v1/organizer/tasks/") &&
+				strings.HasSuffix(r.URL.Path, "/impact") {
+				limit = core.MaxImpactPhotos*core.MaxPhotoBytes + (64 << 10)
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)
 		}

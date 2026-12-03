@@ -80,6 +80,7 @@ type Task struct {
 	Status           string    `json:"status"`
 	Decision         *Decision `json:"decision,omitempty"`
 	ReferenceTrusted bool      `json:"reference_trusted,omitempty"`
+	ImpactPublished  bool      `json:"impact_published,omitempty"`
 }
 
 type scanner interface {

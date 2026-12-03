@@ -43,10 +43,14 @@ func newCommunityTest(t *testing.T) *communityTest {
 	if err != nil {
 		t.Fatal(err)
 	}
+	secret, err := storage.Secret(ctx, db, "attendance")
+	if err != nil {
+		t.Fatal(err)
+	}
 	clock := new(atomic.Int64)
 	clock.Store(time.Date(2026, 11, 30, 20, 59, 0, 0, time.UTC).Unix())
 	store := core.Store{DB: db, Policy: policy, Now: func() time.Time { return time.Unix(clock.Load(), 0) },
-		UploadDir: filepath.Join(dir, "images")}
+		UploadDir: filepath.Join(dir, "images"), QRSecret: secret}
 	srv := httptest.NewServer(New(store, true))
 	t.Cleanup(srv.Close)
 	return &communityTest{t, store, srv, clock}

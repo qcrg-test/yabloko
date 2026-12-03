@@ -13,7 +13,8 @@ import (
 const taskQuery = `SELECT t.id, t.organizer_id, t.status, v.id, v.revision, v.title, v.description,
 	v.category, v.points, v.starts_at, v.ends_at, v.location, v.verification_json,
 	d.outcome, d.source, d.reason, COALESCE(d.audit_pending,0),
- COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),'') FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
+ COALESCE(a.trusted,0),COALESCE(json_extract(d.evidence_json,'$.rule_id'),''),
+ EXISTS (SELECT 1 FROM impact_posts i WHERE i.task_id=t.id) FROM tasks t JOIN task_versions v ON v.id=t.current_version_id
 	LEFT JOIN moderation_decisions d ON d.id=(SELECT MAX(id) FROM moderation_decisions WHERE version_id=v.id)
  LEFT JOIN moderation_anchors a ON a.version_id=v.id`
 
@@ -25,7 +26,7 @@ func scanTask(row scanner) (Task, error) {
 	var ruleID string
 	err := row.Scan(&task.ID, &task.OrganizerID, &task.Status, &task.VersionID, &task.Revision, &task.Title,
 		&task.Description, &task.Category, &task.Points, &task.StartsAt, &task.EndsAt, &task.Location, &raw,
-		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID)
+		&outcome, &source, &reason, &auditPending, &task.ReferenceTrusted, &ruleID, &task.ImpactPublished)
 	if err != nil {
 		return task, missing(err)
 	}

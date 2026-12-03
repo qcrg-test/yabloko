@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
+	"errors"
 	"image"
 	"image/jpeg"
 	"image/png"
@@ -62,34 +63,17 @@ func (s Store) AddAttachment(ctx context.Context, resident, id int64, input io.R
 	if _, err := scanParticipation(s.DB.QueryRowContext(ctx, participationQuery+" WHERE p.id=? AND p.resident_id=?", id, resident)); err != nil {
 		return attachment, err
 	}
-	content, contentType, err := cleanImage(input)
+	photo, err := s.savePhoto(input)
 	if err != nil {
 		return attachment, err
 	}
-	if err := os.MkdirAll(s.UploadDir, 0700); err != nil {
-		return attachment, err
-	}
-	f, err := os.CreateTemp(s.UploadDir, "photo-")
-	if err != nil {
-		return attachment, err
-	}
-	name := f.Name()
 	saved := false
 	defer func() {
 		if !saved {
-			os.Remove(name)
+			os.Remove(filepath.Join(s.UploadDir, photo.Key))
 		}
 	}()
-	_, writeErr := f.Write(content)
-	closeErr := f.Close()
-	if writeErr != nil {
-		return attachment, writeErr
-	}
-	if closeErr != nil {
-		return attachment, closeErr
-	}
-	attachment.Type, attachment.Bytes = contentType, int64(len(content))
-	hash := sha256.Sum256(content)
+	attachment.Type, attachment.Bytes = photo.Type, photo.Bytes
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
 		p, err := scanParticipation(tx.QueryRowContext(ctx, participationQuery+" WHERE p.id=? AND p.resident_id=?", id, resident))
 		if err != nil {
@@ -109,7 +93,7 @@ func (s Store) AddAttachment(ctx context.Context, resident, id int64, input io.R
 			return ErrConflict
 		}
 		return tx.QueryRowContext(ctx, `INSERT INTO attachments(participation_id,owner_id,storage_key,content_type,bytes,content_hash)
-			VALUES (?,?,?,?,?,?) RETURNING id`, id, resident, filepath.Base(name), attachment.Type, attachment.Bytes, hash[:]).Scan(&attachment.ID)
+			VALUES (?,?,?,?,?,?) RETURNING id`, id, resident, photo.Key, photo.Type, photo.Bytes, photo.Hash[:]).Scan(&attachment.ID)
 	})
 	saved = err == nil
 	return attachment, err
@@ -126,12 +110,49 @@ func (s Store) OpenAttachment(ctx context.Context, actor Account, id int64) (Att
 	if err != nil {
 		return attachment, nil, missing(err)
 	}
-	if filepath.Base(key) != key || s.UploadDir == "" {
-		return attachment, nil, ErrMissing
+	f, err := s.openPhoto(key)
+	return attachment, f, err
+}
+
+type storedPhoto struct {
+	Key   string
+	Type  string
+	Bytes int64
+	Hash  [32]byte
+}
+
+func (s Store) savePhoto(input io.Reader) (storedPhoto, error) {
+	var photo storedPhoto
+	if s.UploadDir == "" {
+		return photo, ErrConflict
+	}
+	content, contentType, err := cleanImage(input)
+	if err != nil {
+		return photo, err
+	}
+	if err := os.MkdirAll(s.UploadDir, 0700); err != nil {
+		return photo, err
+	}
+	f, err := os.CreateTemp(s.UploadDir, "photo-")
+	if err != nil {
+		return photo, err
+	}
+	_, writeErr := f.Write(content)
+	closeErr := f.Close()
+	if writeErr != nil || closeErr != nil {
+		os.Remove(f.Name())
+		return photo, errors.Join(writeErr, closeErr)
+	}
+	return storedPhoto{Key: filepath.Base(f.Name()), Type: contentType, Bytes: int64(len(content)), Hash: sha256.Sum256(content)}, nil
+}
+
+func (s Store) openPhoto(key string) (*os.File, error) {
+	if key == "" || filepath.Base(key) != key || s.UploadDir == "" {
+		return nil, ErrMissing
 	}
 	f, err := os.Open(filepath.Join(s.UploadDir, key))
 	if os.IsNotExist(err) {
-		return attachment, nil, ErrMissing
+		return nil, ErrMissing
 	}
-	return attachment, f, err
+	return f, err
 }

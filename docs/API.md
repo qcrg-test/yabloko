@@ -29,6 +29,11 @@
 | POST /participations/{id}/review | организатор | `{action,reason}`; action: `approve`, `return`, `reject` |
 | GET /leaderboard?period=month\|all | житель | `{period,entries,profile,xp,place?}` |
 | PUT /me/leaderboard | житель | `{enabled}` → согласие и присвоенный псевдоним при публикации |
+| POST /organizer/tasks/{id}/complete | владелец | `{version_id}` → завершённое задание. Доступно после окончания и разбора ожидающих отчётов. |
+| POST /organizer/tasks/{id}/impact | владелец | Multipart `result`: JSON `{version_id,description,gratitude,metrics:[{label,value,unit}]}` с 1–5 показателями. Необязательные `photos` — до трёх PNG/JPEG по 5 МиБ. |
+| GET /impact?before={id} | сессия | `{posts,next_before?}`, свежие итоги с системными `participants,time_seconds` и отдельными показателями организатора. |
+| GET /impact/photos/{id} | сессия | Фото, отдельно загруженное в опубликованные итоги. |
+| PUT /impact/{id}/thanks, DELETE /impact/{id}/thanks | сессия | Установить или убрать «Спасибо». Повторы идемпотентны, ответ `{thanks,thanked}`. |
 | GET /me/points | житель | `{balance}` |
 | GET /me/contribution | житель | `{balance,earned,spent,completed,rewards,time_seconds,xp,categories}` |
 | GET /rewards | житель | Массив `{id,name,price,stock}` |
@@ -289,3 +294,5 @@ CREATE TABLE app_secrets (
 Представление [00007_confirmed_time.sql](../internal/storage/migrations/00007_confirmed_time.sql) суммирует фактические пары QR-входа и выхода подтверждённых участий. Вклад учитывает положительные начисления как XP. Обмен баллов уменьшает баланс, XP сохраняется.
 
 Рейтинг [00008_leaderboard.sql](../internal/storage/migrations/00008_leaderboard.sql) показывает до десяти согласившихся псевдонимов с положительным XP. Порядок при равенстве XP определяется внутренним ID по возрастанию. Месяц начинается в полночь по Казани. Приватная позиция считается среди публичных участников и самого пользователя без раскрытия его профиля.
+
+Миграция [00009_impact.sql](../internal/storage/migrations/00009_impact.sql) добавляет отдельные таблицы итогов, фотографий и реакций. У задания одна публикация. Фото хранятся в существующем томе и проходят проверку формата. Частные отчёты и их вложения недоступны через ленту.

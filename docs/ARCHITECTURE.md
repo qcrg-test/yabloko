@@ -6,6 +6,7 @@ Status: agreed direction; numeric thresholds and demo policy are provisional. So
 
 - Responsive web prototype with three roles: resident, organizer, moderator/administrator (one role for MVP). Organizer creates tasks; moderator or automated policy publishes; resident completes; organizer or deterministic verifier confirms; points are credited and can be redeemed for a saved demo promo code.
 - Product focus: reduce human moderation of organizer applications. No LLM for resident reports, photos, attendance, surveys, points or rewards. No real PII or integrations with city systems. The MVP uses local Ollama for model inference. All assets are local.
+- Resident contribution and opt-in leaderboards use positive participation credits for XP and QR pairs for confirmed time. Organizer impact posts are separate from private reports. SQLite computes system metrics and enforces one reaction per user and post. Models are outside these flows.
 - Core must work with both ML components disabled. Human moderation is always available. ML supplies signals; only Go application services may commit decisions. Deterministic means same validated inputs, policy snapshot and DB state give same decision; model outputs themselves are not deterministic.
 - Use the checked-in Google Stitch export as the visual reference. The resident UI uses a mobile navigation bar, and the organizer and moderator use a shared cabinet layout. UI assets are served locally.
 

@@ -111,7 +111,8 @@ func (s Store) ConfirmAudit(ctx context.Context, actor Account, taskID, version 
 		if err != nil {
 			return err
 		}
-		if task.VersionID != version || task.Status != "PUBLISHED" || task.Decision == nil || !task.Decision.AuditPending {
+		if task.VersionID != version || (task.Status != "PUBLISHED" && task.Status != "COMPLETED") ||
+			task.Decision == nil || !task.Decision.AuditPending {
 			return ErrConflict
 		}
 		if _, err := tx.ExecContext(ctx, "UPDATE moderation_decisions SET audit_pending=0 WHERE version_id=?", version); err != nil {
