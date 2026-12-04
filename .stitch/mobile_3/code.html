@@ -238,7 +238,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- Photo 1 -->
           <div class="flex flex-col gap-gutter-sm bg-light-surface-container-low rounded-md p-gutter-sm border border-light-outline-variant">
             <figure class="rounded overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlmE9eIZVAlMBrC4YrJZhJ7PbKH6le_xU1-rTu8M_jjZFsRRZ2FH-eSQskPqYk5cL4A0nZmGPfeBq1ii04-DgQ-risvoUPrCBdSqBmmDX7VSXCixzjwl8Ry6S9kEXOcjszKeUJMVC4ujCy3XeHVGTXiXjjYAL_2lfZ0CijCfhBODAYkuPtEKv1WZ3aXAqpm7GuW8LtX35zrAeWAZ0Xl-S6KXTkpRuj7GZ-7tuUk9_jy7Ohx0Z0rPrxYA3O" alt="Фото 1 — До и после уборки" class="w-full h-44 object-cover">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDLsG82JpEH1dICMh9YMXqwQbESftZsb09Vxd2CYaU8N_diJcDTfRLX2d164VQMmmliQd9FQTi_kmxrC9K1YPDUnzAHgmSyaX8LLLl5Pqy1zmFXavOpPScGW2z6Dl5knQuOU48zEfsZH7NcNSRq6pbXXuYfoWz3F3YdPoqwt1ICUdL1lRyOcjWMwZL9i1OQS_qOT85qb9dEYVDN8slhQ1-tGv-qv5DBPcxEnsVwspC3VP7SY0fMuvXLW-Uo" alt="Фото 1 — До и после уборки" class="w-full h-44 object-cover">
               <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Фото 1 · До и после · 11:42</figcaption>
             </figure>
             <div class="flex flex-col gap-gutter-xs font-body text-body-md">
@@ -269,58 +269,63 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Automatic Verification Details -->
+      <!-- Automatic Verification Details (Unified with Moderator Agent Card Structure) -->
       <section id="auto-verification-section" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
-        <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
-          <h2 class="font-title text-title-md text-light-on-surface">Результаты автопроверки</h2>
-          <span id="auto-state-pill" class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Требуется ручная проверка</span>
+        <div>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Автоматическая проверка отчёта</span>
+          <h2 id="system-decision-text" class="font-title text-title-lg text-light-on-surface mt-gutter-xs" data-design-text-token="title-lg">
+            Решение системы: Требуется ручная проверка
+          </h2>
         </div>
 
-        <div class="grid grid-cols-1 gap-gutter-sm bg-light-surface-container-low rounded p-gutter-sm">
-          <div>
-            <span class="font-label text-label-sm text-light-on-surface-variant">Рекомендация агентов</span>
-            <p id="agent-recommendation-text" class="font-title text-title-md text-warning">Передать на ручную проверку</p>
-          </div>
-          <div class="border-t border-light-outline-variant pt-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Итоговое решение</span>
-            <p id="final-decision-text" class="font-title text-title-md text-light-on-surface">Ожидает решения организатора</p>
-          </div>
+        <!-- Specific Reason (shown only when informative) -->
+        <div id="auto-reason-box" class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Причина</span>
+          <p id="auto-explanation-text" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+            На втором снимке не просматривается точка приёма у опоры №4 (оценка 0.86 ниже порога 0.90).
+          </p>
         </div>
 
-        <p id="auto-explanation-text" class="font-body text-body-md text-light-on-surface-variant">
-          Текстовый отчёт и первое фото подтверждают уборку, но на втором снимке не просматривается опора №4 (оценка модели 0.86 ниже порога 0.90).
-        </p>
-
-        <!-- Expandable Agent Result Cards -->
-        <div id="agent-cards-wrap" class="flex flex-col gap-gutter-xs">
-          <details open class="border border-light-outline-variant rounded-md bg-light-surface-container-low">
-            <summary class="px-gutter-sm py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-xs font-label text-label-md text-light-on-surface">
-              <span>Анализ отчёта</span>
-              <span class="font-mono text-mono-sm text-success tabular-nums">0.91</span>
-            </summary>
-            <div class="px-gutter-sm pb-gutter-sm pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
-              Указаны объём (3 мешка), фракции и точка сдачи. Противоречий нет.
+        <!-- Unified Agent Cards -->
+        <div id="agent-cards-wrap" class="flex flex-col gap-gutter-sm">
+          <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Анализ отчёта</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Подтверждено</span>
             </div>
-          </details>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Индекс оценки: 0.91 · 120 мс</p>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Указаны объём (3 мешка), фракции и точка сдачи; противоречий в тексте нет.</p>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant break-all" data-design-text-token="mono-sm">tools: report_criteria_check, text_consistency</p>
+          </div>
 
-          <details class="border border-light-outline-variant rounded-md bg-light-surface-container-low">
-            <summary class="px-gutter-sm py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-xs font-label text-label-md text-light-on-surface">
-              <span>Анализ фотографий</span>
-              <span class="font-mono text-mono-sm text-warning tabular-nums">0.82</span>
-            </summary>
-            <div class="px-gutter-sm pb-gutter-sm pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
-              На фото 2 не подтверждена привязка к опоре №4.
+          <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Анализ фотографий</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Нужна проверка</span>
             </div>
-          </details>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Индекс оценки: 0.82 · 480 мс</p>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Фото 1 подтверждает сбор мешков, но на фото 2 не видна опора №4.</p>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant break-all" data-design-text-token="mono-sm">tools: vision_object_detect, geo_landmark_match</p>
+          </div>
 
-          <details class="border border-light-outline-variant rounded-md bg-light-surface-container-low">
-            <summary class="px-gutter-sm py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-xs font-label text-label-md text-light-on-surface">
-              <span>Анализ рисков</span>
-              <span class="font-mono text-mono-sm text-success tabular-nums">0.12</span>
-            </summary>
-            <div class="px-gutter-sm pb-gutter-sm pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
-              Дубликаты и следы редактирования не обнаружены.
+          <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Анализ рисков</span>
+              <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Низкий риск</span>
             </div>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Индекс риска: 0.12 · 240 мс</p>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Дубликаты и следы редактирования изображений не обнаружены.</p>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant break-all" data-design-text-token="mono-sm">tools: duplicate_hash_scan, exif_integrity_check</p>
+          </div>
+
+          <details class="border border-light-outline-variant rounded p-gutter-sm bg-light-surface-container-lowest">
+            <summary class="cursor-pointer font-label text-label-md text-light-primary select-none">
+              Показать журнал проверки агентов (3 вызова, 840 мс)
+            </summary>
+            <pre class="mt-gutter-sm font-mono text-mono-sm text-light-on-surface-variant overflow-x-auto leading-relaxed">[11:49:02.110] REPORT_AGENT: criteria=3/3 (0.91)
+[11:49:02.590] PHOTO_AGENT: p1=ok, p2=missing_pillar_4 (0.82)
+[11:49:02.830] RISK_AGENT: duplicates=0 (0.12)
+[11:49:02.840] DECISION: MANUAL_REVIEW (0.86 &lt; 0.90)</pre>
           </details>
         </div>
       </section>
@@ -369,63 +374,50 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         manual: {
           badge: 'Требуется ручная проверка',
           badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap',
-          rec: 'Передать на ручную проверку',
-          recCls: 'font-title text-title-md text-warning',
-          fin: 'Ожидает решения организатора',
-          exp: 'Текстовый отчёт и первое фото подтверждают уборку, но на втором снимке не просматривается опора №4 (оценка модели 0.86 ниже порога 0.90).',
+          decision: 'Решение системы: Требуется ручная проверка',
+          exp: 'На втором снимке не просматривается точка приёма у опоры №4 (оценка 0.86 ниже порога 0.90).',
           showAuto: true, showAgents: true, accepted: false
         },
         'auto-accepted': {
           badge: 'Принят автоматически',
           badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap',
-          rec: 'Принять отчёт',
-          recCls: 'font-title text-title-md text-success',
-          fin: 'Принят автоматически (+300 баллов)',
-          exp: 'Все критерии текста и фотографий подтверждены (оценка модели 0.94 ≥ порога 0.90).',
+          decision: 'Решение системы: Принят автоматически (+300 баллов)',
+          exp: '',
           showAuto: true, showAgents: true, accepted: true
         },
         'auto-rejected': {
           badge: 'Отклонён автоматически',
           badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap',
-          rec: 'Отклонить отчёт',
-          recCls: 'font-title text-title-md text-light-error',
-          fin: 'Отклонён автоматически',
+          decision: 'Решение системы: Отклонён автоматически',
           exp: 'На приложенных фото не обнаружен результат уборки (оценка несоответствия 0.96 ≥ порога 0.95).',
           showAuto: true, showAgents: true, accepted: false
         },
         'no-auto': {
           badge: 'Ожидает проверки',
           badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm whitespace-nowrap',
-          rec: '—',
-          recCls: 'font-title text-title-md text-light-on-surface-variant',
-          fin: 'Требуется проверка организатором',
-          exp: 'Для этого задания автоматическая проверка отчётов отключена.',
+          decision: '',
+          exp: '',
           showAuto: false, showAgents: false, accepted: false
         },
         checking: {
           badge: 'Автоматическая проверка',
           badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap',
-          rec: 'Выполняется анализ…',
-          recCls: 'font-title text-title-md text-info',
-          fin: 'Ожидает завершения анализа',
-          exp: 'Система анализирует текст отчёта и приложенные фотографии.',
+          decision: 'Решение системы: Выполняется анализ…',
+          exp: '',
           showAuto: true, showAgents: false, accepted: false
         },
         unavailable: {
           badge: 'Проверка недоступна',
           badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm whitespace-nowrap',
-          rec: 'Недоступно',
-          recCls: 'font-title text-title-md text-light-on-surface-variant',
-          fin: 'Передано организатору',
+          decision: 'Решение системы: Проверка недоступна',
           exp: 'Сервис автоматической проверки временно недоступен. Пожалуйста, проверьте отчёт вручную.',
           showAuto: true, showAgents: false, accepted: false
         }
       };
 
       const badge = document.getElementById('detail-status-badge');
-      const pill = document.getElementById('auto-state-pill');
-      const rec = document.getElementById('agent-recommendation-text');
-      const fin = document.getElementById('final-decision-text');
+      const decisionEl = document.getElementById('system-decision-text');
+      const reasonBox = document.getElementById('auto-reason-box');
       const exp = document.getElementById('auto-explanation-text');
       const autoSec = document.getElementById('auto-verification-section');
       const agentsWrap = document.getElementById('agent-cards-wrap');
@@ -447,12 +439,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           });
           badge.textContent = s.badge;
           badge.className = s.badgeCls;
-          pill.textContent = s.badge;
-          pill.className = s.badgeCls;
-          rec.textContent = s.rec;
-          rec.className = s.recCls;
-          fin.textContent = s.fin;
+          decisionEl.textContent = s.decision;
           exp.textContent = s.exp;
+          reasonBox.classList.toggle('hidden', !s.exp);
           autoSec.classList.toggle('hidden', !s.showAuto);
           agentsWrap.classList.toggle('hidden', !s.showAgents);
           manualSec.classList.toggle('hidden', s.accepted);
