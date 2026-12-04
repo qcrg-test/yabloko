@@ -24,6 +24,7 @@ type reportJob struct {
 }
 
 type ReportTrace struct {
+	Origin           string                      `json:"origin,omitempty"`
 	Status           string                      `json:"status"`
 	Attempt          int                         `json:"attempt"`
 	Agents           []reportverify.Finding      `json:"agents,omitempty"`

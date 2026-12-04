@@ -13,7 +13,7 @@
     evidence_sufficient?: boolean; recommendation?: string; score?: number | null; explanation?: string; duration_ms?: number;
   };
   type Trace = {
-    attempt?: number; status?: string; model?: string; agents?: Finding[]; photos?: PhotoFinding[]; settings?: ReportSettings;
+    attempt?: number; status?: string; origin?: string; model?: string; agents?: Finding[]; photos?: PhotoFinding[]; settings?: ReportSettings;
     policy?: {allow_approve: boolean; allow_reject: boolean};
     checks?: {criterion: number; state: string; evidence?: string}[];
     vision?: boolean; visual_required?: boolean; attachments_valid?: boolean;
@@ -52,6 +52,9 @@
   const photoStatus: Record<string, string> = { analyzed: 'Проанализировано', unusable: 'Непригодно для анализа',
     invalid: 'Не удалось подтвердить результат анализа', unavailable: 'Анализ недоступен' };
   const toolNames: Record<string, string> = {
+    demo_read_report: 'Чтение отчёта и условий',
+    demo_check_files: 'Проверка вложений и хешей',
+    demo_check_duplicates: 'Поиск повторных доказательств',
     get_task_requirements: 'Чтение условий задания', get_report: 'Чтение отчёта',
     get_verification_criteria: 'Чтение критериев', get_report_attachments: 'Чтение вложений',
     get_report_history: 'Чтение истории отправок', check_duplicate_report: 'Поиск повторов отчёта',
@@ -206,6 +209,9 @@
           {#if specificReason}<p>{specificReason}</p>{/if}
         </div>
       {/if}
+      {#if current?.origin === 'codex_demo'}
+        <p class="subtle demo-origin"><span class="badge info">Демонстрационное заключение</span> Оценки подготовлены Codex.</p>
+      {/if}
       {#if error}<p role="alert">Не удалось загрузить результаты автопроверки.</p>
       {:else if current}
         {@render agentCards(current)}
@@ -240,6 +246,7 @@
 <style>
   .report-verification { margin-block: 10px; }
   .verification-stack { display: grid; gap: 12px; }
+  .demo-origin { margin: 0; }
   .verification-stack > .inset > :last-child { margin-bottom: 0; }
   .photo-finding { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; margin-block: .75rem; }
   .photo-finding img { object-fit: cover; border-radius: .5rem; }

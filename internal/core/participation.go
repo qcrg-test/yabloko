@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -147,17 +148,17 @@ func (s Store) Participations(ctx context.Context, actor Account, taskID int64) 
 }
 
 func (s Store) Report(ctx context.Context, resident, id int64, body string, attachmentIDs []int64) (p Participation, err error) {
-	return s.submitEvidence(ctx, resident, id, "report", body, attachmentIDs)
+	return s.submitEvidence(ctx, resident, id, "report", body, attachmentIDs, false)
 }
 
 func (s Store) SubmitEvidence(ctx context.Context, resident, id int64, kind string, attachmentIDs []int64) (Participation, error) {
 	if kind != "photo" && kind != "manual" {
 		return Participation{}, ErrInvalid
 	}
-	return s.submitEvidence(ctx, resident, id, kind, "", attachmentIDs)
+	return s.submitEvidence(ctx, resident, id, kind, "", attachmentIDs, false)
 }
 
-func (s Store) submitEvidence(ctx context.Context, resident, id int64, kind, body string, attachmentIDs []int64) (p Participation, err error) {
+func (s Store) submitEvidence(ctx context.Context, resident, id int64, kind, body string, attachmentIDs []int64, demo bool) (p Participation, err error) {
 	body = strings.TrimSpace(body)
 	if kind == "report" && !textValid(body, 5000) {
 		return p, ErrInvalid
@@ -213,6 +214,11 @@ func (s Store) submitEvidence(ctx context.Context, resident, id int64, kind, bod
 			}
 			if affected != 1 {
 				return ErrInvalid
+			}
+		}
+		if demo {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO demo_seed_runs(key) VALUES (?)`, fmt.Sprintf("%s%d", refreshReportKey, reportID)); err != nil {
+				return err
 			}
 		}
 		p.Status, p.Report, p.ReviewReason = "PENDING_REVIEW", body, ""

@@ -113,7 +113,11 @@ func (s Store) PublishedTask(ctx context.Context, id int64) (Task, error) {
 	return scanPublicTask(s.DB.QueryRowContext(ctx, taskQuery+" WHERE t.id=? AND t.status='PUBLISHED'", id))
 }
 
-func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input TaskInput) (task Task, err error) {
+func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input TaskInput) (Task, error) {
+	return s.saveTask(ctx, actor, id, input, "")
+}
+
+func (s Store) saveTask(ctx context.Context, actor Account, id int64, input TaskInput, demoKey string) (task Task, err error) {
 	if input.Schedule == "" {
 		input.Schedule = "timed"
 	}
@@ -213,6 +217,12 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		}
 		if _, err := tx.ExecContext(ctx, "UPDATE tasks SET status='DRAFT',current_version_id=? WHERE id=?", version, id); err != nil {
 			return err
+		}
+		if demoKey != "" {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO moderation_audit(actor_id,action,entity_id,details_json,created_at)
+				VALUES (?,?,?,'{"synthetic":true}',?)`, actor.ID, demoKey, id, s.Now().Unix()); err != nil {
+				return err
+			}
 		}
 		task, err = scanTask(tx.QueryRowContext(ctx, taskQuery+" WHERE t.id=?", id))
 		return err

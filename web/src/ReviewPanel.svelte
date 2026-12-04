@@ -5,7 +5,7 @@
     policy_version?: string; settings_version?: number; actor?: string; threshold?: number;
   };
   export type ReviewRun = {
-    version_id: number; status: string; task_status: string; model?: string; policy_version?: string; route_reason?: string;
+    version_id: number; status: string; task_status: string; origin?: string; model?: string; policy_version?: string; route_reason?: string;
     author: { name: string; organization?: string };
     rules: { id: string; status: string; detail: string }[];
     history: DecisionRecord[];
@@ -127,7 +127,11 @@
   <section class="review-block">
     <h3>L2 · Мультиагентная проверка</h3>
     {#if run.agents.length}
-      <p class="subtle">{run.model ?? ''}</p>
+      {#if run.origin === 'codex_demo'}
+        <p class="subtle"><span class="badge info">Демонстрационное заключение</span> Оценки подготовлены Codex.</p>
+      {:else if run.model}
+        <p class="subtle">{run.model}</p>
+      {/if}
       <div class="card-grid">
         {#each run.agents as specialist (specialist.name)}
           {#snippet agentFacts()}

@@ -161,26 +161,30 @@ func (s Store) markReviewStage(ctx context.Context, job reviewJob, stage string)
 	return err == nil && count == 1
 }
 
-func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
+func (s Store) claimReview(ctx context.Context) (reviewJob, error) {
+	return s.claimReviewVersion(ctx, 0)
+}
+
+func (s Store) claimReviewVersion(ctx context.Context, version int64) (job reviewJob, err error) {
 	noJob := false
 	err = s.transaction(ctx, func(tx *sql.Tx) error {
 		now := s.Now()
 		if _, err := tx.ExecContext(ctx, `UPDATE tasks SET status='HUMAN_REVIEW' WHERE status='VERIFYING'
 			AND current_version_id IN (SELECT version_id FROM verification_jobs
-				WHERE status='RUNNING' AND attempts=2 AND lease_until<=?)`, now.Unix()); err != nil {
+				WHERE status='RUNNING' AND attempts=2 AND lease_until<=? AND (?=0 OR version_id=?))`, now.Unix(), version, version); err != nil {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE verification_jobs SET status='FAILED',lease_until=NULL,claim_token=NULL
-			WHERE status='RUNNING' AND attempts=2 AND lease_until<=?`, now.Unix()); err != nil {
+			WHERE status='RUNNING' AND attempts=2 AND lease_until<=? AND (?=0 OR version_id=?)`, now.Unix(), version, version); err != nil {
 			return err
 		}
 		var methodJSON, workJSON string
 		err := tx.QueryRowContext(ctx, `SELECT j.id,v.id,v.title,v.description,v.category,v.location,v.points,v.verification_json,v.customer,v.expected_minutes, `+workTypeJSON+`
 			FROM verification_jobs j JOIN task_versions v ON v.id=j.version_id
 			JOIN tasks t ON t.id=v.task_id AND t.current_version_id=v.id
-			WHERE t.status IN ('SUBMITTED','VERIFYING') AND j.attempts<2
+			WHERE t.status IN ('SUBMITTED','VERIFYING') AND j.attempts<2 AND (?=0 OR v.id=?)
 			AND ((j.status='QUEUED' AND j.available_at<=?) OR (j.status='RUNNING' AND j.lease_until<=?))
-			ORDER BY j.id LIMIT 1`, now.Unix(), now.Unix()).Scan(&job.id, &job.input.VersionID, &job.input.Title,
+			ORDER BY j.id LIMIT 1`, version, version, now.Unix(), now.Unix()).Scan(&job.id, &job.input.VersionID, &job.input.Title,
 			&job.input.Description, &job.input.Category, &job.input.Location, &job.input.Points, &methodJSON, &job.input.Customer, &job.input.ExpectedMinutes, &workJSON)
 		if errors.Is(err, sql.ErrNoRows) {
 			noJob = true
@@ -217,6 +221,9 @@ func (s Store) claimReview(ctx context.Context) (job reviewJob, err error) {
 		var token [16]byte
 		rand.Read(token[:])
 		job.token = hex.EncodeToString(token[:])
+		if version != 0 {
+			job.token = "offline-demo-" + job.token
+		}
 		if _, err := tx.ExecContext(ctx, `UPDATE verification_jobs SET status='RUNNING',attempts=attempts+1,active_stage=NULL,
 			lease_until=?,claim_token=? WHERE id=?`, now.Add(reviewLease).Unix(), job.token, job.id); err != nil {
 			return err

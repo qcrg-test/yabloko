@@ -132,7 +132,7 @@ type Finding struct {
 	Evidence       []string `json:"evidence,omitempty"`
 	Summary        string   `json:"summary,omitempty"`
 	Calls          []Call   `json:"calls"`
-	DurationMS     int64    `json:"duration_ms"`
+	DurationMS     int64    `json:"duration_ms,omitempty"`
 }
 
 func (f Finding) Valid(criteria int) bool {
@@ -186,7 +186,7 @@ type PhotoFinding struct {
 	Recommendation  string   `json:"recommendation"`
 	Score           *float64 `json:"score"`
 	Explanation     string   `json:"explanation"`
-	DurationMS      int64    `json:"duration_ms"`
+	DurationMS      int64    `json:"duration_ms,omitempty"`
 }
 
 func (s Snapshot) VisualCriteria() []int {

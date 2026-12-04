@@ -48,7 +48,8 @@ type AutomationSnapshot struct {
 }
 
 type ReviewResult struct {
-	Model       string              `json:"model"`
+	Origin      string              `json:"origin,omitempty"`
+	Model       string              `json:"model,omitempty"`
 	Agents      []SpecialistResult  `json:"agents"`
 	Semantic    *SemanticReview     `json:"semantic,omitempty"`
 	Automation  *AutomationSnapshot `json:"automation,omitempty"`
@@ -79,4 +80,29 @@ func (r ReviewResult) Corroborates(version int64, verdict, ruleID string, thresh
 		delete(expected, agent.Name)
 	}
 	return len(expected) == 0
+}
+
+// SnapshotReaders exposes scoped evidence reads for the offline command.
+// The evidence identifiers are the same ones required by Corroborates.
+func SnapshotReaders(input ReviewInput) []SnapshotReader {
+	return []SnapshotReader{
+		{Tool: "read_policy_snapshot", EvidenceID: fmt.Sprintf("policy:%d#points", input.VersionID), version: input.VersionID,
+			data: map[string]any{"points": input.Points, "max_points": input.MaxPoints, "policy_version": input.PolicyVersion, "method": input.Method, "prohibited_rule": input.ProhibitedRule}},
+		{Tool: "read_task_snapshot", EvidenceID: fmt.Sprintf("task_version:%d#conditions", input.VersionID), version: input.VersionID,
+			data: map[string]any{"title": input.Title, "description": input.Description, "category": input.Category, "work_types": input.WorkTypes, "customer": input.Customer, "expected_minutes": input.ExpectedMinutes,
+				"location": input.Location, "method": input.Method, "prohibited_rule": input.ProhibitedRule}},
+	}
+}
+
+type SnapshotReader struct {
+	Tool, EvidenceID string
+	version          int64
+	data             map[string]any
+}
+
+func (r SnapshotReader) Read(version int64) (map[string]any, error) {
+	if version != r.version {
+		return nil, fmt.Errorf("requested version is outside your review")
+	}
+	return map[string]any{"evidence_id": r.EvidenceID, "data": r.data}, nil
 }
