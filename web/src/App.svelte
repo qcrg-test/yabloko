@@ -49,7 +49,7 @@
     points: number; starts_at: number; ends_at: number; schedule: Schedule; report_due_at?: number; capacity: number; work_type_ids?: number[]; steps: Step[];
   };
   type Task = TaskInput & {
-    id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean; review_status?: string; review_stage?: string; organizer_name?: string; similarity?: number; risk_verdict?: string;
+    id: number; status: string; version_id: number; reference_trusted?: boolean; impact_published?: boolean; review_status?: string; review_stage?: string; organizer_name?: string; risk_verdict?: string;
     result_post_id?: number; decision?: Decision; organizer_person?: string; organizer_organization?: string; occupied: number; free?: number; work_types?: WorkType[];
   };
   type Participation = { id: number; resident_id: number; task_id: number; status: string; report?: string; review_reason?: string; review_result?: string; awarded_points?: number; resident_name?: string; task_title?: string; report_at?: number;
@@ -342,12 +342,16 @@
   }
 
   function verificationStatus(task: Task) {
-    const human = task.decision?.source === 'HUMAN';
+    const source = task.decision?.source;
+    const level = source === 'RULE' ? 'L0' : source === 'SEMANTIC' ? 'L1' : source === 'AGENT' ? 'L2' : '';
     switch (task.status) {
-      case 'CHANGES_REQUESTED': return 'Требуется доработка';
-      case 'REJECTED': return human ? 'Отклонено модератором' : 'Отклонено автоматически';
-      case 'PUBLISHED': return human ? 'Согласовано модератором' : 'Согласовано автоматически';
-      case 'HUMAN_REVIEW': return task.review_status === 'FAILED' ? 'Проверка недоступна' : 'Ожидает решения модератора';
+      case 'CHANGES_REQUESTED': return level ? `Требуется доработка · ${level}` : 'Требуется доработка';
+      case 'REJECTED': return level ? `Отклонено автоматически · ${level}` : source === 'HUMAN' ? 'Отклонено модератором' : 'Отклонено';
+      case 'PUBLISHED': return level ? `Согласовано автоматически · ${level}` : source === 'HUMAN' ? 'Согласовано модератором' : 'Опубликовано';
+      case 'HUMAN_REVIEW':
+        if (task.review_status === 'FAILED') return 'Проверка недоступна';
+        return source === 'AGENT' || (task.review_status === 'DONE' && task.risk_verdict)
+          ? 'Передано модератору · L2' : 'Ожидает решения модератора';
       case 'VERIFYING': return task.review_stage === 'L1' ? 'Поиск аналогичных заданий' : 'Верификация';
       case 'SUBMITTED': return task.review_status === 'QUEUED' ? 'Ожидает проверки' : 'Ожидает решения модератора';
       default: return labels[task.status] ?? task.status;
@@ -1447,12 +1451,12 @@
             onvalue={(value) => { if (reviewConfig) reviewConfig.global.semantic_approve_threshold = value; }} />
             </div>
             <div class="setting-row">
-          <label><span><input type="checkbox" bind:checked={reviewConfig.global.agent_auto_approve_enabled} /> Автосогласование по рекомендациям агентов</span></label>
+          <label><span><input type="checkbox" bind:checked={reviewConfig.global.agent_auto_approve_enabled} /> Автосогласование по рекомендациям агентов (L2)</span></label>
           <SettingSlider label="Порог доказательств для согласования" value={reviewConfig.global.agent_approve_threshold} disabled={busy}
             onvalue={(value) => { if (reviewConfig) reviewConfig.global.agent_approve_threshold = value; }} />
             </div>
             <div class="setting-row">
-          <label><span><input type="checkbox" bind:checked={reviewConfig.global.agent_auto_reject_enabled} /> Автоотклонение по подтверждённому правилу</span></label>
+          <label><span><input type="checkbox" bind:checked={reviewConfig.global.agent_auto_reject_enabled} /> Автоотклонение по подтверждённому правилу (L2)</span></label>
           <SettingSlider label="Порог доказательств для отклонения" value={reviewConfig.global.agent_reject_threshold} disabled={busy}
             onvalue={(value) => { if (reviewConfig) reviewConfig.global.agent_reject_threshold = value; }} />
             </div>
@@ -1599,7 +1603,7 @@
             </label>
           </div>
           <div class="queue-columns" aria-hidden="true">
-            <span>Задание</span><span>Организатор</span><span>Категория</span><span>Сходство L1</span><span>Статус проверки</span>
+            <span>Задание</span><span>Организатор</span><span>Категория</span><span>Статус проверки</span>
           </div>
         {/if}
         {#each (page === 'overview' ? tasks.filter((task) => task.status !== 'COMPLETED').slice(0, 5) : moderationTasks) as task (task.id)}
@@ -1615,7 +1619,6 @@
             {#if page === 'queue'}
               <span class="queue-organizer">{task.organizer_name ?? '—'}</span>
               <span><span class="badge">{task.category}</span></span>
-              <span class="queue-score">{task.similarity === undefined ? '—' : task.similarity.toFixed(3)}</span>
             {/if}
             <div class="actions">
               {@render taskStatus(task)}

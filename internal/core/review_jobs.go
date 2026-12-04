@@ -265,6 +265,13 @@ func (s Store) finishReview(ctx context.Context, job reviewJob, result moderatio
 		if err != nil {
 			return err
 		}
+		if !failed && outcome == "HUMAN_REVIEW" && len(result.Agents) > 0 {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO moderation_decisions(version_id,outcome,source,reason,evidence_json,
+				policy_version,settings_version,created_at) VALUES (?,'HUMAN_REVIEW','AGENT',?,?,?,?,?)`,
+				job.input.VersionID, result.RouteReason, string(raw), s.Policy.Version, job.settingsVersion, s.Now().Unix()); err != nil {
+				return err
+			}
+		}
 		if _, err := tx.ExecContext(ctx, "UPDATE verification_jobs SET result_json=? WHERE id=?", string(raw), job.id); err != nil {
 			return err
 		}

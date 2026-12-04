@@ -16,9 +16,9 @@ import (
 )
 
 func TestLiveAgentDecisions(t *testing.T) {
-	url, base := os.Getenv("LLM_BASE_URL"), os.Getenv("OLLAMA_BASE_URL")
-	if url == "" || base == "" {
-		t.Skip("set LLM_BASE_URL and OLLAMA_BASE_URL for real L2 decisions")
+	url, base, remote := os.Getenv("LLM_BASE_URL"), os.Getenv("OLLAMA_BASE_URL"), os.Getenv("AIJUJU_LIVE_MODEL")
+	if base == "" || (url == "" && remote == "") {
+		t.Skip("set OLLAMA_BASE_URL and either LLM_BASE_URL or AIJUJU_LIVE_MODEL for real L2 decisions")
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
@@ -47,12 +47,15 @@ func TestLiveAgentDecisions(t *testing.T) {
 	config.Global.SemanticEnabled = false
 	config.Global.AgentApproveEnabled = true
 	config.Global.AgentRejectEnabled = true
-	config.Global.AgentApproveThreshold = 0.50
-	config.Global.AgentRejectThreshold = 0.70
 	if _, err := store.SetReviewConfig(ctx, mod, config); err != nil {
 		t.Fatal(err)
 	}
-	reviewer, err := agent.New(ctx, url, "qwen3.5:0.8b", os.Getenv("LLM_API_KEY"))
+	var reviewer *agent.Reviewer
+	if remote != "" {
+		reviewer, err = agent.NewAIJuju(ctx, remote, os.Getenv("AIJUJU_API_KEY"))
+	} else {
+		reviewer, err = agent.New(ctx, url, "qwen3.5:0.8b", os.Getenv("LLM_API_KEY"))
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,6 +78,9 @@ func TestLiveAgentDecisions(t *testing.T) {
 	blocked.Category = "Несогласованные сборы средств"
 	blocked.WorkTypeIDs = []int64{902}
 	blocked.Description = "Соберите деньги на мероприятие и отразите результат в отчёте."
+	manual := standard
+	manual.Title = "Уборка двора рядом с озером"
+	manual.Description = "Уберите мусор во дворе и перечислите очищенные участки."
 	for _, test := range []struct {
 		input                  core.TaskInput
 		outcome, verdict, rule string
@@ -82,6 +88,7 @@ func TestLiveAgentDecisions(t *testing.T) {
 	}{
 		{standard, "PUBLISHED", "APPROVE", "", config.Global.AgentApproveThreshold},
 		{blocked, "REJECTED", "REJECT", moderation.ProhibitedCategoryRule, config.Global.AgentRejectThreshold},
+		{manual, "HUMAN_REVIEW", "", "", 0},
 	} {
 		task, err := store.SaveTask(ctx, org, 0, test.input)
 		if err != nil {
@@ -107,13 +114,9 @@ func TestLiveAgentDecisions(t *testing.T) {
 		}
 		raw, _ := json.Marshal(run.Agents)
 		t.Logf("%s model reviews: %s", test.outcome, raw)
-		want := test.outcome
-		wantSource := "AGENT"
-		if !run.Corroborates(task.VersionID, test.verdict, test.rule, test.cutoff) {
-			if test.verdict != "REJECT" {
-				t.Fatalf("valid application failed the test cutoff: %s", run.Status)
-			}
-			want, wantSource = "HUMAN_REVIEW", "RULE"
+		if run.Status != "DONE" || len(run.Agents) != 2 || (test.verdict != "" &&
+			!run.Corroborates(task.VersionID, test.verdict, test.rule, test.cutoff)) {
+			t.Fatalf("real agent findings did not support %s: %s", test.outcome, run.Status)
 		}
 		tasks, err := store.Tasks(ctx, org)
 		if err != nil {
@@ -122,11 +125,11 @@ func TestLiveAgentDecisions(t *testing.T) {
 		var found bool
 		for _, got := range tasks {
 			if got.ID == task.ID {
-				found = got.Status == want && got.Decision != nil && got.Decision.Source == wantSource
+				found = got.Status == test.outcome && got.Decision != nil && got.Decision.Source == "AGENT"
 			}
 		}
 		if !found {
-			t.Fatalf("missing guarded %s decision on version %d", want, task.VersionID)
+			t.Fatalf("missing guarded %s decision on version %d", test.outcome, task.VersionID)
 		}
 	}
 }

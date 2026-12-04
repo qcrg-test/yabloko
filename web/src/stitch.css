@@ -164,14 +164,12 @@ main article, .panel { min-width: 0; }
 .demo-switch { color: var(--primary); background: var(--inset); }
 .queue-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .queue-filters label { margin: 0; }
-.queue-columns, .task-link.queue-row { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(105px, 1fr) minmax(95px, 1fr) minmax(55px, .55fr) minmax(140px, 1.15fr); gap: 12px; align-items: center; }
+.queue-columns, .task-link.queue-row { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(105px, 1fr) minmax(95px, 1fr) minmax(175px, 1.25fr); gap: 12px; align-items: center; }
 .queue-columns { color: var(--muted); font-size: .82rem; padding: 8px 16px; }
-.queue-score { font-variant-numeric: tabular-nums; color: var(--muted); }
 @media (max-width: 1030px) {
   .queue-columns { display: none; }
   .queue-item.queue-row { grid-template-columns: minmax(0, 1fr) max-content; }
   .queue-item.queue-row > :first-child { grid-column: 1 / -1; }
-  .queue-score:before { content: 'L1 · '; }
 }
 @media (max-width: 600px) {
   .queue-filters { grid-template-columns: 1fr; }

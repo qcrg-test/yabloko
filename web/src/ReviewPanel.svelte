@@ -37,6 +37,8 @@
     AGENT: 'Рекомендации агентов · L2', SEMANTIC: 'Доверенный аналог · L1', RULE: 'Проверка политики · L0', HUMAN: 'Модератор',
   };
   const current = $derived(run.history.find((entry) => entry.version_id === run.version_id));
+  const decisionSource = $derived(run.task_status === 'HUMAN_REVIEW' && run.status === 'DONE' && run.agents.length
+    ? 'AGENT' : current?.source);
   const historicalRule = $derived(run.history.find((entry) => entry.version_id === run.version_id && entry.source === 'RULE'));
   const timeFormat = new Intl.DateTimeFormat('ru-RU', {
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow',
@@ -48,16 +50,17 @@
   <section class="review-block decision" aria-label="Итог Decision Engine">
     <div class="card-top">
       <div><p class="eyebrow">Детерминированный Decision Engine</p><h3>{stateLabel}</h3></div>
-      <span class="badge {readyForHuman ? 'warning' : 'info'}">{current ? (labels[current.source] ?? current.source) : (labels[run.status] ?? run.status)}</span>
+      <span class="badge {readyForHuman ? 'warning' : 'info'}">{labels[decisionSource ?? run.status] ?? decisionSource ?? run.status}</span>
     </div>
-    {#if current?.reason}<p>{current.reason}</p>{/if}
     {#if readyForHuman}
       <p class="inset"><strong>Почему нужен модератор.</strong>
-        {run.route_reason ?? (run.status === 'NONE'
+        {run.route_reason ?? current?.reason ?? (run.status === 'NONE'
           ? 'Для этой редакции автоматическая проверка не выполнялась.'
           : run.status === 'FAILED'
             ? 'Автоматическая проверка не завершилась.'
             : 'По сохранённому запуску автоматического решения нет. Подробная причина не записывалась.')}</p>
+    {:else if current?.reason}
+      <p>{current.reason}</p>
     {/if}
     <dl class="facts">
       <dt>Редакция</dt><dd>#{run.version_id}</dd>
