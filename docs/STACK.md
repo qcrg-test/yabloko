@@ -5,7 +5,7 @@
 - Go + Chi v5
 - Eino ADK Parallel workflow of ChatModelAgent specialists for organizer applications
 - Eino OpenAI-compatible ChatModel adapter
-- Provider-independent LLM configuration with local Ollama Qwen3 0.6B for the MVP
+- Provider-independent LLM configuration with local Ollama Qwen3.5 0.8B for the MVP
 - SQLite + modernc.org/sqlite + database/sql with sqlite-vec and exact Go cosine over SQLite vectors as fallback
 - Goose SQL migrations
 - Svelte 5 + TypeScript + Vite
@@ -31,7 +31,7 @@
 - Human moderation and audited override. Core workflows operate without models.
 - Context cancellation, timeouts and error handling.
 - No hardcoded LLM provider or model.
-- Local Ollama serves Qwen3 0.6B for organizer application review and EmbeddingGemma 300M for embeddings.
+- Local Ollama serves Qwen3.5 0.8B for organizer applications and optional text/photo reports, and EmbeddingGemma 300M for embeddings.
 - No external CDN assets.
 - Pin dependency versions and commit lockfiles.
 

@@ -6,7 +6,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"image"
 	"io"
 	"slices"
@@ -60,21 +59,44 @@ func (s Store) reportSnapshot(ctx context.Context, job reportJob, vision bool) (
 		"title": title, "description": description, "category": category, "work_types": names,
 		"methods": steps, "active_method": step.Type, "starts_at": starts, "ends_at": ends,
 	}
-	snapshot.RequiresVisual = step.PhotoRequired || step.Type == "photo"
+	snapshot.RequiresVisual = step.PhotoRequired
+	hasPhotoStep := slices.ContainsFunc(steps, func(other Step) bool { return other.Type == "photo" })
+	hasTextStep := slices.ContainsFunc(steps, func(other Step) bool { return other.Type == "report" })
 	for i, criterion := range snapshot.Settings.Criteria {
 		check := reportverify.Check{Criterion: i + 1, State: "manual"}
 		switch criterion.Kind {
 		case "visual":
-			snapshot.RequiresVisual = true
+			if step.Type == "photo" || step.PhotoRequired || !hasPhotoStep {
+				check.State = "visual"
+				snapshot.RequiresVisual = true
+			} else {
+				check.State = "other_step"
+			}
+		case "text":
+			if step.Type == "photo" && hasTextStep {
+				check.State = "other_step"
+			}
 		case "exact_text":
 			if step.Type == "report" {
 				check.Evidence, check.State = "report", "fail"
 				if strings.Contains(foldReport(snapshot.Body), foldReport(criterion.Value)) {
 					check.State = "pass"
 				}
+			} else if step.Type == "photo" && hasTextStep {
+				check.State = "other_step"
 			}
 		}
 		snapshot.Objective = append(snapshot.Objective, check)
+	}
+
+	if step.Type == "photo" {
+		if err := s.DB.QueryRowContext(ctx, `SELECT COALESCE((
+			SELECT e.body FROM report_events e JOIN verification_results v ON v.participation_id=e.participation_id AND v.step_id=e.report_step_id
+			WHERE e.participation_id=? AND e.action='SUBMITTED' AND e.id<? AND e.body<>''
+			ORDER BY e.id DESC LIMIT 1
+		),'')`, job.ParticipationID, job.ReportID).Scan(&snapshot.ConfirmedText); err != nil {
+			return snapshot, err
+		}
 	}
 
 	snapshot.TextDuplicate, snapshot.PhotoDuplicate, err = reportDuplicates(ctx, s.DB, job, snapshot.Body)
@@ -124,25 +146,27 @@ func reportDuplicates(ctx context.Context, db queryRower, job reportJob, body st
 		EXISTS (SELECT 1 FROM report_attachments r JOIN attachments a ON a.id=r.attachment_id
 			JOIN attachments b ON b.content_hash=a.content_hash
 			JOIN participations p ON p.id=b.participation_id JOIN report_attachments other ON other.attachment_id=b.id
-			WHERE r.report_id=? AND p.task_id=current.task_id AND p.id<>current.id)
+			WHERE r.report_id=? AND p.task_id=current.task_id AND (
+				p.id<>current.id OR (other.report_id=r.report_id AND other.attachment_id<>r.attachment_id)))
 		FROM participations current WHERE current.id=?`, body, body, job.ReportID, job.ParticipationID).Scan(&text, &photo)
 	return
 }
 
 func (s Store) loadReportAttachments(ctx context.Context, job reportJob, step Step, snapshot *reportverify.Snapshot, vision bool) error {
-	rows, err := s.DB.QueryContext(ctx, `SELECT a.storage_key,a.content_type,a.bytes,a.content_hash FROM report_attachments r
+	rows, err := s.DB.QueryContext(ctx, `SELECT a.id,a.storage_key,a.content_type,a.bytes,a.content_hash FROM report_attachments r
 		JOIN attachments a ON a.id=r.attachment_id WHERE r.report_id=? AND a.participation_id=?
 		ORDER BY a.id`, job.ReportID, job.ParticipationID)
 	if err != nil {
 		return err
 	}
 	type file struct {
+		id        int64
 		key, kind string
 		size      int64
 		hash      []byte
 	}
 	files, err := collect(rows, func(row scanner) (f file, err error) {
-		err = row.Scan(&f.key, &f.kind, &f.size, &f.hash)
+		err = row.Scan(&f.id, &f.key, &f.kind, &f.size, &f.hash)
 		return f, err
 	})
 	if err != nil {
@@ -162,10 +186,12 @@ func (s Store) loadReportAttachments(ctx context.Context, job reportJob, step St
 		}
 	}
 	snapshot.AttachmentsValid = len(files) >= minimum && len(files) <= min(5, maximum)
-	for i, meta := range files {
-		id := fmt.Sprintf("photo-%d", i+1)
+	if len(files) > 5 {
+		return nil
+	}
+	for _, meta := range files {
 		snapshot.Attachments = append(snapshot.Attachments, reportverify.Attachment{
-			ID: id, Type: meta.kind, Bytes: meta.size, Hash: hex.EncodeToString(meta.hash),
+			ID: meta.id, Type: meta.kind, Bytes: meta.size, Hash: hex.EncodeToString(meta.hash),
 		})
 		f, err := s.openPhoto(meta.key)
 		if err != nil {
@@ -183,7 +209,14 @@ func (s Store) loadReportAttachments(ctx context.Context, job reportJob, step St
 			continue
 		}
 		if vision {
-			snapshot.Images = append(snapshot.Images, reportverify.Image{ID: id, Type: meta.kind, Bytes: raw})
+			prepared, err := prepareReportImage(raw, format)
+			if err != nil {
+				snapshot.AttachmentsValid = false
+				continue
+			}
+			snapshot.Images = append(snapshot.Images, reportverify.Image{ID: meta.id, Type: "image/jpeg", Bytes: prepared})
+		} else if _, _, err := image.Decode(bytes.NewReader(raw)); err != nil {
+			snapshot.AttachmentsValid = false
 		}
 	}
 	return nil

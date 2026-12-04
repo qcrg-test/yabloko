@@ -60,15 +60,16 @@ func scoreInRange(value, floor float64) bool {
 }
 
 type Attachment struct {
-	ID    string `json:"id"`
+	ID    int64  `json:"id"`
 	Type  string `json:"type"`
 	Bytes int64  `json:"bytes"`
 	Hash  string `json:"sha256"`
 }
 
 type Image struct {
-	ID, Type string
-	Bytes    []byte
+	ID    int64
+	Type  string
+	Bytes []byte
 }
 
 type Submission struct {
@@ -83,6 +84,7 @@ type Snapshot struct {
 	Requirements     any
 	Settings         Settings
 	Body             string
+	ConfirmedText    string
 	History          []Submission
 	Survey           map[string]any
 	Attachments      []Attachment
@@ -102,7 +104,7 @@ type Check struct {
 
 func (s Snapshot) Agents() []string {
 	var agents []string
-	if s.Step == "report" || len(s.Survey) > 0 {
+	if s.Step == "report" || strings.TrimSpace(s.Body) != "" {
 		agents = append(agents, "report")
 	}
 	agents = append(agents, "risk")
@@ -172,9 +174,62 @@ func (f Finding) Valid(criteria int) bool {
 	return true
 }
 
+type PhotoFinding struct {
+	AttachmentID    int64    `json:"attachment_id"`
+	AnalysisStatus  string   `json:"analysis_status"`
+	Observed        string   `json:"observed_content"`
+	Matched         []int    `json:"matched_criteria"`
+	Unmatched       []int    `json:"unmatched_criteria"`
+	Unverifiable    []int    `json:"unverifiable_criteria"`
+	Inconsistencies []string `json:"inconsistencies"`
+	Sufficient      *bool    `json:"evidence_sufficient"`
+	Recommendation  string   `json:"recommendation"`
+	Score           *float64 `json:"score"`
+	Explanation     string   `json:"explanation"`
+	DurationMS      int64    `json:"duration_ms"`
+}
+
+func (s Snapshot) VisualCriteria() []int {
+	var numbers []int
+	for _, check := range s.Objective {
+		if check.State == "visual" {
+			numbers = append(numbers, check.Criterion)
+		}
+	}
+	return numbers
+}
+
+func (f PhotoFinding) Valid(visual []int) bool {
+	if (f.AnalysisStatus != "analyzed" && f.AnalysisStatus != "unusable") || f.Score == nil || !scoreInRange(*f.Score, 0) || f.Sufficient == nil ||
+		!slices.Contains([]string{"approve", "reject", "manual_review"}, f.Recommendation) ||
+		strings.TrimSpace(f.Observed) == "" || utf8.RuneCountInString(f.Observed) > 400 ||
+		strings.TrimSpace(f.Explanation) == "" || utf8.RuneCountInString(f.Explanation) > 400 ||
+		len(f.Inconsistencies) > 8 {
+		return false
+	}
+	for _, issue := range f.Inconsistencies {
+		if strings.TrimSpace(issue) == "" || utf8.RuneCountInString(issue) > 240 {
+			return false
+		}
+	}
+	seen := map[int]bool{}
+	for _, group := range [][]int{f.Matched, f.Unmatched, f.Unverifiable} {
+		for _, number := range group {
+			if !slices.Contains(visual, number) || seen[number] {
+				return false
+			}
+			seen[number] = true
+		}
+	}
+	return len(seen) == len(visual) &&
+		(f.AnalysisStatus != "unusable" || (f.Recommendation == "manual_review" && !*f.Sufficient && len(f.Matched) == 0)) &&
+		(f.Recommendation != "approve" || (*f.Sufficient && len(f.Matched) > 0 && len(f.Inconsistencies) == 0))
+}
+
 type Result struct {
-	Model  string    `json:"model,omitempty"`
-	Agents []Finding `json:"agents"`
+	Model  string         `json:"model,omitempty"`
+	Agents []Finding      `json:"agents"`
+	Photos []PhotoFinding `json:"photos,omitempty"`
 }
 
 type Reviewer interface {
@@ -199,7 +254,7 @@ func Decide(s Snapshot, result Result, policy Policy) Decision {
 		return Decision{Outcome: "MANUAL", Reason: "Режим рекомендаций. Решение принимает организатор"}
 	}
 	if !scoreInRange(s.Settings.ApproveThreshold, ApproveFloor) || !scoreInRange(s.Settings.RejectThreshold, RejectFloor) ||
-		!s.AttachmentsValid || s.TextDuplicate || s.PhotoDuplicate || s.Step != "report" || s.RequiresVisual || len(s.Attachments) != 0 {
+		!s.AttachmentsValid || s.TextDuplicate || s.PhotoDuplicate || (s.Step != "report" && s.Step != "photo") {
 		return Decision{Outcome: "MANUAL", Reason: "Доказательства требуют проверки организатором"}
 	}
 	required := s.Agents()
@@ -216,20 +271,35 @@ func Decide(s Snapshot, result Result, policy Policy) Decision {
 	if len(s.Objective) != len(s.Settings.Criteria) || len(s.Objective) == 0 {
 		return manual
 	}
-	approved := policy.AllowApprove
-	for i, check := range s.Objective {
-		if check.Criterion != i+1 || check.State != "pass" || check.Evidence == "" {
-			approved = false
+	visual := s.VisualCriteria()
+	if s.RequiresVisual || len(s.Attachments) > 0 {
+		if len(visual) == 0 || len(s.Attachments) == 0 || !PhotosSupport(s.Attachments, result.Photos, visual, s.Settings.ApproveThreshold) {
+			return Decision{Outcome: "MANUAL", Reason: "Фотографии не дали достаточного однозначного подтверждения"}
 		}
+	}
+	approved := policy.AllowApprove
+	var applicable []Check
+	for i, check := range s.Objective {
+		if check.Criterion != i+1 {
+			return manual
+		}
+		if check.State != "other_step" {
+			applicable = append(applicable, check)
+		}
+		approved = approved && (check.State == "other_step" || check.State == "visual" || (check.State == "pass" && check.Evidence != ""))
 	}
 	rejectedCriterion := 0
 	if policy.AllowReject && s.Settings.AllowReject {
-		for _, check := range s.Objective {
+		for _, check := range applicable {
 			if check.State != "fail" || check.Evidence == "" {
 				continue
 			}
 			agreed := true
 			for _, f := range result.Agents {
+				if f.Agent == "evidence" {
+					agreed = agreed && f.Recommendation == "approve" && len(f.Contradictions) == 0
+					continue
+				}
 				agreed = agreed && f.Recommendation == "reject" && *f.Score >= s.Settings.RejectThreshold &&
 					slices.Contains(f.Unfulfilled, check.Criterion) && slices.Contains(f.Evidence, check.Evidence)
 			}
@@ -241,12 +311,16 @@ func Decide(s Snapshot, result Result, policy Policy) Decision {
 	}
 	for _, f := range result.Agents {
 		approved = approved && f.Recommendation == "approve" && *f.Score >= s.Settings.ApproveThreshold &&
-			len(f.Fulfilled) == len(s.Objective) && len(f.Missing) == 0 && len(f.Contradictions) == 0
-		for _, check := range s.Objective {
-			approved = approved && slices.Contains(f.Evidence, check.Evidence)
+			len(f.Missing) == 0 && len(f.Contradictions) == 0
+		for _, check := range applicable {
+			if check.State == "visual" && f.Agent != "evidence" || check.State != "visual" && f.Agent == "evidence" {
+				continue
+			}
+			approved = approved && slices.Contains(f.Fulfilled, check.Criterion) &&
+				(check.State == "visual" || slices.Contains(f.Evidence, check.Evidence))
 		}
 	}
-	if approved {
+	if approved && len(applicable) > 0 {
 		return Decision{Outcome: "APPROVED", Reason: "Отчёт автоматически принят по проверяемым критериям"}
 	}
 	if rejectedCriterion > 0 {
@@ -255,4 +329,31 @@ func Decide(s Snapshot, result Result, policy Policy) Decision {
 			s.Settings.Criteria[rejectedCriterion-1].Text, s.Settings.Criteria[rejectedCriterion-1].Value)}
 	}
 	return manual
+}
+
+// PhotosSupport requires a complete one-to-one trace and combines criteria across photographs.
+func PhotosSupport(attachments []Attachment, photos []PhotoFinding, visual []int, threshold float64) bool {
+	if len(attachments) == 0 || len(attachments) != len(photos) {
+		return false
+	}
+	seen := map[int64]bool{}
+	covered := map[int]bool{}
+	for _, photo := range photos {
+		if photo.AttachmentID <= 0 || seen[photo.AttachmentID] || !slices.ContainsFunc(attachments, func(a Attachment) bool { return a.ID == photo.AttachmentID }) ||
+			photo.AnalysisStatus != "analyzed" || !photo.Valid(visual) || len(photo.Inconsistencies) != 0 || photo.Recommendation == "reject" {
+			return false
+		}
+		seen[photo.AttachmentID] = true
+		if photo.Recommendation == "approve" && *photo.Sufficient && *photo.Score >= threshold {
+			for _, id := range photo.Matched {
+				covered[id] = true
+			}
+		}
+	}
+	for _, id := range visual {
+		if !covered[id] {
+			return false
+		}
+	}
+	return true
 }

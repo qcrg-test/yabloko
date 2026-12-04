@@ -204,6 +204,9 @@
   let method = $state<Method>('report');
   let additionalMethods = $state<Method[]>([]);
   let photoRequired = $state(false);
+  let reportPhotosRequired = $state(false);
+  const includesReport = $derived(method === 'report' || additionalMethods.includes('report'));
+  const includesPhoto = $derived(method === 'photo' || additionalMethods.includes('photo'));
   let photoMin = $state(1);
   let photoMax = $state(5);
   let photoRequirements = $state('');
@@ -705,6 +708,33 @@
     return () => { disposed = true; clearInterval(timer); };
   });
 
+  const openReportPending = $derived(me?.role === 'resident' && page === 'task' &&
+    participations.some((item) => item.task_id === detailID && item.status === 'PENDING_REVIEW'));
+
+  $effect(() => {
+    if (!openReportPending) return;
+    const controller = new AbortController();
+    let pending = false;
+    const timer = setInterval(async () => {
+      if (busy || pending) return;
+      pending = true;
+      const owner = me?.id, version = refreshVersion;
+      try {
+        const [progress, points] = await Promise.all([
+          api<Participation[]>('/me/participations', 'GET', undefined, controller.signal),
+          api<{balance: number}>('/me/points', 'GET', undefined, controller.signal),
+        ]);
+        if (!controller.signal.aborted && !busy && owner === me?.id && version === refreshVersion) {
+          participations = progress;
+          balance = points.balance;
+        }
+      } catch {
+        // Retry on the next poll.
+      } finally { pending = false; }
+    }, 2500);
+    return () => { controller.abort(); clearInterval(timer); };
+  });
+
   $effect(() => {
     if (!me || me.role === 'moderator') return;
     const timer = setInterval(() => {
@@ -829,9 +859,8 @@
     method = methods[0] ?? 'report';
     additionalMethods = methods.slice(1);
     const photo = task.steps.find((step) => step.type === 'photo');
-    const oldPhoto = task.steps.some((step) => step.type === 'report' && step.photo_required);
-    if (!photo && oldPhoto) additionalMethods = [...additionalMethods, 'photo'];
-    photoRequired = photo?.photo_required ?? oldPhoto;
+    reportPhotosRequired = task.steps.some((step) => step.type === 'report' && step.photo_required);
+    photoRequired = photo?.photo_required ?? false;
     photoMin = photo?.photo_min ?? 1;
     photoMax = photo?.photo_max ?? 5;
     photoRequirements = photo?.photo_requirements ?? '';
@@ -844,6 +873,7 @@
   async function saveTask() {
     const steps: Step[] = [method, ...additionalMethods.filter((kind) => kind !== method)].map((type) => ({
       id: type, type,
+      ...(type === 'report' && reportPhotosRequired ? { photo_required: true } : {}),
       ...(type === 'photo' ? {
         photo_required: photoRequired, photo_min: photoMin,
         photo_max: photoMax, photo_requirements: photoRequirements.trim(),
@@ -868,6 +898,10 @@
     if (reportSettings.enabled && (!criteria.length || criteria.length !== reportSettings.criteria.length ||
       !steps.some((step) => step.type !== 'survey'))) {
       throw new Error('Включите способ подтверждения отчётом и заполните каждый критерий.');
+    }
+    if (reportSettings.enabled && steps.some((step) => (step.type === 'photo' || step.type === 'report') && step.photo_required) &&
+      !criteria.some((criterion) => criterion.kind === 'visual')) {
+      throw new Error('Укажите критерии проверки фотографий.');
     }
     const customerValue = customer.trim();
     const form: TaskInput = { title, description, location, category, district, points, capacity,
@@ -902,6 +936,7 @@
     additionalMethods = [];
     previousQuestions = [];
     photoRequired = false;
+    reportPhotosRequired = false;
     photoMin = 1;
     photoMax = 5;
     photoRequirements = '';
@@ -1131,7 +1166,10 @@
             <p>{[method, ...additionalMethods].map((kind) => methodNames[kind]).join(' → ')}</p>
           {/if}
         </fieldset>
-        {#if method === 'photo' || additionalMethods.includes('photo')}
+        {#if includesReport}
+          <label><span><input type="checkbox" bind:checked={reportPhotosRequired} /> Требовать фотографии в текстовом отчёте</span></label>
+        {/if}
+        {#if includesPhoto}
           <fieldset>
             <legend>Фотографии</legend>
             <label><span><input type="checkbox" bind:checked={photoRequired} /> Фотографии обязательны</span></label>
@@ -1145,7 +1183,8 @@
           <label><span>Варианты ответа, по одному на строку <RequiredMark /></span> <textarea bind:value={options} required aria-required="true"></textarea></label>
         {/if}
         </fieldset>
-        <ReportVerificationSettings bind:settings={reportSettings} />
+        <ReportVerificationSettings bind:settings={reportSettings} hasPhoto={includesPhoto || (includesReport && reportPhotosRequired)}
+          requirePhotoCriteria={(includesPhoto && photoRequired) || (includesReport && reportPhotosRequired)} />
         <aside class="inset builder-preview" aria-label="Предварительный просмотр">
           <h2>Предварительный просмотр</h2>
           <h3>{title || 'Название задания'}</h3>

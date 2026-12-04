@@ -7,8 +7,13 @@
     missing?: string[]; contradictions?: string[]; evidence?: string[]; summary?: string;
     calls?: {tool: string; evidence: string}[]; duration_ms?: number;
   };
+  type PhotoFinding = {
+    attachment_id: number; analysis_status: string; observed_content?: string; matched_criteria?: number[];
+    unmatched_criteria?: number[]; unverifiable_criteria?: number[]; inconsistencies?: string[];
+    evidence_sufficient?: boolean; recommendation?: string; score?: number; explanation?: string; duration_ms?: number;
+  };
   type Trace = {
-    attempt?: number; model?: string; agents?: Finding[]; settings?: ReportSettings;
+    attempt?: number; model?: string; agents?: Finding[]; photos?: PhotoFinding[]; settings?: ReportSettings;
     policy?: {allow_approve: boolean; allow_reject: boolean};
     checks?: {criterion: number; state: string; evidence?: string}[];
     vision?: boolean; visual_required?: boolean; attachments_valid?: boolean;
@@ -39,7 +44,9 @@
   let error = $state('');
   const recommendations: Record<string, string> = { approve: 'Принять', reject: 'Отклонить', manual_review: 'Проверить вручную' };
   const names: Record<string, string> = { report: 'Report Agent', evidence: 'Evidence Agent', risk: 'Risk Agent' };
-  const checks: Record<string, string> = { pass: 'Подтверждён', fail: 'Не выполнен', manual: 'Требуется оценка' };
+  const checks: Record<string, string> = { pass: 'Подтверждён', fail: 'Не выполнен', manual: 'Требуется оценка', visual: 'По содержимому фотографий', other_step: 'Проверяется на другом шаге' };
+  const photoStatus: Record<string, string> = { analyzed: 'Проанализировано', unusable: 'Непригодно для анализа',
+    invalid: 'Не удалось подтвердить результат анализа', unavailable: 'Анализ недоступен' };
   const ratio = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 
   $effect(() => {
@@ -102,6 +109,30 @@
               {#if agent.missing?.length}<p>Не хватает доказательств: {agent.missing.join(', ')}</p>{/if}
               {#if agent.contradictions?.length}<p>Противоречия: {agent.contradictions.join(', ')}</p>{/if}
               {#if agent.evidence?.length}<p>Доказательства: {agent.evidence.join(', ')}</p>{/if}
+              {#if agent.agent === 'evidence'}
+                {#each trace.photos ?? [] as photo, i (photo.attachment_id)}
+                  <div class="photo-finding">
+                    <a href={`/api/v1/attachments/${photo.attachment_id}`} target="_blank" rel="noreferrer">
+                      <img src={`/api/v1/attachments/${photo.attachment_id}`} width="112" height="90" loading="lazy" alt={`Фото к подтверждению ${i + 1}`} />
+                    </a>
+                    <div>
+                      <strong>{photoStatus[photo.analysis_status] ?? 'Анализ недоступен'}</strong>
+                      {#if photo.duration_ms !== undefined} · {photo.duration_ms} мс{/if}
+                      {#if photo.recommendation}
+                        <p>{recommendations[photo.recommendation]}
+                          {#if photo.score !== undefined && photo.score !== null} · Оценка {ratio.format(photo.score)}{/if}
+                        </p>
+                      {/if}
+                      {#if photo.observed_content}<p>{photo.observed_content}</p>{/if}
+                      {#if photo.matched_criteria?.length}<p>Подтверждено: {criterionNames(trace, photo.matched_criteria)}</p>{/if}
+                      {#if photo.unmatched_criteria?.length}<p>Не подтверждено: {criterionNames(trace, photo.unmatched_criteria)}</p>{/if}
+                      {#if photo.unverifiable_criteria?.length}<p>Невозможно проверить: {criterionNames(trace, photo.unverifiable_criteria)}</p>{/if}
+                      {#if photo.inconsistencies?.length}<p>Противоречия: {photo.inconsistencies.join(', ')}</p>{/if}
+                      {#if photo.explanation}<p>{photo.explanation}</p>{/if}
+                    </div>
+                  </div>
+                {/each}
+              {/if}
               {#if agent.calls?.length}
                 <ul aria-label="Вызовы инструментов">
                   {#each agent.calls as call}<li><code>{call.tool}</code> · {call.evidence}</li>{/each}
@@ -119,5 +150,9 @@
   .report-verification { margin-block: 10px; }
   section { margin-block: 10px; }
   .inset { margin-block: 6px; }
+  .photo-finding { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; margin-block: .75rem; }
+  .photo-finding img { object-fit: cover; border-radius: .5rem; }
+  .photo-finding > div { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+  .photo-finding p { margin-block: .25rem; }
   .inset > :last-child { margin-bottom: 0; }
 </style>

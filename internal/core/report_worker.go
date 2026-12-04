@@ -14,7 +14,7 @@ import (
 	"github.com/qcrg-test/yabloko/internal/reportverify"
 )
 
-const reportTimeout = 2 * time.Minute
+const reportTimeout = 9 * time.Minute
 const reportAttempts = 2
 
 type reportJob struct {
@@ -24,19 +24,20 @@ type reportJob struct {
 }
 
 type ReportTrace struct {
-	Status           string                 `json:"status"`
-	Attempt          int                    `json:"attempt"`
-	Agents           []reportverify.Finding `json:"agents,omitempty"`
-	Model            string                 `json:"model,omitempty"`
-	Settings         *reportverify.Settings `json:"settings,omitempty"`
-	Policy           *reportverify.Policy   `json:"policy,omitempty"`
-	Checks           []reportverify.Check   `json:"checks,omitempty"`
-	Vision           bool                   `json:"vision"`
-	VisualRequired   bool                   `json:"visual_required"`
-	AttachmentsValid bool                   `json:"attachments_valid"`
-	TextDuplicate    bool                   `json:"text_duplicate"`
-	PhotoDuplicate   bool                   `json:"photo_duplicate"`
-	Decision         *reportverify.Decision `json:"decision,omitempty"`
+	Status           string                      `json:"status"`
+	Attempt          int                         `json:"attempt"`
+	Agents           []reportverify.Finding      `json:"agents,omitempty"`
+	Photos           []reportverify.PhotoFinding `json:"photos,omitempty"`
+	Model            string                      `json:"model,omitempty"`
+	Settings         *reportverify.Settings      `json:"settings,omitempty"`
+	Policy           *reportverify.Policy        `json:"policy,omitempty"`
+	Checks           []reportverify.Check        `json:"checks,omitempty"`
+	Vision           bool                        `json:"vision"`
+	VisualRequired   bool                        `json:"visual_required"`
+	AttachmentsValid bool                        `json:"attachments_valid"`
+	TextDuplicate    bool                        `json:"text_duplicate"`
+	PhotoDuplicate   bool                        `json:"photo_duplicate"`
+	Decision         *reportverify.Decision      `json:"decision,omitempty"`
 }
 
 func (s Store) enqueueReportReview(ctx context.Context, tx *sql.Tx, p Participation) error {
@@ -119,10 +120,10 @@ func (s Store) processReportReview(ctx context.Context, reviewer reportverify.Re
 		return ctx.Err()
 	}
 	trace := ReportTrace{
-		Model: result.Model, Agents: result.Agents, Attempt: job.Attempt,
+		Model: result.Model, Agents: result.Agents, Photos: result.Photos, Attempt: job.Attempt,
 		Policy: &s.ReportPolicy, Checks: snapshot.Objective,
-		Vision: len(snapshot.Images) > 0 && slices.ContainsFunc(result.Agents, func(finding reportverify.Finding) bool {
-			return finding.Agent == "evidence" && finding.Status == "COMPLETE"
+		Vision: slices.ContainsFunc(result.Photos, func(photo reportverify.PhotoFinding) bool {
+			return photo.AnalysisStatus == "analyzed" || photo.AnalysisStatus == "unusable"
 		}),
 		VisualRequired: snapshot.RequiresVisual, AttachmentsValid: snapshot.AttachmentsValid,
 		TextDuplicate: snapshot.TextDuplicate, PhotoDuplicate: snapshot.PhotoDuplicate,
@@ -176,10 +177,6 @@ func (s Store) finishReport(ctx context.Context, job reportJob, snapshot reportv
 		}
 		if trace.Status == "DONE" && s.Policy.ProhibitedCategory(category) {
 			trace.Decision = &reportverify.Decision{Outcome: "MANUAL", Reason: "Политика категории требует решения организатора"}
-		}
-
-		if trace.Status == "DONE" && s.Policy.ProhibitedCategory(category) {
-			trace.Decision = &reportverify.Decision{Outcome: "MANUAL", Reason: "Категория требует ручной проверки по политике"}
 		}
 
 		var decisionEventID int64

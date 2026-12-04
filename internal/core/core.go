@@ -187,7 +187,7 @@ func validStep(step Step) bool {
 	}
 	switch step.Type {
 	case "report":
-		return len(step.Questions) == 0 && !step.PhotoRequired
+		return len(step.Questions) == 0
 	case "manual":
 		return len(step.Questions) == 0 && !step.PhotoRequired
 	case "photo":

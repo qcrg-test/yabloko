@@ -13,17 +13,22 @@
   import RequiredMark from './RequiredMark.svelte';
   import SettingSlider from './SettingSlider.svelte';
 
-  let { settings = $bindable() }: { settings: ReportSettings } = $props();
+  let { settings = $bindable(), hasPhoto, requirePhotoCriteria }: { settings: ReportSettings; hasPhoto: boolean; requirePhotoCriteria: boolean } = $props();
+  const noVisual = $derived(!settings.criteria.some((criterion) => criterion.kind === 'visual'));
 
-  function addCriterion() {
-    settings.criteria.push({ kind: 'text', text: '' });
+  function addCriterion(kind: Criterion['kind'] = 'text') {
+    settings.criteria.push({ kind, text: '' });
   }
+  $effect(() => {
+    if (settings.enabled && requirePhotoCriteria && noVisual && settings.criteria.length < 8) addCriterion('visual');
+  });
+
 </script>
 
 <fieldset class="report-settings">
   <legend>Автоматическая проверка отчётов</legend>
   <label><span><input type="checkbox" bind:checked={settings.enabled}
-    onchange={(event) => { if (event.currentTarget.checked && !settings.criteria.length) addCriterion(); }} /> Включить агентную проверку</span></label>
+    onchange={(event) => { if (event.currentTarget.checked && !settings.criteria.length) addCriterion(requirePhotoCriteria ? 'visual' : 'text'); }} /> Включить агентную проверку</span></label>
   {#if settings.enabled}
     <label>Режим проверки
       <select bind:value={settings.mode}>
@@ -35,14 +40,16 @@
     <h3>Критерии проверки <RequiredMark /></h3>
     {#each settings.criteria as criterion, index}
       <div class="inset">
-        <label><span>Критерий {index + 1} <RequiredMark /></span>
-          <textarea rows="2" maxlength="300" required aria-required="true" bind:value={criterion.text}></textarea>
+        <label><span>{criterion.kind === 'visual' ? 'Критерии проверки фотографий' : `Критерий ${index + 1}`} <RequiredMark /></span>
+          <textarea rows="2" maxlength="300" required aria-required="true"
+            placeholder={criterion.kind === 'visual' ? 'На фотографиях должна быть видна очищенная территория, собранный мусор и результат проведённой уборки' : undefined}
+            bind:value={criterion.text}></textarea>
         </label>
         <label>Тип критерия
           <select bind:value={criterion.kind} onchange={() => { criterion.value = undefined; }}>
             <option value="text">Текстовый, по смыслу</option>
             <option value="exact_text">Обязательная фраза в отчёте</option>
-            <option value="visual">Визуальный, по фотографиям</option>
+            {#if hasPhoto || criterion.kind === 'visual'}<option value="visual">Визуальный, по фотографиям</option>{/if}
           </select>
         </label>
         {#if criterion.kind === 'exact_text'}
@@ -55,7 +62,11 @@
         {/if}
       </div>
     {/each}
-    {#if settings.criteria.length < 8}<button type="button" onclick={addCriterion}>Добавить критерий</button>{/if}
+    {#if settings.criteria.length < 8}<button type="button" onclick={() => addCriterion()}>Добавить критерий</button>{/if}
+    {#if hasPhoto && settings.criteria.length < 8}
+      <button type="button" onclick={() => addCriterion('visual')}>Добавить критерий проверки фотографий</button>
+    {/if}
+    {#if requirePhotoCriteria && noVisual}<p role="status">Для обязательных фотографий укажите хотя бы один визуальный критерий.</p>{/if}
     {#if settings.mode === 'automatic'}
       <SettingSlider label="Порог автоматического принятия" value={settings.approve_threshold} min={.9} step={.01} percent
         onvalue={(value) => { settings.approve_threshold = value; }} />

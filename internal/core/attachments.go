@@ -40,6 +40,8 @@ func cleanImage(input io.Reader, limit int64) ([]byte, string, error) {
 	if err != nil {
 		return nil, "", ErrInvalid
 	}
+	// Preserve the visual orientation before the existing metadata sanitization.
+	pixels = orientPhoto(pixels, photoOrientation(raw, format))
 	var encoded bytes.Buffer
 	switch format {
 	case "jpeg":

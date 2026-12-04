@@ -101,7 +101,7 @@ func run() error {
 	var embedder *semantic.Ollama
 	if os.Getenv("LLM_ENABLED") == "true" {
 		base := env("LLM_BASE_URL", "http://127.0.0.1:11434/v1")
-		model := env("LLM_MODEL", "qwen3:0.6b")
+		model := env("LLM_MODEL", "qwen3.5:0.8b")
 		configured, err := agent.New(ctx, base, model, os.Getenv("LLM_API_KEY"))
 		if err != nil {
 			slog.Warn("local moderation unavailable", "error", err)
@@ -109,10 +109,10 @@ func run() error {
 			reviewer = configured
 			vision := env("REPORT_VISION", "auto")
 			ollama := strings.TrimRight(env("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), "/")
-			if strings.TrimSuffix(strings.TrimRight(base, "/"), "/v1") == ollama {
-				configured.SetReportVision(vision != "false" && agent.DetectOllamaVision(ctx, ollama, model))
-			} else {
-				configured.SetReportVision(vision == "true")
+			if vision != "false" && strings.TrimSuffix(strings.TrimRight(base, "/"), "/v1") == ollama {
+				if err := configured.EnableLocalReportVision(ctx, base, os.Getenv("LLM_API_KEY")); err != nil {
+					slog.Warn("local report images unavailable", "error", err)
+				}
 			}
 			reportReviewer = configured
 			slog.Info("report verification configured", "model", model, "vision", configured.SupportsReportImages())

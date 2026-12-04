@@ -61,16 +61,16 @@ func TestLiveReportPhotoMetadata(t *testing.T) {
 		Requirements: map[string]string{"title": "Уборка в вымышленном сквере"},
 		Settings: reportverify.Settings{Enabled: true, Mode: "automatic", ApproveThreshold: .9, RejectThreshold: .95,
 			Criteria: []reportverify.Criterion{{Kind: "visual", Text: "Показан чистый сквер"}}},
-		Attachments: []reportverify.Attachment{{ID: "photo-1", Type: "image/png", Bytes: 163}},
+		Attachments: []reportverify.Attachment{{ID: 1, Type: "image/png", Bytes: 163}},
 		Objective:   []reportverify.Check{{Criterion: 1, State: "manual"}},
 	}
 	result, err := reviewer.ReviewReport(t.Context(), snapshot)
-	if len(result.Agents) != 2 || len(result.Agents[1].Calls) == 0 ||
-		result.Agents[1].Calls[0].Tool != "get_report_attachments" {
-		t.Fatalf("no real call from the evidence agent: %+v, %v", result, err)
+	if len(result.Agents) != 2 || len(result.Photos) != 1 || result.Photos[0].AnalysisStatus != "unavailable" ||
+		result.Agents[1].Agent != "evidence" || len(result.Agents[1].Calls) != 0 {
+		t.Fatalf("photo metadata substituted for image input: %+v, %v", result, err)
 	}
 	if decision := reportverify.Decide(snapshot, result, reportverify.Policy{AllowApprove: true}); decision.Outcome != "MANUAL" {
 		t.Fatalf("visual evidence got an automatic outcome: %+v", decision)
 	}
-	t.Logf("real evidence tool=%v verdict=%s duration_ms=%d", result.Agents[1].Calls, result.Agents[1].Recommendation, result.Agents[1].DurationMS)
+	t.Logf("metadata-only photo correctly remains %s", result.Photos[0].AnalysisStatus)
 }

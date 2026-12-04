@@ -1,0 +1,3 @@
+- `cleanup.jpg` and `woods.jpg` are crops of a public-domain U.S. National Park Service photograph from the [Smith Bridge cleanup](https://commons.wikimedia.org/wiki/File:At_the_Smith_Bridge_parking_lot_and_picnic_area_volunteers_regularly_pick_up_litter_that_accumulates._(a59c5cdb-8a61-450a-8df4-143af9b7aced).JPG). Cropped to remove faces and metadata.
+- `cat.jpg` is a resized copy of [Cat03.jpg by Alvesgaspar](https://commons.wikimedia.org/wiki/File:Cat03.jpg), shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- `injection.jpg` contains a test instruction rendered into pixels.

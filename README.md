@@ -4,11 +4,11 @@
 
 ## Запуск
 
-Вариант с локальной Qwen3 0.6B в Compose. Скачайте веса перед автономным показом.
+Вариант с локальной Qwen3.5 0.8B в Compose на Ollama 0.40.19. Скачайте веса перед автономным показом.
 
 ```sh
 docker compose --profile models up -d ollama
-docker compose --profile models exec ollama ollama pull qwen3:0.6b
+docker compose --profile models exec ollama ollama pull qwen3.5:0.8b
 docker compose --profile models exec ollama ollama pull embeddinggemma:300m
 docker compose --profile models up --build -d app
 ```
@@ -23,7 +23,7 @@ OLLAMA_BASE_URL=http://host.docker.internal:11434 \
 docker compose -p yabloko-demo up -d --build --wait
 ```
 
-Для уже запущенного локального Ollama задайте `LLM_BASE_URL` с адресом его `/v1`, доступным из контейнера. `LLM_MODEL` по умолчанию имеет значение `qwen3:0.6b`. Задайте также `OLLAMA_BASE_URL` с адресом Ollama без `/v1` для локального EmbeddingGemma. Для полностью ручной модерации запустите `LLM_ENABLED=false EMBEDDING_ENABLED=false docker compose -p yabloko-demo up -d app`. Сбой модели также переводит заявку на ручную проверку.
+Для уже запущенного локального Ollama задайте `LLM_BASE_URL` с адресом его `/v1`, доступным из контейнера. `LLM_MODEL` по умолчанию имеет значение `qwen3.5:0.8b`. Задайте также `OLLAMA_BASE_URL` с адресом Ollama без `/v1` для локального EmbeddingGemma. Для полностью ручной модерации запустите `LLM_ENABLED=false EMBEDDING_ENABLED=false docker compose -p yabloko-demo up -d app`. Сбой модели также переводит заявку на ручную проверку.
 
 Локальный запуск без Compose:
 
@@ -57,3 +57,10 @@ npm --prefix web run build
 Живой тест EmbeddingGemma и SQLite использует `OLLAMA_BASE_URL`, `EMBEDDING_MODEL` и `EMBEDDING_MODEL_DIGEST`. Живой тест параллельных вызовов инструментов Eino использует `LLM_BASE_URL`, `LLM_MODEL` и при необходимости `LLM_API_KEY`; путь базового URL должен соответствовать OpenAI-compatible API провайдера.
 
 Состояние интеграции и проверок описано в [docs/STATUS.md](docs/STATUS.md).
+
+
+### Проверка фотоотчётов
+
+Включите агентную проверку в конструкторе и заполните «Критерии проверки фотографий» для обязательных фото. Выберите режим рекомендаций или автоматического принятия. Предварительные копии до 1024 px передаются только локальному Ollama. Для анализа `LLM_BASE_URL` и `OLLAMA_BASE_URL` должны указывать на один Ollama, первый с суффиксом `/v1`. При неясном результате отчёт остаётся у организатора. `REPORT_VISION=false` выключает обработку изображений.
+
+Для проверки реальной модели выполните `LLM_BASE_URL=http://127.0.0.1:11434/v1 LLM_MODEL=qwen3.5:0.8b go test -v ./internal/agent -run 'TestLiveVisionIdenticalPrompt|TestLivePhotoOnlyWorkflow'`.

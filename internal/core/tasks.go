@@ -127,6 +127,13 @@ func (s Store) SaveTask(ctx context.Context, actor Account, id int64, input Task
 		}) {
 			return task, ErrInvalid
 		}
+		if settings.Enabled && slices.ContainsFunc(input.Steps, func(step Step) bool {
+			return (step.Type == "photo" || step.Type == "report") && step.PhotoRequired
+		}) && !slices.ContainsFunc(settings.Criteria, func(criterion reportverify.Criterion) bool {
+			return criterion.Kind == "visual"
+		}) {
+			return task, ErrInvalid
+		}
 		raw, err := json.Marshal(settings)
 		if err != nil {
 			return task, err

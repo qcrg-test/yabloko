@@ -7,6 +7,9 @@ import (
 	"image"
 	"image/png"
 	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -17,9 +20,10 @@ import (
 type testReportReviewer struct {
 	started chan reportverify.Snapshot
 	release chan struct{}
+	vision  bool
 }
 
-func (r testReportReviewer) SupportsReportImages() bool { return false }
+func (r testReportReviewer) SupportsReportImages() bool { return r.vision }
 func (r testReportReviewer) ReviewReport(ctx context.Context, s reportverify.Snapshot) (reportverify.Result, error) {
 	if r.started != nil {
 		select {
@@ -44,6 +48,15 @@ func (r testReportReviewer) ReviewReport(ctx context.Context, s reportverify.Sna
 		}
 		result.Agents = append(result.Agents, finding)
 	}
+	if r.vision {
+		score, sufficient := .99, true
+		for _, photo := range s.Images {
+			result.Photos = append(result.Photos, reportverify.PhotoFinding{AttachmentID: photo.ID, AnalysisStatus: "analyzed",
+				Observed: "Тестовый результат обработки", Matched: []int{1}, Sufficient: &sufficient, Recommendation: "approve",
+				Score: &score, Explanation: "Контролируемый результат для теста Go worker"})
+		}
+	}
+
 	return result, nil
 }
 
@@ -58,6 +71,10 @@ func (f *communityTest) createReportTask(organizer, moderator *http.Client, conf
 		bad.Criteria = nil
 		input.ReportVerification = &bad
 		f.call(organizer, "POST", "/tasks", input, 400, nil)
+		if slices.ContainsFunc(steps, func(step core.Step) bool { return step.PhotoRequired }) {
+			bad.Criteria = []reportverify.Criterion{{Kind: "text", Text: "Проверка текста"}}
+			f.call(organizer, "POST", "/tasks", input, 400, nil)
+		}
 		input.ReportVerification = config
 	}
 	f.call(organizer, "POST", "/tasks", input, 200, &task)
@@ -295,5 +312,83 @@ func TestReportRecommendationsAndVisualFallback(t *testing.T) {
 				t.Fatalf("recommendation changed participation: %+v", own)
 			}
 		})
+	}
+}
+
+func TestPhotoReportWorkerCommitsOnceAndFlagsDuplicate(t *testing.T) {
+	f := newCommunityTest(t)
+	organizer, moderator, resident, other := f.client(2, "organizer"), f.client(3, "moderator"), f.client(1, "resident"), f.client(4, "resident")
+	config := reportverify.Settings{Enabled: true, Mode: "automatic",
+		Criteria: []reportverify.Criterion{{Kind: "visual", Text: "Результат виден"}}}
+	path, _ := f.createReportTask(organizer, moderator, &config, core.Step{ID: "photo", Type: "photo", PhotoRequired: true, PhotoMin: 1, PhotoMax: 5})
+	var file bytes.Buffer
+	if err := png.Encode(&file, image.NewRGBA(image.Rect(0, 0, 1800, 800))); err != nil {
+		t.Fatal(err)
+	}
+	submit := func(client *http.Client, original []byte) (core.Participation, core.Attachment) {
+		var p core.Participation
+		f.call(client, "POST", path+"/participations", nil, 200, &p)
+		report := fmt.Sprintf("/participations/%d", p.ID)
+		f.call(client, "POST", report+"/evidence", map[string]any{"kind": "photo"}, 400, nil)
+		var attachment core.Attachment
+		f.upload(client, report+"/attachments", nil, "file", [][]byte{original}, 200, &attachment)
+		f.call(client, "POST", report+"/evidence", map[string]any{"kind": "photo", "attachment_ids": []int64{attachment.ID}}, 200, &p)
+		return p, attachment
+	}
+	initial, attachment := submit(resident, file.Bytes())
+	f.store.ReportPolicy.AllowApprove = true
+	startReportWorker(t, f.store, testReportReviewer{vision: true})
+	audit := f.waitForReportAudit(organizer, initial.ReportID, "DONE")
+	if audit.Latest.Decision.Outcome != "APPROVED" || !audit.Latest.Vision || len(audit.Latest.Photos) != 1 || audit.Latest.Photos[0].AttachmentID != attachment.ID {
+		t.Fatalf("unexpected worker outcome: %+v", audit)
+	}
+	startReportWorker(t, f.store, testReportReviewer{vision: true})
+	f.call(organizer, "POST", fmt.Sprintf("/participations/%d/review", initial.ID), map[string]any{"action": "approve", "report_id": initial.ReportID}, 409, nil)
+	duplicate, _ := submit(other, file.Bytes())
+	audit = f.waitForReportAudit(organizer, duplicate.ReportID, "DONE")
+	if audit.Latest.Decision.Outcome != "MANUAL" || !audit.Latest.PhotoDuplicate {
+		t.Fatalf("duplicate not held: %+v", audit)
+	}
+	var own []core.Participation
+	f.call(resident, "GET", "/me/participations", nil, 200, &own)
+	if len(own) != 1 || own[0].AwardedPoints != 25 || own[0].Status != "REWARDED" {
+		t.Fatalf("invalid points or completion state: %+v", own)
+	}
+}
+
+func TestPhotoReportWithTextAndCorruptStorage(t *testing.T) {
+	f := newCommunityTest(t)
+	organizer, moderator, resident := f.client(2, "organizer"), f.client(3, "moderator"), f.client(1, "resident")
+	settings := &reportverify.Settings{Enabled: true, Mode: "automatic", Criteria: []reportverify.Criterion{
+		{Kind: "exact_text", Text: "Назван цвет", Value: "чёрный"},
+		{Kind: "visual", Text: "Виден мешок"},
+	}}
+	taskPath, task := f.createReportTask(organizer, moderator, settings, core.Step{ID: "report", Type: "report", PhotoRequired: true})
+	if !task.Steps[0].PhotoRequired || task.ReportVerification.Criteria[1].Kind != "visual" {
+		t.Fatalf("configuration was not persisted: %+v", task)
+	}
+	var p core.Participation
+	f.call(resident, "POST", taskPath+"/participations", nil, 200, &p)
+	path := fmt.Sprintf("/participations/%d", p.ID)
+	f.call(resident, "POST", path+"/report", map[string]string{"text": "Чёрный мешок"}, 400, nil)
+	var imageBytes bytes.Buffer
+	if err := png.Encode(&imageBytes, image.NewRGBA(image.Rect(0, 0, 32, 32))); err != nil {
+		t.Fatal(err)
+	}
+	var attachment core.Attachment
+	f.upload(resident, path+"/attachments", nil, "file", [][]byte{imageBytes.Bytes()}, 200, &attachment)
+	f.call(resident, "POST", path+"/report", map[string]any{"text": "Чёрный мешок", "attachment_ids": []int64{attachment.ID}}, 200, &p)
+	var key string
+	if err := f.store.DB.QueryRowContext(t.Context(), "SELECT storage_key FROM attachments WHERE id=?", attachment.ID).Scan(&key); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(f.store.UploadDir, key), []byte("damaged fixture"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	f.store.ReportPolicy.AllowApprove = true
+	startReportWorker(t, f.store, testReportReviewer{vision: true})
+	audit := f.waitForReportAudit(organizer, p.ReportID, "DONE")
+	if audit.Latest.Decision.Outcome != "MANUAL" || audit.Latest.AttachmentsValid || audit.Latest.Vision {
+		t.Fatalf("damaged file reached visual approval: %+v", audit.Latest)
 	}
 }

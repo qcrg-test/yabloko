@@ -52,7 +52,7 @@ func TestLiveAgentDecisions(t *testing.T) {
 	if _, err := store.SetReviewConfig(ctx, mod, config); err != nil {
 		t.Fatal(err)
 	}
-	reviewer, err := agent.New(ctx, url, "qwen3:0.6b", os.Getenv("LLM_API_KEY"))
+	reviewer, err := agent.New(ctx, url, "qwen3.5:0.8b", os.Getenv("LLM_API_KEY"))
 	if err != nil {
 		t.Fatal(err)
 	}
