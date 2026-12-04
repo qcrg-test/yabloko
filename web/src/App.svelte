@@ -25,6 +25,7 @@
   import Contribution, { formatDuration, type Stats } from './Contribution.svelte';
   import ImpactFeed, { type Feed, type ImpactPost, type ImpactReaction } from './ImpactFeed.svelte';
   import CompletionBadges from './CompletionBadges.svelte';
+  import { taskVerificationTone, verificationTone } from './verificationTone';
   import ReportVerification, { reportVerificationLabel, type ReportAudit } from './ReportVerification.svelte';
   import ReportVerificationSettings, { defaultReportSettings, type ReportSettings } from './ReportVerificationSettings.svelte';
   import ImpactComposer from './ImpactComposer.svelte';
@@ -1064,7 +1065,7 @@
 
 {#snippet taskStatus(task: Task)}
   {#if task.status === 'COMPLETED'}<CompletionBadges published={task.impact_published} />
-  {:else}<span class="badge">{verificationStatus(task)}</span>{/if}
+  {:else}<span class="badge {taskVerificationTone(task.status, task.review_status)}">{verificationStatus(task)}</span>{/if}
 {/snippet}
 
 {#snippet taskWorkAndSeats(task: Task)}
@@ -1079,7 +1080,7 @@
 {#snippet reportPills(item: ReportCard | Participation)}
   {@const status = reportStatus(item)}
   <div class="report-pills">
-    <span class="badge {status === 'PENDING_REVIEW' ? 'warning' : status === 'REWARDED' ? 'success' : status === 'REJECTED' ? 'danger' : ''}">
+    <span class="badge {verificationTone(status)}">
       {item.automatic_decision && !['EXCLUDED', 'WITHDRAWN'].includes(status)
         ? reportVerificationLabel('DONE', item.report_verification_outcome) : status === 'REWARDED' ? 'Подтверждён' : labels[status] ?? status}
     </span>
@@ -1094,7 +1095,7 @@
       <ul>
         {#each item.review_history as entry (entry.id)}
           <li>
-            <strong>{entry.action === 'APPROVED' ? 'Принято' : entry.action === 'REJECTED' ? 'Отклонено' : 'Запрошено исправление'}{entry.automatic ? ' автоматически' : ''}</strong>
+            <strong class="badge {verificationTone(entry.action)}">{entry.action === 'APPROVED' ? 'Принято' : entry.action === 'REJECTED' ? 'Отклонено' : 'Запрошено исправление'}{entry.automatic ? ' автоматически' : ''}</strong>
             <small class="subtle">{dateFormat.format(entry.created_at * 1000)}</small>
             {#if entry.comment}<p>{entry.comment}</p>{/if}
             {#if entry.automatic && entry.report_id && entry.report_id !== item.report_id}

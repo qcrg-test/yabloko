@@ -20,6 +20,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import AgentReviewCard from './AgentReviewCard.svelte';
+  import { taskVerificationTone, verificationTone } from './verificationTone';
   let { run, stateLabel, actions }: { run: ReviewRun; stateLabel: string; actions?: Snippet } = $props();
 
   const fields: Record<string, string> = {
@@ -34,7 +35,7 @@
     APPROVE: 'Согласовать', REJECT: 'Отклонить', REVIEW: 'Проверить вручную',
     COMPLETE: 'Вывод подтверждён инструментом', INCOMPLETE: 'Вывод не подтверждён',
     PUBLISHED: 'Опубликовано', CHANGES_REQUESTED: 'На доработку', REJECTED: 'Отклонено', HUMAN_REVIEW: 'Ручная проверка',
-    PASS: 'Пройдено', FAIL: 'Нарушение', SKIPPED: 'Не выполнялось',
+    PASS: 'Пройдено', FAIL: 'Нарушение', SKIPPED: 'Не выполнялось', CANCEL: 'Отменено',
     AGENT: 'Рекомендации агентов · L2', SEMANTIC: 'Доверенный аналог · L1', RULE: 'Проверка политики · L0', HUMAN: 'Модератор',
   };
   const current = $derived(run.history.find((entry) => entry.version_id === run.version_id));
@@ -48,10 +49,10 @@
 </script>
 
 <div class="review-stack" aria-label="Результаты проверки заявки">
-  <section class="review-block decision" aria-label="Итог Decision Engine">
+  <section class="review-block decision verification-result" data-tone={taskVerificationTone(run.task_status, run.status)} aria-label="Итог Decision Engine">
     <div class="card-top">
       <div><p class="eyebrow">Детерминированный Decision Engine</p><h3>{stateLabel}</h3></div>
-      <span class="badge {readyForHuman ? 'warning' : 'info'}">{labels[decisionSource ?? run.status] ?? decisionSource ?? run.status}</span>
+      <span class="badge">{labels[decisionSource ?? run.status] ?? decisionSource ?? run.status}</span>
     </div>
     {#if readyForHuman}
       <p class="inset"><strong>Почему нужен модератор.</strong>
@@ -86,7 +87,7 @@
       <ul class="trace-list">
         {#each run.rules as rule (rule.id)}
           <li><div><code>{rule.id}</code><p>{rule.detail}</p></div>
-            <span class="badge {rule.status === 'PASS' ? 'success' : rule.status === 'FAIL' ? 'danger' : ''}">{labels[rule.status] ?? rule.status}</span></li>
+            <span class="badge {verificationTone(rule.status)}">{labels[rule.status] ?? rule.status}</span></li>
         {/each}
       </ul>
     {:else if historicalRule}
@@ -101,19 +102,19 @@
     <h3>L1 · Семантический поиск</h3>
     {#if run.semantic}
       <p class="subtle">{run.semantic.model} · Порог {run.semantic.threshold.toFixed(3)} · Настройки версии {run.semantic.settings_version}</p>
-      {#if run.semantic.status === 'UNAVAILABLE'}<p>Поиск недоступен.</p>{/if}
+      {#if run.semantic.status === 'UNAVAILABLE'}<p><span class="badge {verificationTone(run.semantic.status)}">Поиск недоступен</span></p>{/if}
       <ul class="trace-list">
         {#each run.semantic.matches as match (match.version_id)}
           <li>
             <div>
               <strong>{match.title}</strong> <span class="subtle">#{match.version_id}</span>
               {#if match.work_types?.length}<p class="subtle">{match.work_types.join(' · ')}</p>{/if}
-              <p>{match.eligible ? 'Условия совместимы' : 'Условия несовместимы'}
+              <p><span class="badge {verificationTone(match.eligible ? 'PASS' : 'REVIEW')}">{match.eligible ? 'Условия совместимы' : 'Условия несовместимы'}</span>
                 {#if match.changed_fields.length} · Отличия: {match.changed_fields.map((field) => fields[field] ?? field).join(', ')}{/if}
               </p>
               {#if match.version_id === run.semantic.selected_version_id}<span class="badge success">Доверенный образец для публикации</span>{/if}
             </div>
-            <span class="badge {match.score >= run.semantic.threshold ? 'info' : 'warning'}">Cosine {match.score.toFixed(3)}</span>
+            <span class="badge">Cosine {match.score.toFixed(3)}</span>
           </li>
         {:else}
           {#if run.semantic.status === 'SEARCHED'}<li>Доверенные образцы отсутствуют.</li>{/if}
@@ -139,8 +140,8 @@
             {#if specialist.evidence_id}<dt>Доказательство</dt><dd><code>{specialist.evidence_id}</code></dd>{/if}
           {/snippet}
           <AgentReviewCard name={specialist.name === 'policy' ? 'Policy Agent' : 'Risk Agent'}
-            result={labels[specialist.verdict ?? specialist.status] ?? 'Заключение не получено'}
-            complete={specialist.status === 'COMPLETE'} score={specialist.score} scoreLabel="Сила доказательств"
+            result={labels[(specialist.status === 'COMPLETE' ? specialist.verdict : undefined) ?? specialist.status] ?? 'Заключение не получено'}
+            outcome={specialist.status === 'COMPLETE' ? specialist.verdict : specialist.status} score={specialist.score} scoreLabel="Сила доказательств"
             duration={specialist.duration_ms} summary={specialist.summary}
             facts={specialist.rule_id || specialist.evidence_id ? agentFacts : undefined}
             calls={specialist.events.map((event) => ({ tool: event.tool, evidence: event.evidence_id }))} />
@@ -158,7 +159,7 @@
     <ul class="trace-list">
       {#each run.history as entry (entry.id)}
         <li><div>
-          <strong>{labels[entry.outcome] ?? entry.outcome}</strong>
+          <strong class="badge {verificationTone(entry.outcome)}">{labels[entry.outcome] ?? entry.outcome}</strong>
           <p class="subtle">{timeFormat.format(entry.created_at * 1000)} · Редакция {entry.revision} · {labels[entry.source] ?? entry.source}{entry.actor ? ' · ' + entry.actor : ''}</p>
           {#if entry.reason}<p>{entry.reason}</p>{/if}
           {#if entry.policy_version || entry.settings_version || entry.rule_id || entry.threshold !== undefined}
@@ -181,7 +182,6 @@
   .review-stack { display: grid; gap: 12px; }
   .review-block { background: var(--panel); border: 1px solid var(--line); border-radius: var(--card-radius); padding: 16px; }
   .review-block + .review-block { margin: 0; }
-  .decision { background: var(--info-bg); border-color: #b6d9eb; }
   .decision .inset { background: var(--panel); }
   .eyebrow { color: var(--muted); font-size: .79rem; margin: 0 0 4px; }
   .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: .86rem; }

@@ -37,6 +37,7 @@
 
 <script lang="ts">
   import AgentReviewCard from './AgentReviewCard.svelte';
+  import { verificationTone } from './verificationTone';
 
   let { reportID, status, load, expanded = false, recommendation, outcome, settings }: {
     reportID: number; status?: string; load: (id: number, signal: AbortSignal) => Promise<ReportAudit>;
@@ -133,8 +134,11 @@
                 <strong>{photoStatus[photo.analysis_status] ?? 'Анализ недоступен'}</strong>
                 {#if photo.duration_ms !== undefined} · {photo.duration_ms} мс{/if}
                 {#if photo.recommendation && recommendations[photo.recommendation] || photo.score != null}
-                  <p>{photo.recommendation ? recommendations[photo.recommendation] : ''}
-                    {#if photo.score != null}{photo.recommendation && recommendations[photo.recommendation] ? ' · ' : ''}Оценка {ratio.format(photo.score)}{/if}
+                  <p>
+                    {#if photo.recommendation && recommendations[photo.recommendation]}
+                      <span class="badge {verificationTone(photo.recommendation)}">{recommendations[photo.recommendation]}</span>
+                    {/if}
+                    {#if photo.score != null}Оценка {ratio.format(photo.score)}{/if}
                   </p>
                 {/if}
                 {#if photo.observed_content}<p>{photo.observed_content}</p>{/if}
@@ -149,7 +153,7 @@
         {/snippet}
         <AgentReviewCard name={names[agent.agent] ?? 'Агент проверки'}
           result={agent.status === 'COMPLETE' ? recommendations[agent.recommendation ?? ''] ?? 'Заключение не получено' : 'Вывод не подтверждён'}
-          complete={agent.status === 'COMPLETE'} score={agent.score} duration={agent.duration_ms} summary={agent.summary}
+          outcome={agent.status === 'COMPLETE' ? agent.recommendation : agent.status} score={agent.score} duration={agent.duration_ms} summary={agent.summary}
           details={details ? agentDetails : undefined} title={photos.length ? 'Анализ фотографий и доказательств' : undefined}
           calls={agent.calls?.map((call) => ({ tool: toolNames[call.tool] ?? 'Вызов инструмента', evidence: citeEvidence(call.evidence) }))} />
       {/each}
@@ -171,7 +175,10 @@
       {#if trace.checks?.length}
         <ul>
           {#each trace.checks as check (check.criterion)}
-            <li>{criterionNames(config, [check.criterion])} · {checks[check.state] ?? 'Результат недоступен'}{check.evidence ? ` · ${citeEvidence(check.evidence)}` : ''}</li>
+            <li>{criterionNames(config, [check.criterion])}
+              <span class="badge {verificationTone(check.state)}">{checks[check.state] ?? 'Результат недоступен'}</span>
+              {check.evidence ? ` · ${citeEvidence(check.evidence)}` : ''}
+            </li>
           {/each}
         </ul>
       {:else if config?.criteria.length}
@@ -183,7 +190,7 @@
 
 {#snippet content()}
   {#if !status || settingUp}
-    <p role="status">{reportVerificationLabel(status, outcome) || 'Автопроверка этого отчёта не запускалась'}</p>
+    <p role="status"><span class="badge {verificationTone(status)}">{reportVerificationLabel(status, outcome) || 'Автопроверка этого отчёта не запускалась'}</span></p>
     {#if settings?.criteria.length}
       <details>
         <summary>Критерии проверки</summary>
@@ -193,7 +200,7 @@
   {:else}
     <div class="verification-stack">
       {#if effectiveStatus === 'DONE' && decision}
-        <div class="inset">
+        <div class="inset verification-result" data-tone={verificationTone(decision)}>
           <h3>Решение системы: {reportVerificationLabel('DONE', decision)}</h3>
           {#if specificReason}<p>{specificReason}</p>{/if}
           {#if duplicate}
@@ -204,7 +211,7 @@
           {#if aggregate && !matchesDecision}<p><strong>Рекомендация агентов:</strong> {aggregate}</p>{/if}
         </div>
       {:else if effectiveStatus === 'FAILED' || effectiveStatus === 'CANCELLED'}
-        <div class="inset">
+        <div class="inset verification-result" data-tone={verificationTone(effectiveStatus)}>
           <h3>{reportVerificationLabel(effectiveStatus)}</h3>
           {#if specificReason}<p>{specificReason}</p>{/if}
         </div>

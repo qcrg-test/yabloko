@@ -110,6 +110,15 @@ main article, .panel { min-width: 0; }
 .badge.warning { background: var(--warning-bg); color: var(--warning-ink); }
 .badge.info { background: var(--info-bg); color: var(--info-ink); }
 .badge.danger { background: var(--danger-bg); color: var(--danger-ink); }
+.verification-result[data-tone] {
+  background: var(--verification-bg, var(--panel));
+  border-inline-start: 4px solid var(--verification-ink, var(--line));
+}
+.verification-result[data-tone] h3 { color: var(--verification-ink, var(--ink)); }
+.verification-result[data-tone="success"] { --verification-bg: var(--success-bg); --verification-ink: var(--success-ink); }
+.verification-result[data-tone="danger"] { --verification-bg: var(--danger-bg); --verification-ink: var(--danger-ink); }
+.verification-result[data-tone="warning"] { --verification-bg: var(--warning-bg); --verification-ink: var(--warning-ink); }
+.verification-result[data-tone="info"] { --verification-bg: var(--info-bg); --verification-ink: var(--info-ink); }
 .points { color: var(--primary); font-weight: 750; white-space: nowrap; }
 .metadata { display: flex; align-items: center; gap: 6px; font-size: .875rem; }
 .metadata svg { flex: none; }

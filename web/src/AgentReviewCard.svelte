@@ -1,9 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
+  import { verificationTone } from './verificationTone';
 
-  let { name, result, complete, score, scoreLabel = 'Оценка', duration, summary, title, facts, details, calls = [] }: {
-    name: string; result: string; complete: boolean; score?: number | null; scoreLabel?: string;
+  let { name, result, outcome, score, scoreLabel = 'Оценка', duration, summary, title, facts, details, calls = [] }: {
+    name: string; result: string; outcome?: string; score?: number | null; scoreLabel?: string;
     duration?: number; summary?: string; title?: string; facts?: Snippet; details?: Snippet;
     calls?: { tool: string; evidence: string }[];
   } = $props();
@@ -14,7 +15,7 @@
 
 <section class="agent inset">
   <h4><Icon name="sparkles" size={16} />{name}</h4>
-  <span class="badge {complete ? 'info' : 'warning'}">{result}</span>
+  <span class="badge {verificationTone(outcome)}">{result}</span>
   {#if score != null || duration !== undefined || facts}
     <dl class="facts">
       {#if score != null}<dt>{scoreLabel}</dt><dd>{scoreFormat.format(score)}</dd>{/if}
