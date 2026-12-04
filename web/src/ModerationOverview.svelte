@@ -12,6 +12,9 @@
   } = $props();
   const dayFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const sourceNames: Record<string, string> = { RULE: 'Правила · L0', SEMANTIC: 'Аналоги · L1', AGENT: 'Агенты · L2', HUMAN: 'Модератор' };
+  const sourceOrder: Readonly<Record<string, number>> = { HUMAN: 1, RULE: 2, SEMANTIC: 3, AGENT: 4 };
+  const orderedSources = $derived([...(stats.sources ?? [])].sort((a, b) =>
+    (sourceOrder[a.source] ?? 0) - (sourceOrder[b.source] ?? 0)));
   const max = $derived(Math.max(1, ...stats.days.flatMap((day) => [day.automatic, day.human])));
 </script>
 
@@ -46,10 +49,10 @@
   </ul>
 </section>
 
-{#if stats.sources?.length}
+{#if orderedSources.length}
   <section class="panel source-counts">
     <h2>Распределение по контурам</h2>
-    <dl>{#each stats.sources as item (item.source)}
+    <dl>{#each orderedSources as item (item.source)}
       <div><dt>{sourceNames[item.source] ?? item.source}</dt><dd>{item.count}</dd></div>
     {/each}</dl>
   </section>
