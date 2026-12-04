@@ -46,9 +46,9 @@
       return { label: 'Срок выполнения истёк' };
     }
     if (participation) {
-      const label = participation === 'CHANGES_REQUESTED' ? 'Исправить отчёт' : 'Продолжить выполнение';
-      return now < task.starts_at ? { label, note: 'Подтверждение откроется к началу мероприятия.' }
-        : { label, action: continueTask };
+      const note = now < task.starts_at ? 'Подтверждение откроется к началу мероприятия.' : undefined;
+      if (participation !== 'CHANGES_REQUESTED') return { note };
+      return { label: 'Исправить отчёт', note, action: note ? undefined : continueTask };
     }
     if (!supported) return { label: 'Запись недоступна' };
     if (task.free === 0) return { label: 'Все места заняты' };
@@ -66,6 +66,8 @@
       <dt>Вознаграждение</dt><dd class="points"><Icon name="gift" size={19} />{task.points} баллов</dd>
     </div>
   </dl>
-  <button class="primary" type="button" onclick={state.action} disabled={!state.action || busy}>{state.label}</button>
+  {#if state.label}
+    <button class="primary" type="button" onclick={state.action} disabled={!state.action || busy}>{state.label}</button>
+  {/if}
   {#if state.note}<p class="subtle">{state.note}</p>{/if}
 </aside>
