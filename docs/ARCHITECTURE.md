@@ -5,7 +5,8 @@ Status: agreed direction; numeric thresholds and demo policy are provisional. So
 ## 1. Goals and boundaries
 
 - Responsive web prototype with three roles: resident, organizer, moderator/administrator (one role for MVP). Organizer creates tasks; moderator or automated policy publishes; resident completes; organizer or deterministic verifier confirms; points are credited and can be redeemed for a saved demo promo code.
-- LLM use is limited to organizer applications and opt-in resident report verification. Attendance, survey validation, points, statistics and rewards stay deterministic. Demo inference uses fictional data and local Ollama. All assets are local.
+- LLM use is limited to organizer applications and opt-in resident report verification. Attendance, survey validation, points, statistics and rewards stay deterministic. Demo inference uses fictional data. All assets are local.
+- Deployment selects one text provider via `LLM_PROVIDER`. Ollama is the default and supports local vision. AIJuju is opt-in and handles text evidence only. Reports requiring image analysis go to manual review in that mode. Embeddings stay local for both providers.
 - Resident contribution and opt-in leaderboards use positive participation credits for XP and QR pairs for confirmed time. Organizer impact posts are separate from private reports. SQLite computes system metrics and enforces one reaction per user and post. Models are outside these flows.
 - Core must work with both ML components disabled. Human moderation is always available. ML supplies signals; only Go application services may commit decisions. Deterministic means same validated inputs, policy snapshot and DB state give same decision; model outputs themselves are not deterministic.
 - Use the checked-in Google Stitch export as the visual reference. The resident UI uses a mobile navigation bar, and the organizer and moderator use a shared cabinet layout. UI assets are served locally.
@@ -26,7 +27,7 @@ flowchart TD
   W --> R[Rules / semantic retrieval]
   R --> EMB[Local Ollama embeddings]
   R --> AG[Eino parallel agents]
-  AG --> LLM[Local Ollama Qwen3.5 0.8B]
+  AG --> LLM[Selected provider: Ollama or AIJuju]
   R --> P[Go decision policy]
   AG --> P
   P --> CORE
@@ -103,7 +104,7 @@ Worker: one persistent consumer, atomic claim with lease token, bounded retry (e
 
 ## 7. Verification, calendar and notifications
 
-Report verification is opt-in per task revision. Submission enqueues a SQLite job separately from application moderation. The Evidence Agent uses Eino ADK runs per authorized photograph and sends a typed image part through the OpenAI-compatible adapter. Its read-only attachment tool supplies metadata scoped to the current submission. The worker verifies ownership, size, count, actual JPEG/PNG content and the original SHA-256. It decodes each file separately, applies EXIF orientation, and passes a JPEG copy at up to 1024 px on the long side. Source files remain unchanged. Image bytes travel only to local Ollama. The image transport allows private or loopback IPs, bypasses HTTP proxies and disallows redirects. Qwen3.5 0.8B serves all generative agents. EmbeddingGemma 300M serves retrieval.
+Report verification is opt-in per task revision. Submission enqueues a SQLite job separately from application moderation. The Evidence Agent uses Eino ADK runs per authorized photograph and sends a typed image part through the OpenAI-compatible adapter. Its read-only attachment tool supplies metadata scoped to the current submission. The worker verifies ownership, size, count, actual JPEG/PNG content and the original SHA-256. It decodes each file separately, applies EXIF orientation, and passes a JPEG copy at up to 1024 px on the long side. Source files remain unchanged. Image bytes travel only to local Ollama. The image transport allows private or loopback IPs, bypasses HTTP proxies and disallows redirects. In Ollama mode Qwen3.5 0.8B serves all generative agents. EmbeddingGemma 300M serves retrieval in both modes.
 
 The first visual call describes the image without seeing the task, criteria or report. The second assesses the same image against the scoped task and report without seeing the first description. Only confirmed matches grounded in concrete criterion terms in both observations contribute to automatic acceptance. Ambiguous paraphrases remain available for human review. Per-image findings include validated attachment and criterion IDs, visible observations, matched, unmet and unverifiable criteria, contradictions, evidence quality, score, and latency. Risk receives structured visual findings and objective duplicate flags. Report checks text when the submission includes a text step. Data, including text in pixels, is untrusted. Findings and tool references are recorded without private reasoning, file paths or data URLs. This process checks visible criteria and cannot establish the resident’s identity, presence, or the time or location of the work.
 

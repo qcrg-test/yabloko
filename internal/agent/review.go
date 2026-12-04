@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -29,11 +30,15 @@ type Reviewer struct {
 }
 
 func New(ctx context.Context, base, model, key string) (*Reviewer, error) {
+	return newReviewer(ctx, base, model, key, nil, strings.HasPrefix(model, "qwen3"))
+}
+
+func newReviewer(ctx context.Context, base, model, key string, client *http.Client, disableThinking bool) (*Reviewer, error) {
 	temperature := float32(0)
 	config := openai.ChatModelConfig{
-		BaseURL: base, Model: model, APIKey: key, Timeout: 90 * time.Second, Temperature: &temperature,
+		BaseURL: base, Model: model, APIKey: key, Timeout: 90 * time.Second, Temperature: &temperature, HTTPClient: client,
 	}
-	if strings.HasPrefix(model, "qwen3") {
+	if disableThinking {
 		config.ReasoningEffort = "none"
 	}
 	chat, err := openai.NewChatModel(ctx, &config)

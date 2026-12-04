@@ -18,12 +18,25 @@ docker compose --profile models up --build -d app
 На текущем стенде используйте [прямой адрес машины](http://192.168.122.119:8080). Контейнер приложения слушает `0.0.0.0:8080`. Для пересборки с локальным Ollama и сохранением текущих данных используйте тот же проект Compose.
 
 ```sh
-LLM_BASE_URL=http://host.docker.internal:11434/v1 \
-OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+LLM_PROVIDER=ollama LLM_BASE_URL=http://host.docker.internal:11435/v1 \
+OLLAMA_BASE_URL=http://host.docker.internal:11435 \
 docker compose -p yabloko-demo up -d --build --wait
 ```
 
 Для уже запущенного локального Ollama задайте `LLM_BASE_URL` с адресом его `/v1`, доступным из контейнера. `LLM_MODEL` по умолчанию имеет значение `qwen3.5:0.8b`. Задайте также `OLLAMA_BASE_URL` с адресом Ollama без `/v1` для локального EmbeddingGemma. Для полностью ручной модерации запустите `LLM_ENABLED=false EMBEDDING_ENABLED=false docker compose -p yabloko-demo up -d app`. Сбой модели также переводит заявку на ручную проверку.
+
+### Выбор провайдера
+
+`LLM_PROVIDER=ollama` используется по умолчанию. `LLM_PROVIDER=aijuju` переключает модерацию заявок и текстовых отчётов на AIJuju с моделью `qwen3.8-flash`. Модель можно выбрать через `AIJUJU_MODEL`. В этом режиме текст и необходимые для решения данные заявки или отчёта передаются в AIJuju. Фотографии остаются в локальном хранилище, а отчёты, требующие визуальной проверки, направляются организатору. EmbeddingGemma продолжает работать через локальный Ollama.
+
+Задайте `AIJUJU_API_KEY` в окружении или в локальном файле `.env.aijuju` с правами `0600`. Запуск AIJuju на текущем стенде с тем же томом:
+
+```sh
+LLM_PROVIDER=aijuju OLLAMA_BASE_URL=http://host.docker.internal:11435 \
+docker compose --env-file .env.aijuju -p yabloko-demo up -d --wait app
+```
+
+Для возврата к Ollama повторите команду запуска с `LLM_PROVIDER=ollama` из предыдущего раздела.
 
 Локальный запуск без Compose:
 

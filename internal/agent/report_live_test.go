@@ -7,7 +7,15 @@ import (
 	"github.com/qcrg-test/yabloko/internal/reportverify"
 )
 
-func TestLiveReportWorkflow(t *testing.T) {
+func liveTextReviewer(t *testing.T) *Reviewer {
+	t.Helper()
+	if model := os.Getenv("AIJUJU_LIVE_MODEL"); model != "" {
+		reviewer, err := NewAIJuju(t.Context(), model, os.Getenv("AIJUJU_API_KEY"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return reviewer
+	}
 	base, model := os.Getenv("LLM_BASE_URL"), os.Getenv("LLM_MODEL")
 	if base == "" || model == "" {
 		t.Skip("set LLM_BASE_URL and LLM_MODEL for live report verification")
@@ -16,6 +24,11 @@ func TestLiveReportWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return reviewer
+}
+
+func TestLiveReportWorkflow(t *testing.T) {
+	reviewer := liveTextReviewer(t)
 	snapshot := reportverify.Snapshot{
 		ReportID: 117, Step: "report", AttachmentsValid: true,
 		Requirements: map[string]string{"title": "Уборка в вымышленном сквере", "description": "Укажите цвет мешка с собранным мусором."},
@@ -48,14 +61,7 @@ func TestLiveReportWorkflow(t *testing.T) {
 }
 
 func TestLiveReportPhotoMetadata(t *testing.T) {
-	base, model := os.Getenv("LLM_BASE_URL"), os.Getenv("LLM_MODEL")
-	if base == "" || model == "" {
-		t.Skip("set LLM_BASE_URL and LLM_MODEL for live report verification")
-	}
-	reviewer, err := New(t.Context(), base, model, os.Getenv("LLM_API_KEY"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	reviewer := liveTextReviewer(t)
 	snapshot := reportverify.Snapshot{
 		ReportID: 118, Step: "photo", RequiresVisual: true, AttachmentsValid: true,
 		Requirements: map[string]string{"title": "Уборка в вымышленном сквере"},

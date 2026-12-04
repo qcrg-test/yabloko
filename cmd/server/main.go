@@ -38,6 +38,10 @@ func env(key, fallback string) string {
 func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	configured, err := configureReviewer(ctx)
+	if err != nil {
+		return err
+	}
 	db, err := storage.Open(ctx, env("DATABASE_PATH", "yabloko.db"))
 	if err != nil {
 		return err
@@ -99,24 +103,9 @@ func run() error {
 	var reviewer moderation.Reviewer
 	var reportReviewer reportverify.Reviewer
 	var embedder *semantic.Ollama
-	if os.Getenv("LLM_ENABLED") == "true" {
-		base := env("LLM_BASE_URL", "http://127.0.0.1:11434/v1")
-		model := env("LLM_MODEL", "qwen3.5:0.8b")
-		configured, err := agent.New(ctx, base, model, os.Getenv("LLM_API_KEY"))
-		if err != nil {
-			slog.Warn("local moderation unavailable", "error", err)
-		} else {
-			reviewer = configured
-			vision := env("REPORT_VISION", "auto")
-			ollama := strings.TrimRight(env("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), "/")
-			if vision != "false" && strings.TrimSuffix(strings.TrimRight(base, "/"), "/v1") == ollama {
-				if err := configured.EnableLocalReportVision(ctx, base, os.Getenv("LLM_API_KEY")); err != nil {
-					slog.Warn("local report images unavailable", "error", err)
-				}
-			}
-			reportReviewer = configured
-			slog.Info("report verification configured", "model", model, "vision", configured.SupportsReportImages())
-		}
+	if configured != nil {
+		reviewer = configured
+		reportReviewer = configured
 	}
 	if os.Getenv("EMBEDDING_ENABLED") == "true" {
 		embedder = &semantic.Ollama{BaseURL: env("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), Model: env("EMBEDDING_MODEL", "embeddinggemma:300m")}
@@ -152,5 +141,40 @@ func run() error {
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		return server.Shutdown(shutdown)
+	}
+}
+
+func configureReviewer(ctx context.Context) (*agent.Reviewer, error) {
+	if os.Getenv("LLM_ENABLED") != "true" {
+		return nil, nil
+	}
+	provider := env("LLM_PROVIDER", "ollama")
+	switch provider {
+	case "aijuju":
+		model := env("AIJUJU_MODEL", "qwen3.8-flash")
+		reviewer, err := agent.NewAIJuju(ctx, model, os.Getenv("AIJUJU_API_KEY"))
+		if err == nil {
+			slog.Info("report verification configured", "provider", provider, "model", model, "vision", false)
+		}
+		return reviewer, err
+	case "ollama":
+		base := env("LLM_BASE_URL", "http://127.0.0.1:11434/v1")
+		model := env("LLM_MODEL", "qwen3.5:0.8b")
+		key := os.Getenv("LLM_API_KEY")
+		reviewer, err := agent.New(ctx, base, model, key)
+		if err != nil {
+			slog.Warn("local moderation unavailable", "error", err)
+			return nil, nil
+		}
+		ollama := strings.TrimRight(env("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), "/")
+		if os.Getenv("REPORT_VISION") != "false" && strings.TrimSuffix(strings.TrimRight(base, "/"), "/v1") == ollama {
+			if err := reviewer.EnableLocalReportVision(ctx, base, key); err != nil {
+				slog.Warn("local report images unavailable", "error", err)
+			}
+		}
+		slog.Info("report verification configured", "provider", provider, "model", model, "vision", reviewer.SupportsReportImages())
+		return reviewer, nil
+	default:
+		return nil, errors.New("LLM_PROVIDER must be ollama or aijuju")
 	}
 }
