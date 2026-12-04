@@ -68,6 +68,9 @@ func run() error {
 		ReportPolicy: reportverify.Policy{AllowApprove: env("REPORT_AUTO_APPROVE", "true") == "true",
 			AllowReject: os.Getenv("REPORT_AUTO_REJECT") == "true"}}
 	if demo {
+		if err := store.SeedDemoReportTasks(ctx); err != nil {
+			return err
+		}
 		photo, err := web.DemoImpactPhoto("park")
 		if err == nil {
 			defer photo.Close()
