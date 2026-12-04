@@ -38,7 +38,7 @@
 </section>
 
 <style>
-  .agent { min-width: 0; overflow-wrap: anywhere; }
+  .agent { align-self: start; margin: 0; min-width: 0; overflow-wrap: anywhere; }
   h4 { display: flex; align-items: center; gap: .45rem; }
   .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: .86rem; }
   .facts :global(dt) { color: var(--muted); }
