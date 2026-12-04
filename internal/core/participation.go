@@ -29,6 +29,8 @@ type Participation struct {
 	VerificationStatus  string           `json:"report_verification_status,omitempty"`
 	VerificationOutcome string           `json:"report_verification_outcome,omitempty"`
 	VerificationReason  string           `json:"report_verification_reason,omitempty"`
+	AgentRecommendation string           `json:"agent_recommendation,omitempty"`
+	AutomaticDecision   bool             `json:"automatic_decision,omitempty"`
 	ReviewResult        string           `json:"review_result,omitempty"`
 	AwardedPoints       int64            `json:"awarded_points,omitempty"`
 	CompletedSteps      []string         `json:"completed_steps"`
@@ -61,14 +63,16 @@ const participationQuery = `SELECT p.id,p.task_id,p.version_id,p.resident_id,COA
 		  FROM report_events e WHERE e.participation_id=p.id AND e.action<>'SUBMITTED' ORDER BY e.id DESC)),
 	COALESCE((SELECT delta FROM point_transactions WHERE participation_id=p.id),0),
 	COALESCE(j.status,''),COALESCE(json_extract(j.result_json,'$.decision.outcome'),''),
-	COALESCE(json_extract(j.result_json,'$.decision.reason'),'')
+	COALESCE(json_extract(j.result_json,'$.decision.reason'),''),
+	` + reportRecommendationSQL + `,
+	j.decision_event_id IS NOT NULL
 	FROM participations p JOIN tasks t ON t.id=p.task_id LEFT JOIN participation_exits x ON x.participation_id=p.id
 	LEFT JOIN report_verification_jobs j ON j.report_id=(SELECT MAX(id) FROM report_events WHERE participation_id=p.id AND action='SUBMITTED')`
 
 func scanParticipation(row scanner) (Participation, error) {
 	var p Participation
 	var steps, attachments, history string
-	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase, &p.ResidentName, &p.TaskTitle, &p.ReportAt, &p.ReportID, &history, &p.AwardedPoints, &p.VerificationStatus, &p.VerificationOutcome, &p.VerificationReason)
+	err := row.Scan(&p.ID, &p.TaskID, &p.VersionID, &p.ResidentID, &p.Status, &p.Report, &p.ReviewReason, &steps, &attachments, &p.AttendancePhase, &p.ResidentName, &p.TaskTitle, &p.ReportAt, &p.ReportID, &history, &p.AwardedPoints, &p.VerificationStatus, &p.VerificationOutcome, &p.VerificationReason, &p.AgentRecommendation, &p.AutomaticDecision)
 	if err != nil {
 		return p, missing(err)
 	}

@@ -54,9 +54,16 @@
   };
   type Participation = { id: number; resident_id: number; task_id: number; status: string; report?: string; review_reason?: string; review_result?: string; awarded_points?: number; resident_name?: string; task_title?: string; report_at?: number;
     report_verification_status?: string; report_verification_outcome?: string; report_verification_reason?: string;
+    agent_recommendation?: string; automatic_decision?: boolean;
     completed_steps: string[]; attachment_ids: number[]; report_id?: number;
     review_history?: { id: number; action: string; comment?: string; created_at: number; automatic?: boolean; report_id?: number }[] };
   type OrganizerDetail = { task: Task; confirmed_participants: number; history: { revision: number; outcome: string; reason?: string; created_at: number }[] };
+  type ReportCard = Pick<Participation, 'task_id' | 'task_title' | 'resident_name' | 'status' | 'review_result' | 'report_at' |
+    'report_verification_status' | 'report_verification_outcome' | 'agent_recommendation' | 'automatic_decision'> & { report_id: number; preview?: string };
+  type OrganizerReport = Participation & {
+    task_status: string; conditions: string; step?: Step; settings?: ReportSettings;
+    survey_answers?: { question: string; answer: string }[];
+  };
   type Settings = { semantic_auto_enabled: boolean; semantic_approve_threshold: number;
     semantic_top_k: number; post_approval_audit_rate: number;
     agent_auto_approve_enabled: boolean; agent_approve_threshold: number;
@@ -95,7 +102,7 @@
   const pageTitles: Record<string, string> = {
     home: 'Город говорит спасибо', calendar: 'Календарь', profile: 'Профиль', notifications: 'Уведомления', task: 'Задание', 'organizer-task': 'Задание', 'event-results': 'Итоги мероприятия', catalog: 'Каталог заданий', participation: 'Моё участие',
     rewards: 'Магазин наград', contribution: 'Мой вклад', achievements: 'Мои достижения', leaderboard: 'Лидеры добрых дел', districts: 'Рейтинг районов', tasks: 'Мои задания', create: 'Создать задание', reports: 'Проверка отчётов',
-    queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка задания', impact: 'Город меняется',
+    queue: 'Очередь модерации заявок', settings: 'Настройки автоматизации', review: 'Проверка задания', 'report-review': 'Проверка отчёта', impact: 'Город меняется',
   };
   const pendingStatuses = ['SUBMITTED', 'VERIFYING', 'HUMAN_REVIEW'];
   const dateFormat = new Intl.DateTimeFormat('ru-RU', {
@@ -105,7 +112,7 @@
   const organizerTaskScreens = ['organizer-task', 'event-results'];
   const backTargets: Record<string, string> = {
     task: 'catalog', 'organizer-task': 'tasks', create: 'tasks', reports: 'tasks', contribution: 'home', achievements: 'contribution',
-    leaderboard: 'contribution', districts: 'leaderboard', participation: 'profile',
+    leaderboard: 'contribution', districts: 'leaderboard', participation: 'profile', 'report-review': 'reports',
   };
   const returnPositions: Record<string, { page: string; top: number }> = {};
   let taskOrigin = $state('catalog');
@@ -163,6 +170,11 @@
   let districts = $state<District[]>([]);
   let selected = $state<number>();
   let reportFilter = $state('all');
+  let reportMethod = $state('all');
+  let reportCards = $state<ReportCard[]>([]);
+  let reportDetailID = $state<number>();
+  let reportDetail = $state<OrganizerReport>();
+  let reportDetailError = $state('');
   let editing = $state<number>();
   let error = $state('');
   let busy = $state(false);
@@ -219,8 +231,28 @@
     .sort((a, b) => (b.report_at ?? 0) - (a.report_at ?? 0)).slice(0, 3));
   const taskCategories = $derived([...new Set(tasks.map((task) => task.category))]);
   const activeReviewTask = $derived(tasks.find((task) => task.id === reviewTask));
-  const visibleReports = $derived(participations.filter((item) =>
-    (!selected || item.task_id === selected) && (reportFilter === 'all' || item.status === reportFilter)));
+  const visibleReports = $derived(reportCards.filter((item) => {
+    if (selected && item.task_id !== selected) return false;
+    if (reportFilter !== 'all' && item.status !== reportFilter && reportStatus(item) !== reportFilter) return false;
+    switch (reportMethod) {
+      case 'completed': return !!item.agent_recommendation;
+      case 'none': return !item.report_verification_status || item.report_verification_status === 'CANCELLED';
+      case 'handoff': return !!item.agent_recommendation && item.report_verification_outcome === 'MANUAL';
+      case 'approved': return item.automatic_decision && item.report_verification_outcome === 'APPROVED';
+      case 'rejected': return item.automatic_decision && item.report_verification_outcome === 'REJECTED';
+      case 'running': return ['QUEUED', 'RUNNING'].includes(item.report_verification_status ?? '');
+      case 'failed': return item.report_verification_status === 'FAILED';
+      default: return true;
+    }
+  }));
+  const agentSummary: Record<string, string> = { approve: 'Рекомендуют принять', reject: 'Рекомендуют отклонить', manual_review: 'Рекомендуют ручное решение' };
+
+  function reportStatus(item: Pick<ReportCard, 'status' | 'review_result'>) {
+    if (['EXCLUDED', 'WITHDRAWN'].includes(item.status)) return item.status;
+    if (item.review_result === 'REJECTED') return 'REJECTED';
+    if (item.review_result === 'APPROVED') return 'REWARDED';
+    return item.status;
+  }
   const organizerResidents = $derived(new Set(participations.map((item) => item.resident_id)).size);
   const reviewReports = $derived(participations.filter((item) => item.status === 'PENDING_REVIEW').length);
   const pendingTasks = $derived(tasks.filter((task) => pendingStatuses.includes(task.status)));
@@ -299,7 +331,7 @@
     }
     page = next;
     nowSeconds = Math.floor(Date.now() / 1000);
-    if (!['review', 'accounts', 'task', ...organizerTaskScreens].includes(next) && taskRoute()) {
+    if (!['review', 'report-review', 'accounts', 'task', ...organizerTaskScreens].includes(next) && taskRoute()) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }
     if (next !== 'review' && next !== 'accounts') {
@@ -318,13 +350,16 @@
     const origin = returnPositions[current];
     delete returnPositions[current];
     if (current === 'create') resetTaskForm();
-    const target = origin?.page ?? backTargets[current] ?? initialPage(me?.role);
+    const target = current === 'report-review' ? 'reports' : origin?.page ?? backTargets[current] ?? initialPage(me?.role);
     if (['task', ...organizerTaskScreens].includes(target) && detailID) {
       window.history.replaceState(window.history.state, '', `#${target}/${detailID}`);
     }
     navigate(target, false);
     await tick();
-    if (page === target && origin) window.scrollTo(0, origin.top);
+    if (page === target && origin) {
+      window.scrollTo(0, origin.top);
+      if (current === 'report-review') document.getElementById(`report-card-${reportDetailID}`)?.focus({ preventScroll: true });
+    }
   }
 
   function focusEvidence() {
@@ -359,7 +394,7 @@
   }
 
   function taskRoute() {
-    const match = /^#(task|organizer-task|event-results|review)\/([1-9]\d*)$/.exec(window.location.hash);
+    const match = /^#(task|organizer-task|event-results|review|report-review)\/([1-9]\d*)$/.exec(window.location.hash);
     if (!match) return;
     const id = Number(match[2]);
     if (Number.isSafeInteger(id)) return { screen: match[1], id };
@@ -456,6 +491,38 @@
   function loadReportAudit(id: number, signal: AbortSignal) {
     return api<ReportAudit>(`/organizer/reports/${id}/verification`, 'GET', undefined, signal);
   }
+
+  async function loadReportDetail(id: number, signal?: AbortSignal) {
+    const version = refreshVersion;
+    try {
+      const report = await api<OrganizerReport>(`/organizer/reports/${id}`, 'GET', undefined, signal);
+      if (!signal?.aborted && reportDetailID === id && page === 'report-review' && version === refreshVersion) {
+        reportDetail = report;
+        reportDetailError = '';
+      }
+    } catch (problem) {
+      if (!signal?.aborted && reportDetailID === id && page === 'report-review' && version === refreshVersion) {
+        reportDetail = undefined;
+        reportDetailError = (problem as Error).message;
+      }
+    }
+  }
+
+  $effect(() => {
+    const id = reportDetailID;
+    if (page !== 'report-review' || me?.role !== 'organizer' || !id) return;
+    const controller = new AbortController();
+    let pending = false;
+    async function poll() {
+      if (pending) return;
+      pending = true;
+      try { await loadReportDetail(id!, controller.signal); }
+      finally { pending = false; }
+    }
+    void poll();
+    const timer = setInterval(() => { if (!busy) void poll(); }, 2500);
+    return () => { controller.abort(); clearInterval(timer); };
+  });
 
   function reviewReport(item: Participation, action: 'approve' | 'reject') {
     const key = item.report_id ?? item.id;
@@ -561,7 +628,9 @@
       }
     } else if (me.role === 'organizer') {
       tasks = await api('/organizer/tasks');
-      if (page === 'overview' || page === 'reports') participations = await api('/organizer/participations');
+      if (page === 'overview') participations = await api('/organizer/participations');
+      if (page === 'reports') reportCards = await api('/organizer/reports');
+      if (page === 'report-review' && reportDetailID) await loadReportDetail(reportDetailID);
       if (page === 'organizer-task' && detailID && organizerDetail?.task.id === detailID) await loadTaskDetail(page, detailID);
     } else {
       [tasks, reviewStats] = await Promise.all([api<Task[]>('/moderation/tasks'), api<ReviewStats>('/moderation/stats')]);
@@ -645,6 +714,13 @@
           openReview(route.id);
           void run(async () => {});
         }
+      } else if (route?.screen === 'report-review' && me?.role === 'organizer') {
+        if (page !== 'report-review' || reportDetailID !== route.id) {
+          reportDetailID = route.id;
+          reportDetail = undefined;
+          reportDetailError = '';
+          navigate('report-review', page === 'reports');
+        }
       } else if (route && (route.screen === 'task' && me?.role === 'resident' ||
         organizerTaskScreens.includes(route.screen) && me?.role === 'organizer')) {
         if (page !== route.screen || detailID !== route.id) openTaskDetail(route.screen, route.id);
@@ -652,7 +728,7 @@
         void returnToQueue();
       } else if (page === 'event-results') {
         void returnFromResults();
-      } else if (page === 'task' || page === 'organizer-task') {
+      } else if (page === 'task' || page === 'organizer-task' || page === 'report-review') {
         void goBack();
       }
     }
@@ -691,12 +767,12 @@
           queue ? api<ReviewStats>('/moderation/stats') : undefined,
           queue && id !== undefined && tasks.some((task) => task.id === id)
             ? api<ReviewRun>(`/moderation/tasks/${id}/runs`) : undefined,
-          screen === 'reports' ? api<Participation[]>('/organizer/participations') : undefined,
+          screen === 'reports' ? api<ReportCard[]>('/organizer/reports') : undefined,
         ]);
         if (!disposed && !busy && owner === me?.id && requestVersion === refreshVersion) {
           tasks = nextTasks;
           if (stats) reviewStats = stats;
-          if (nextReports) participations = nextReports;
+          if (nextReports) reportCards = nextReports;
           if (id === reviewTask && details) reviewRun = details;
           if (screen === 'organizer-task' && detailID && organizerDetail) {
             const updated = nextTasks.find((task) => task.id === detailID);
@@ -791,6 +867,10 @@
       toast = '';
       selected = undefined;
       reportFilter = 'all';
+      reportMethod = 'all';
+      reportCards = [];
+      reportDetailID = undefined;
+      reportDetail = undefined;
       reportComments = {};
       reviewTask = undefined;
       reviewRun = undefined;
@@ -996,9 +1076,20 @@
   <p class="metadata">Участников: {task.occupied}{task.capacity ? ` из ${task.capacity} · Свободно: ${task.free}` : ' · Без ограничения'}</p>
 {/snippet}
 
+{#snippet reportPills(item: ReportCard | Participation)}
+  {@const status = reportStatus(item)}
+  <div class="report-pills">
+    <span class="badge {status === 'PENDING_REVIEW' ? 'warning' : status === 'REWARDED' ? 'success' : status === 'REJECTED' ? 'danger' : ''}">
+      {item.automatic_decision && !['EXCLUDED', 'WITHDRAWN'].includes(status)
+        ? reportVerificationLabel('DONE', item.report_verification_outcome) : status === 'REWARDED' ? 'Подтверждён' : labels[status] ?? status}
+    </span>
+    {#if item.agent_recommendation}<span class="badge info auto-report-badge"><Icon name="sparkles" size={14} />Автопроверка</span>{/if}
+  </div>
+{/snippet}
+
 {#snippet reportHistory(item: Participation)}
   {#if item.review_history?.length}
-    <details class="report-history">
+    <details class="report-history" open>
       <summary>История проверки</summary>
       <ul>
         {#each item.review_history as entry (entry.id)}
@@ -1029,7 +1120,7 @@
 
 {/snippet}
 
-<Shell role={me?.role} page={organizerTaskScreens.includes(page) ? 'tasks' : page === 'task' ? taskOrigin === 'calendar' ? 'calendar' : taskOrigin === 'profile' ? 'profile' : 'catalog' : page === 'review' ? 'queue' : ['leaderboard', 'achievements', 'districts', 'contribution'].includes(page) ? 'profile' : page} {busy} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
+<Shell role={me?.role} page={organizerTaskScreens.includes(page) ? 'tasks' : page === 'task' ? taskOrigin === 'calendar' ? 'calendar' : taskOrigin === 'profile' ? 'profile' : 'catalog' : page === 'review' ? 'queue' : page === 'report-review' ? 'reports' : ['leaderboard', 'achievements', 'districts', 'contribution'].includes(page) ? 'profile' : page} {busy} nav={me ? roleNav[me.role] : []} {navigate} accounts={accountsMenu}>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if toast}<div class="toast" role="status">{toast}</div>{/if}
   {#if !me || page === 'accounts'}
@@ -1069,7 +1160,7 @@
     <div class="page-heading"><h1>Уведомления</h1></div>
     <Notifications {inbox} full openTask={openNotice} mark={markNotice} markAll={() => markNotice()} loadMore={moreNotices} />
   {:else if me.role === 'organizer'}
-    {#if ['create', 'reports', ...organizerTaskScreens].includes(page)}
+    {#if ['create', 'reports', 'report-review', ...organizerTaskScreens].includes(page)}
       <div class="subpage-toolbar"><BackButton back={page === 'event-results' ? returnFromResults : goBack} /></div>
     {/if}
     <div class="page-heading">
@@ -1297,6 +1388,12 @@
               {#each organizerParticipants as item (item.id)}
                 <li><strong>{item.resident_name || 'Участник'}</strong>
                   <span class="badge">{labels[item.status] ?? item.status}</span>
+                  {#if item.report_id}
+                    <a class="action-link" href={`#report-review/${item.report_id}`}>Открыть отчёт</a>
+                  {/if}
+                  {#if task.status === 'PUBLISHED' && ['IN_PROGRESS', 'CHANGES_REQUESTED', 'REWARDED'].includes(item.status)}
+                    <button onclick={() => exitParticipation(item, 'exclude')} disabled={busy}>Исключить участника</button>
+                  {/if}
                 </li>
               {:else}
                 <li class="subtle">Участников пока нет.</li>
@@ -1329,7 +1426,7 @@
     {#if page === 'reports'}
       <section class="panel queue-filters" aria-label="Фильтры отчётов">
         <label>Задание
-          <select value={selected ?? ''} onchange={(e) => { selected = Number(e.currentTarget.value) || undefined; reason = ''; }}>
+          <select aria-label="Задание" value={selected ?? ''} onchange={(e) => { selected = Number(e.currentTarget.value) || undefined; }}>
             <option value="">Все мои задания</option>
             {#each tasks.filter((task) => ['PUBLISHED', 'COMPLETED', 'CANCELLED'].includes(task.status)) as task (task.id)}
               <option value={task.id}>{task.title}</option>
@@ -1337,8 +1434,8 @@
           </select>
         </label>
         <label>Статус проверки
-          <select bind:value={reportFilter}>
-            <option value="all">Все участники</option>
+          <select aria-label="Статус проверки" bind:value={reportFilter}>
+            <option value="all">Все статусы</option>
             <option value="PENDING_REVIEW">Ожидает проверки</option>
             <option value="CHANGES_REQUESTED">На доработке</option>
             <option value="REWARDED">Подтверждено</option>
@@ -1347,23 +1444,61 @@
             <option value="WITHDRAWN">Участие отменено</option>
           </select>
         </label>
+        <label>Способ проверки
+          <select aria-label="Способ проверки" bind:value={reportMethod}>
+            <option value="all">Все способы проверки</option>
+            <option value="completed">Проверены автоматически</option>
+            <option value="none">Без автопроверки</option>
+            <option value="handoff">Переданы агентами организатору</option>
+            <option value="approved">Приняты автоматически</option>
+            <option value="rejected">Отклонены автоматически</option>
+            <option value="running">Автопроверка выполняется</option>
+            <option value="failed">Ошибка автопроверки</option>
+          </select>
+        </label>
       </section>
       <section class="stack report-queue">
         <h2>Отчёты участников</h2>
-        {#each visibleReports as item (item.id)}
-          {@const task = tasks.find((candidate) => candidate.id === item.task_id)}
-          {@const current = task?.steps.find((step) => !item.completed_steps.includes(step.id))}
-          <article>
-            <div class="card-top">
-              <div><h3>{item.resident_name ?? 'Участник'}</h3><p class="metadata">{item.task_title ?? task?.title}</p></div>
-              <span class="badge {item.status === 'PENDING_REVIEW' ? 'warning' : item.status === 'REWARDED' ? 'success' : item.status === 'REJECTED' ? 'danger' : ''}">{labels[item.status] ?? item.status}</span>
+        {#each visibleReports as item (item.report_id)}
+          {@const verificationLabel = reportVerificationLabel(item.report_verification_status, item.report_verification_outcome)}
+          <TaskLink class="report-card" id={`report-card-${item.report_id}`} href={`#report-review/${item.report_id}`}>
+            <div class="report-card-heading">
+              <div><h3>{item.resident_name ?? 'Участник'}</h3><p class="metadata">{item.task_title}</p></div>
+              {@render reportPills(item)}
             </div>
-            {#if item.report}<p>{item.report}</p>
-            {:else if item.status === 'PENDING_REVIEW' && current?.type === 'photo'}
-              <p>Фотографии на проверке</p>
-            {:else if item.status === 'PENDING_REVIEW' && current?.type === 'manual'}
-              <p>Запрос ручного подтверждения</p>
-            {:else if !item.attachment_ids.length}<p class="subtle">Отчёт пока отсутствует</p>{/if}
+            {#if item.report_at}<p class="metadata">{dateFormat.format(item.report_at * 1000)}</p>{/if}
+            {#if item.preview}<p class="report-preview">{item.preview}</p>{/if}
+            {#if item.agent_recommendation && !item.automatic_decision}
+              <p class="metadata">{agentSummary[item.agent_recommendation]}{item.status === 'PENDING_REVIEW' ? ' · Решение за организатором' : ''}</p>
+            {:else if verificationLabel && !item.agent_recommendation && item.report_verification_status !== 'DONE'}
+              <p class="metadata">{verificationLabel}</p>
+            {/if}
+          </TaskLink>
+        {:else}
+          <p class="inset">Подходящих отчётов пока нет.</p>
+        {/each}
+      </section>
+    {/if}
+    {#if page === 'report-review'}
+      {#if reportDetail}
+        {@const item = reportDetail}
+        <section class="stack report-review">
+          <article>
+            <div class="report-card-heading">
+              <div><h2>{item.resident_name ?? 'Участник'}</h2><p class="metadata">{item.task_title}</p></div>
+              {@render reportPills(item)}
+            </div>
+            <p class="metadata">{dateFormat.format((item.report_at ?? 0) * 1000)}</p>
+          </article>
+          <article>
+            <h2>Условия выполнения</h2>
+            <p class="report-copy">{item.conditions}</p>
+            {#if item.step}<p class="subtle">{methodNames[item.step.type]}{item.step.photo_requirements ? ' · ' + item.step.photo_requirements : ''}</p>{/if}
+          </article>
+          <article>
+            <h2>Содержание отчёта</h2>
+            {#if item.report}<p class="report-copy">{item.report}</p>
+            {:else if item.step?.type === 'manual'}<p>Запрос ручного подтверждения</p>{/if}
             {#if item.attachment_ids.length}
               <div class="report-photos">
                 {#each item.attachment_ids as id, i (id)}
@@ -1373,23 +1508,22 @@
                 {/each}
               </div>
             {/if}
-            {#if item.report_at}<p class="subtle">{dateFormat.format(item.report_at * 1000)}</p>{/if}
-            {#if item.review_reason}<p class="inset">{item.review_reason}</p>{/if}
-            {#if item.report_id && item.report_verification_status}
-              {@const status = reportVerificationLabel(item.report_verification_status, item.report_verification_outcome)}
-              {#if status && (item.status === 'PENDING_REVIEW' ||
-                ['APPROVED', 'REJECTED'].includes(item.report_verification_outcome ?? ''))}
-                <p><span class="badge info">{status}</span></p>
-              {/if}
-              {#if item.report_verification_reason && item.report_verification_reason !== item.review_reason && item.report_verification_status !== 'CANCELLED'}
-                <p class="subtle">{item.report_verification_reason}</p>
-              {/if}
-              {#key item.report_id}
-                <ReportVerification reportID={item.report_id} status={item.report_verification_status} load={loadReportAudit} />
-              {/key}
+            {#if item.survey_answers?.length}
+              <h3>Ответы на опрос</h3>
+              <dl>{#each item.survey_answers as answer}<dt>{answer.question}</dt><dd>{answer.answer}</dd>{/each}</dl>
             {/if}
-            {@render reportHistory(item)}
-            {#if item.status === 'PENDING_REVIEW' && task?.status !== 'CANCELLED'}
+          </article>
+          {#if item.report_id && (item.settings?.enabled || item.report_verification_status)}
+            {#key item.report_id}
+              <ReportVerification expanded reportID={item.report_id} status={item.report_verification_status}
+                recommendation={item.agent_recommendation} outcome={item.report_verification_outcome} settings={item.settings} load={loadReportAudit} />
+            {/key}
+          {/if}
+          {#if item.review_history?.length}
+            <article>{@render reportHistory(item)}</article>
+          {/if}
+          {#if item.status === 'PENDING_REVIEW' && item.task_status !== 'CANCELLED'}
+            <article>
               <label>Комментарий
                 <textarea rows="2" maxlength="500" placeholder="Добавьте комментарий при необходимости"
                   bind:value={reportComments[item.report_id ?? item.id]}></textarea>
@@ -1399,14 +1533,16 @@
                 <button onclick={() => reviewReport(item, 'reject')} disabled={busy}>Отклонить</button>
                 <button onclick={() => exitParticipation(item, 'exclude')} disabled={busy}>Исключить участника</button>
               </div>
-            {:else if task?.status === 'PUBLISHED' && ['IN_PROGRESS', 'CHANGES_REQUESTED', 'REWARDED'].includes(item.status)}
-              <button onclick={() => exitParticipation(item, 'exclude')} disabled={busy}>Исключить участника</button>
-            {/if}
-          </article>
-        {:else}
-          <p class="inset">Подходящих отчётов пока нет.</p>
-        {/each}
-      </section>
+            </article>
+          {:else if item.review_result !== 'APPROVED' && item.task_status === 'PUBLISHED' && ['IN_PROGRESS', 'CHANGES_REQUESTED'].includes(item.status)}
+            <div class="actions"><button onclick={() => exitParticipation(item, 'exclude')} disabled={busy}>Исключить участника</button></div>
+          {/if}
+        </section>
+      {:else if reportDetailError}
+        <p class="inset" role="alert">{reportDetailError}</p>
+      {:else}
+        <p class="inset" role="status">Загружаем отчёт…</p>
+      {/if}
     {/if}
   {:else if me.role === 'moderator'}
     {#if page === 'review'}

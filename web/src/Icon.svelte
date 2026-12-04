@@ -1,9 +1,10 @@
 <script lang="ts">
-  export type IconName = 'heart' | 'home' | 'grid' | 'gift' | 'user' | 'list' | 'plus' | 'check' | 'check-circle' | 'settings' | 'pin' | 'rank' | 'news' | 'calendar' | 'bell' | 'arrow-left' | 'ellipsis';
+  export type IconName = 'heart' | 'home' | 'grid' | 'gift' | 'user' | 'list' | 'plus' | 'check' | 'check-circle' | 'settings' | 'pin' | 'rank' | 'news' | 'calendar' | 'bell' | 'arrow-left' | 'ellipsis' | 'sparkles';
   let { name, size = 20 }: { name: IconName; size?: number } = $props();
   const paths: Record<IconName, string> = {
     'arrow-left': 'm12 19-7-7 7-7M19 12H5',
     ellipsis: 'M12 12h.01M5 12h.01M19 12h.01',
+    sparkles: 'M9 2l1.9 5.1L16 9l-5.1 1.9L9 16l-1.9-5.1L2 9l5.1-1.9L9 2zM19 13v8m-4-4h8M18 3v4m-2-2h4',
     heart: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z',
     home: 'm3 9 9-7 9 7v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 21v-8h6v8',
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

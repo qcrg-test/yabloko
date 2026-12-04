@@ -13,7 +13,7 @@
     evidence_sufficient?: boolean; recommendation?: string; score?: number; explanation?: string; duration_ms?: number;
   };
   type Trace = {
-    attempt?: number; model?: string; agents?: Finding[]; photos?: PhotoFinding[]; settings?: ReportSettings;
+    attempt?: number; status?: string; model?: string; agents?: Finding[]; photos?: PhotoFinding[]; settings?: ReportSettings;
     policy?: {allow_approve: boolean; allow_reject: boolean};
     checks?: {criterion: number; state: string; evidence?: string}[];
     vision?: boolean; visual_required?: boolean; attachments_valid?: boolean;
@@ -35,8 +35,9 @@
 </script>
 
 <script lang="ts">
-  let { reportID, status, load }: {
-    reportID: number; status: string; load: (id: number, signal: AbortSignal) => Promise<ReportAudit>;
+  let { reportID, status, load, expanded = false, recommendation, outcome, settings }: {
+    reportID: number; status?: string; load: (id: number, signal: AbortSignal) => Promise<ReportAudit>;
+    expanded?: boolean; recommendation?: string; outcome?: string; settings?: ReportSettings;
   } = $props();
 
   let open = $state(false);
@@ -44,13 +45,15 @@
   let error = $state('');
   const recommendations: Record<string, string> = { approve: 'Принять', reject: 'Отклонить', manual_review: 'Проверить вручную' };
   const names: Record<string, string> = { report: 'Report Agent', evidence: 'Evidence Agent', risk: 'Risk Agent' };
+  const sections: Record<string, string> = { report: 'Анализ отчёта', evidence: 'Анализ фотографий', risk: 'Анализ рисков' };
+  const decisions: Record<string, string> = { APPROVED: 'Принят автоматически', REJECTED: 'Отклонён автоматически', MANUAL: 'Решение за организатором' };
   const checks: Record<string, string> = { pass: 'Подтверждён', fail: 'Не выполнен', manual: 'Требуется оценка', visual: 'По содержимому фотографий', other_step: 'Проверяется на другом шаге' };
   const photoStatus: Record<string, string> = { analyzed: 'Проанализировано', unusable: 'Непригодно для анализа',
     invalid: 'Не удалось подтвердить результат анализа', unavailable: 'Анализ недоступен' };
   const ratio = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 
   $effect(() => {
-    if (!open || !status) return;
+    if ((!open && !expanded) || !status || ['QUEUED', 'RUNNING'].includes(status)) return;
     const controller = new AbortController();
     const id = reportID;
     error = '';
@@ -67,18 +70,28 @@
   }
 </script>
 
-<details class="report-verification" bind:open>
-  <summary>Результаты верификации</summary>
-  {#if open}
+{#snippet content()}
+  {#if !status}
+    <p class="subtle">Автопроверка этого отчёта не запускалась.</p>
+  {:else if ['QUEUED', 'RUNNING'].includes(status)}
+    <p role="status">{reportVerificationLabel(status, outcome)}</p>
+  {:else}
     {#if error}<p role="alert">{error}</p>
     {:else if audit}
       {#each (audit.attempts?.length ? audit.attempts : [audit.latest]) as trace, index (trace.attempt ?? index)}
         <section>
-          {#if trace.attempt}<h4>Попытка {trace.attempt}{trace.model ? ` · ${trace.model}` : ''}</h4>{/if}
-          {#if trace.decision}<p><strong>Итог:</strong> {trace.decision.reason}</p>
+          {#if trace.attempt || trace.model}<h3>{trace.attempt ? `Попытка ${trace.attempt}` : 'Проверка'}{trace.model ? ` · ${trace.model}` : ''}</h3>{/if}
+          {#if trace.status === 'FAILED' || trace.status === 'QUEUED'}<p class="subtle">Попытка завершилась технической ошибкой.</p>{/if}
+          {#if index === 0 && audit.status === 'DONE' && recommendation}
+            <p><strong>Рекомендация агентов:</strong> {recommendations[recommendation]}</p>
+          {/if}
+          {#if trace.decision}
+            <p><strong>Решение системы:</strong> {decisions[trace.decision.outcome]}</p>
+            <p>{trace.decision.reason}</p>
           {:else}<p class="subtle">Заключение пока недоступно.</p>{/if}
           {#if trace.settings}
-            <p class="subtle">Порог принятия {ratio.format(trace.settings.approve_threshold)} · Порог отклонения {ratio.format(trace.settings.reject_threshold)}.
+            <p class="subtle">{trace.settings.mode === 'automatic' ? 'Автоматический режим' : 'Режим рекомендаций'} ·
+              Порог принятия {ratio.format(trace.settings.approve_threshold)} · Порог отклонения {ratio.format(trace.settings.reject_threshold)}.
               Автоматическое отклонение {trace.settings.allow_reject && trace.policy?.allow_reject ? 'разрешено' : 'выключено'}.</p>
           {/if}
           {#if trace.checks?.length}
@@ -96,8 +109,8 @@
             <p class="subtle">Найден повтор {trace.text_duplicate && trace.photo_duplicate ? 'текста и вложений' : trace.text_duplicate ? 'текста' : 'вложений'}.</p>
           {/if}
           {#each trace.agents ?? [] as agent (agent.agent)}
-            <div class="inset">
-              <h4>{names[agent.agent] ?? agent.agent}</h4>
+            <details class="inset">
+              <summary>{sections[agent.agent] ?? agent.agent} · {names[agent.agent] ?? agent.agent}</summary>
               <p>{recommendations[agent.recommendation ?? ''] ?? 'Заключение не получено'}
                 {#if agent.score !== undefined} · Оценка {ratio.format(agent.score)}{/if}
                 {#if agent.duration_ms !== undefined} · {agent.duration_ms} мс{/if}
@@ -134,17 +147,36 @@
                 {/each}
               {/if}
               {#if agent.calls?.length}
-                <ul aria-label="Вызовы инструментов">
-                  {#each agent.calls as call}<li><code>{call.tool}</code> · {call.evidence}</li>{/each}
-                </ul>
+                <details>
+                  <summary>Вызовы инструментов ({agent.calls.length})</summary>
+                  <ul>{#each agent.calls as call}<li><code>{call.tool}</code> · {call.evidence}</li>{/each}</ul>
+                </details>
               {/if}
-            </div>
+            </details>
           {/each}
         </section>
       {/each}
     {:else}<p role="status">Загружаем результаты…</p>{/if}
   {/if}
-</details>
+{/snippet}
+
+{#if expanded}
+  <article>
+    <h2>Результаты автопроверки</h2>
+    {#if status === 'FAILED'}<p role="status">Проверка недоступна</p>{/if}
+    {#if status === 'CANCELLED'}<p role="status">Автоматическая проверка отменена</p>{/if}
+    {#if settings?.criteria.length}
+      <h3>Критерии проверки</h3>
+      <ul>{#each settings.criteria as criterion}<li>{criterion.text}</li>{/each}</ul>
+    {/if}
+    {@render content()}
+  </article>
+{:else}
+  <details class="report-verification" bind:open>
+    <summary>Результаты автопроверки</summary>
+    {#if open}{@render content()}{/if}
+  </details>
+{/if}
 
 <style>
   .report-verification { margin-block: 10px; }

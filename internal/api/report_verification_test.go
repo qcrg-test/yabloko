@@ -129,7 +129,21 @@ func TestReportVerificationWorkflow(t *testing.T) {
 	path := fmt.Sprintf("/participations/%d", p.ID)
 	f.call(resident, "POST", path+"/report", map[string]string{"text": "Мы собрали отходы."}, 200, &p)
 	first := p.ReportID
+	reportPath := fmt.Sprintf("/organizer/reports/%d", first)
 	auditPath := fmt.Sprintf("/organizer/reports/%d/verification", first)
+	f.call(resident, "GET", "/organizer/reports", nil, 403, nil)
+	f.call(resident, "GET", reportPath, nil, 403, nil)
+	f.call(foreign, "GET", reportPath, nil, 404, nil)
+	var cards []map[string]any
+	f.call(organizer, "GET", "/organizer/reports", nil, 200, &cards)
+	if len(cards) != 1 || cards[0]["report_verification_status"] != "QUEUED" || cards[0]["agent_recommendation"] != nil {
+		t.Fatalf("queued report should have no agent recommendation: %v", cards)
+	}
+	for _, field := range []string{"agents", "attempts", "review_history", "attachment_ids", "settings"} {
+		if _, ok := cards[0][field]; ok {
+			t.Fatalf("report card leaked %s", field)
+		}
+	}
 	f.call(resident, "GET", auditPath, nil, 403, nil)
 	f.call(foreign, "GET", auditPath, nil, 404, nil)
 	if _, err := f.store.DB.ExecContext(t.Context(), `UPDATE report_verification_jobs SET status='RUNNING',attempts=1,
@@ -142,12 +156,17 @@ func TestReportVerificationWorkflow(t *testing.T) {
 	if audit.Latest.Attempt != 2 || audit.Latest.Decision.Outcome != "REJECTED" || len(audit.Latest.Agents) != 2 {
 		t.Fatalf("retry and rejection: %+v", audit)
 	}
+	var rejected core.OrganizerReport
+	f.call(organizer, "GET", reportPath, nil, 200, &rejected)
+	if rejected.ReviewResult != "REJECTED" || !rejected.AutomaticDecision || rejected.AgentRecommendation != "reject" {
+		t.Fatalf("rejected report detail: %+v", rejected)
+	}
 	var items []map[string]any
 	f.call(resident, "GET", "/me/participations", nil, 200, &items)
 	if len(items) != 1 || items[0]["review_result"] != "REJECTED" || items[0]["status"] != "CHANGES_REQUESTED" {
 		t.Fatalf("resident status: %v", items)
 	}
-	for _, field := range []string{"report_verification_status", "report_verification_reason", "review_history"} {
+	for _, field := range []string{"report_verification_status", "report_verification_reason", "review_history", "agent_recommendation", "automatic_decision"} {
 		if _, ok := items[0][field]; ok {
 			t.Fatalf("resident received %s", field)
 		}
@@ -155,6 +174,12 @@ func TestReportVerificationWorkflow(t *testing.T) {
 	f.call(resident, "POST", path+"/report", map[string]string{"text": "Мы наполнили синий мешок."}, 200, &p)
 	if p.ReportID == first {
 		t.Fatal("resubmission reused the first report ID")
+	}
+	f.call(organizer, "GET", reportPath, nil, 404, nil)
+	cards = nil
+	f.call(organizer, "GET", "/organizer/reports", nil, 200, &cards)
+	if len(cards) != 1 || cards[0]["report_id"] != float64(p.ReportID) || cards[0]["report_verification_outcome"] == "REJECTED" {
+		t.Fatalf("the old report leaked into the current queue: %v", cards)
 	}
 	audit = f.waitForReportAudit(organizer, p.ReportID, "DONE")
 	if audit.Latest.Decision.Outcome != "APPROVED" {
@@ -168,6 +193,12 @@ func TestReportVerificationWorkflow(t *testing.T) {
 	}
 	f.call(resident, "POST", path+"/survey", map[string]any{"answers": map[string]string{"q": "yes"}}, 200, nil)
 	f.call(resident, "POST", path+"/survey", map[string]any{"answers": map[string]string{"q": "yes"}}, 409, nil)
+	var reviewed core.OrganizerReport
+	f.call(organizer, "GET", fmt.Sprintf("/organizer/reports/%d", p.ReportID), nil, 200, &reviewed)
+	if reviewed.ReviewResult != "APPROVED" || !reviewed.AutomaticDecision || len(reviewed.Answers) != 1 ||
+		reviewed.Answers[0].Answer != "Да" || len(reviewed.ReviewHistory) != 2 || reviewed.AwardedPoints != task.Points {
+		t.Fatalf("incorrect enriched report detail: %+v", reviewed)
+	}
 	var owned []core.Participation
 	f.call(organizer, "GET", "/organizer/participations", nil, 200, &owned)
 	if len(owned) != 1 || owned[0].AwardedPoints != 25 || len(owned[0].ReviewHistory) != 2 ||

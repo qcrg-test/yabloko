@@ -277,3 +277,13 @@ main article, .panel { min-width: 0; }
 .catalog-active button { min-height: 28px; }
 .organizer-activity { margin-block: 16px; }
 .organizer-activity li small { display: block; }
+
+.report-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; min-width: 0; }
+.report-card-heading > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.report-card-heading h2, .report-card-heading h3 { margin-bottom: .2rem; }
+.report-card p { margin-block: .25rem; overflow-wrap: anywhere; }
+.report-pills { flex: 0 0 auto; max-width: 53%; display: flex; flex-flow: row-reverse wrap; align-items: flex-start; gap: .4rem; text-align: right; }
+.auto-report-badge { display: inline-flex; align-items: center; gap: .3rem; }
+.auto-report-badge svg { flex: none; }
+.report-review textarea { min-height: 0; resize: vertical; }
+.report-copy { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -14,5 +14,6 @@ func residentParticipation(p core.Participation, err error) (core.Participation,
 	}
 	p.ReviewHistory = nil
 	p.VerificationStatus, p.VerificationOutcome, p.VerificationReason = "", "", ""
+	p.AgentRecommendation, p.AutomaticDecision = "", false
 	return p, err
 }
