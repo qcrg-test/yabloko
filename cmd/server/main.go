@@ -111,6 +111,11 @@ func run() error {
 		embedder = &semantic.Ollama{BaseURL: env("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), Model: env("EMBEDDING_MODEL", "embeddinggemma:300m")}
 	}
 	store.ReviewEnabled = reviewer != nil || embedder != nil
+	if demo && os.Getenv("DEMO_REFERENCES_ENABLED") != "false" {
+		if err := store.SeedDemoReviews(ctx, embedder != nil, reviewer != nil); err != nil {
+			return err
+		}
+	}
 	if store.ReviewEnabled {
 		go func() {
 			defer close(workerDone)

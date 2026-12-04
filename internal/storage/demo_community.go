@@ -50,11 +50,12 @@ func SeedDemoCommunity(ctx context.Context, db *sql.DB, now time.Time) error {
 		{"Илья Соколов", "moskovsky"}, {"Марат Закиров", "privolzhsky"}, {"Камиль Петров", "aviastroitelny"},
 		{"Анна Лебедева", "novo-savinosky"}, {"Гузель Нуриева", "vakhitovsky"}, {"Булат Валиуллин", "sovetsky"},
 	}
-	ideas := []struct{ title, location, category, district string }{
-		{"Уход за городским сквером", "Сквер Татарстан", "Экология", "vakhitovsky"},
-		{"Сбор книг для обмена", "Дворец культуры железнодорожников", "Культура", "kirovsky"},
-		{"Помощь на дворовом празднике", "Парк по улице Мира", "Соседские инициативы", "sovetsky"},
+	ideas := []struct{ title, location, category, district, description string }{
+		{"Уход за городским сквером", "Сквер Татарстан", "Экология", "vakhitovsky", "Уберём мусор с дорожек и приведём в порядок клумбы у входа."},
+		{"Сбор книг для обмена", "Дворец культуры железнодорожников", "Культура", "kirovsky", "Разложим книги по темам и подготовим полки для городского обмена."},
+		{"Помощь на дворовом празднике", "Парк по улице Мира", "Соседские инициативы", "sovetsky", "Подготовим площадку, расставим столы и поможем гостям найти нужную зону."},
 	}
+	workTypes := map[string]int{"Экология": 101, "Культура": 205, "Соседские инициативы": 301}
 	const report = `[{"id":"report","type":"report"}]`
 	const survey = `[{"id":"survey","type":"survey","questions":[{"id":"attended","text":"Какую работу вы выполнили?","options":[{"id":"collect","text":"Собрал материалы для передачи"},{"id":"sort","text":"Помог на пункте сортировки"}]}]}]`
 	insertTask := func(org int64, status, title, description, area, category, district, steps string, points int, starts, ends time.Time) (id, version int64, err error) {
@@ -63,8 +64,13 @@ func SeedDemoCommunity(ctx context.Context, db *sql.DB, now time.Time) error {
 			return
 		}
 		if err = tx.QueryRowContext(ctx, `INSERT INTO task_versions
-			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code)
-			VALUES (?,1,?,?,?,?,?,?,?,?,?) RETURNING id`, id, title, description, category, points, starts.Unix(), ends.Unix(), area, steps, district).Scan(&version); err != nil {
+			(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,customer)
+			VALUES (?,1,?,?,?,?,?,?,?,?,?,(SELECT organization FROM users WHERE id=?)) RETURNING id`, id, title, description,
+			category, points, starts.Unix(), ends.Unix(), area, steps, district, org).Scan(&version); err != nil {
+			return
+		}
+		if _, err = tx.ExecContext(ctx, `INSERT INTO task_work_types(version_id,work_type_id,category) VALUES (?,?,?)`,
+			version, workTypes[category], category); err != nil {
 			return
 		}
 		if _, err = tx.ExecContext(ctx, "UPDATE tasks SET current_version_id=? WHERE id=?", version, id); err != nil {
@@ -79,7 +85,7 @@ func SeedDemoCommunity(ctx context.Context, db *sql.DB, now time.Time) error {
 
 	var taskIDs, versions [3]int64
 	for j, idea := range ideas {
-		taskIDs[j], versions[j], err = insertTask(organizers[j], "PUBLISHED", idea.title, "Поучаствуйте в мероприятии. После работы отправьте краткий отчёт.",
+		taskIDs[j], versions[j], err = insertTask(organizers[j], "PUBLISHED", idea.title, idea.description,
 			idea.location, idea.category, idea.district, report, 25+j*5, now.Add(-time.Hour), now.AddDate(0, 0, 14+j))
 		if err != nil {
 			return err
@@ -89,7 +95,7 @@ func SeedDemoCommunity(ctx context.Context, db *sql.DB, now time.Time) error {
 	for j, idea := range ideas {
 		starts := now.AddDate(0, 0, 1+j).Truncate(time.Hour)
 		upcomingIDs[j], upcomingVersions[j], err = insertTask(organizers[j], "PUBLISHED", "Встреча волонтёров · "+idea.title,
-			"После встречи опишите свой вклад.", idea.location, idea.category, idea.district, report, 20+j*5, starts, starts.Add(2*time.Hour))
+			idea.description, idea.location, idea.category, idea.district, report, 20+j*5, starts, starts.Add(2*time.Hour))
 		if err != nil {
 			return err
 		}
@@ -181,9 +187,16 @@ func SeedDemoCommunity(ctx context.Context, db *sql.DB, now time.Time) error {
 			return err
 		}
 	}
-	idea := ideas[2]
-	if _, _, err := insertTask(organizers[2], "SUBMITTED", "Помощь на открытой встрече клуба", "Помогите подготовить зал и передайте итоговый отчёт.", idea.location,
-		idea.category, idea.district, report, 20, now.AddDate(0, 0, 2), now.AddDate(0, 0, 3)); err != nil {
+	idea := ideas[0]
+	photoStart := now.AddDate(0, 0, 4).Truncate(time.Hour)
+	const photoStep = `[{"id":"photo","type":"photo","photo_required":true,"photo_min":1,"photo_max":3,"photo_requirements":"Снимите очищенную дорожку и собранный мусор."}]`
+	_, photoVersion, err := insertTask(organizers[1], "PUBLISHED", "Уборка дорожек с фотоотчётом", idea.description, idea.location,
+		idea.category, idea.district, photoStep, 25, photoStart, photoStart.Add(2*time.Hour))
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE task_versions SET capacity=12,report_verification_json=? WHERE id=?`,
+		`{"enabled":true,"mode":"recommend","criteria":[{"kind":"visual","text":"На фотографии видна очищенная дорожка и собранный мусор."}],"approve_threshold":0.9,"allow_reject":false,"reject_threshold":0.95}`, photoVersion); err != nil {
 		return err
 	}
 	for i := 1; i <= 8; i++ {

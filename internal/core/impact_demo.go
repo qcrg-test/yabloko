@@ -89,8 +89,9 @@ func (s Store) SeedDemoImpact(ctx context.Context, image io.Reader) error {
 			if err := tx.QueryRowContext(ctx, `INSERT INTO tasks(organizer_id,status,current_version_id) VALUES (?,'COMPLETED',0) RETURNING id`, organizer).Scan(&task); err != nil {
 				return err
 			}
-			if err := tx.QueryRowContext(ctx, `INSERT INTO task_versions(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,capacity)
-				VALUES (?,1,?,?,?,?,?,?,?,?,?,?) RETURNING id`, task, fixture.title, fixture.description, fixture.category, points, start, end, fixture.location, steps, fixture.district, 12).Scan(&version); err != nil {
+			if err := tx.QueryRowContext(ctx, `INSERT INTO task_versions(task_id,revision,title,description,category,points,starts_at,ends_at,location,verification_json,district_code,capacity,customer)
+				VALUES (?,1,?,?,?,?,?,?,?,?,?,?,(SELECT organization FROM users WHERE id=?)) RETURNING id`,
+				task, fixture.title, fixture.description, fixture.category, points, start, end, fixture.location, steps, fixture.district, 12, organizer).Scan(&version); err != nil {
 				return err
 			}
 			if err := setWorkTypes(ctx, tx, version, fixture.category, []int64{fixture.workType}); err != nil {

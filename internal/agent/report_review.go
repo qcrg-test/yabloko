@@ -228,7 +228,8 @@ func (r *Reviewer) ReviewReport(ctx context.Context, snapshot reportverify.Snaps
 			decoded.Checked = append(decoded.Checked, decoded.Unfulfilled...)
 			slices.Sort(decoded.Checked)
 			decoded.Checked = slices.Compact(decoded.Checked)
-			if decoded.Valid(len(snapshot.Settings.Criteria)) {
+			if decoded.Valid(len(snapshot.Settings.Criteria)) && russianReviewText(decoded.Summary) &&
+				!slices.ContainsFunc(decoded.Missing, nonRussianReportNote) && !slices.ContainsFunc(decoded.Contradictions, nonRussianReportNote) {
 				out.Agents[i] = decoded
 				continue
 			}
@@ -237,6 +238,10 @@ func (r *Reviewer) ReviewReport(ctx context.Context, snapshot reportverify.Snaps
 		executionErr = errors.Join(executionErr, fmt.Errorf("%s returned an incomplete report verification", id))
 	}
 	return out, executionErr
+}
+
+func nonRussianReportNote(note string) bool {
+	return !russianReviewText(note)
 }
 
 type reportPrompt struct {
@@ -311,7 +316,8 @@ recommendation (approve, reject or manual_review); score (a number from 0 to 1);
 checked, fulfilled, unfulfilled (arrays of criterion numbers);
 missing, contradictions (arrays of strings, empty when absent);
 evidence (array containing the evidence ID "` + p.evidence + `" from your tool);
-summary (a short Russian sentence describing a concrete finding about this report).
+summary (a short sentence describing a concrete finding about this report).
+Пиши summary и каждый пункт missing и contradictions на русском языке, независимо от языка отчёта. Названия полей и коды перечислений сохрани как указано выше.
 Use only observed facts and no private reasoning. /no_think`)
 		break
 	}
