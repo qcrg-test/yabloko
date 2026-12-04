@@ -1076,11 +1076,11 @@
   <p class="metadata">Участников: {task.occupied}{task.capacity ? ` из ${task.capacity} · Свободно: ${task.free}` : ' · Без ограничения'}</p>
 {/snippet}
 
-{#snippet reportPills(item: ReportCard | Participation)}
+{#snippet reportPills(item: ReportCard | Participation, showAutomaticOutcome = true)}
   {@const status = reportStatus(item)}
   <div class="report-pills">
     <span class="badge {status === 'PENDING_REVIEW' ? 'warning' : status === 'REWARDED' ? 'success' : status === 'REJECTED' ? 'danger' : ''}">
-      {item.automatic_decision && !['EXCLUDED', 'WITHDRAWN'].includes(status)
+      {showAutomaticOutcome && item.automatic_decision && !['EXCLUDED', 'WITHDRAWN'].includes(status)
         ? reportVerificationLabel('DONE', item.report_verification_outcome) : status === 'REWARDED' ? 'Подтверждён' : labels[status] ?? status}
     </span>
     {#if item.agent_recommendation}<span class="badge info auto-report-badge"><Icon name="sparkles" size={14} />Автопроверка</span>{/if}
@@ -1486,7 +1486,7 @@
           <article>
             <div class="report-card-heading">
               <div><h2>{item.resident_name ?? 'Участник'}</h2><p class="metadata">{item.task_title}</p></div>
-              {@render reportPills(item)}
+              {@render reportPills(item, false)}
             </div>
             <p class="metadata">{dateFormat.format((item.report_at ?? 0) * 1000)}</p>
           </article>

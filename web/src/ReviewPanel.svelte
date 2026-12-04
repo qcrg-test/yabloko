@@ -19,6 +19,7 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import AgentReviewCard from './AgentReviewCard.svelte';
   let { run, stateLabel, actions }: { run: ReviewRun; stateLabel: string; actions?: Snippet } = $props();
 
   const fields: Record<string, string> = {
@@ -129,22 +130,16 @@
       <p class="subtle">{run.model ?? ''}</p>
       <div class="card-grid">
         {#each run.agents as specialist (specialist.name)}
-          <div class="agent inset">
-            <h4>{specialist.name === 'policy' ? 'Policy Agent' : 'Risk Agent'}</h4>
-            <span class="badge {specialist.status === 'COMPLETE' ? 'info' : 'warning'}">{labels[specialist.verdict ?? specialist.status]}</span>
-            <dl class="facts">
-              {#if specialist.score !== undefined}<dt>Сила доказательств</dt><dd>{specialist.score.toFixed(2)}</dd>{/if}
-              {#if specialist.duration_ms !== undefined}<dt>Время выполнения</dt><dd>{(specialist.duration_ms / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} с</dd>{/if}
-              {#if specialist.rule_id}<dt>Правило</dt><dd><code>{specialist.rule_id}</code></dd>{/if}
-              {#if specialist.evidence_id}<dt>Доказательство</dt><dd><code>{specialist.evidence_id}</code></dd>{/if}
-            </dl>
-            {#if specialist.summary}<p>{specialist.summary}</p>{/if}
-            {#if specialist.events.length}
-              <details><summary>Вызовы инструментов ({specialist.events.length})</summary>
-                <ol>{#each specialist.events as event}<li><code>{event.tool}</code> · <code>{event.evidence_id}</code></li>{/each}</ol>
-              </details>
-            {/if}
-          </div>
+          {#snippet agentFacts()}
+            {#if specialist.rule_id}<dt>Правило</dt><dd><code>{specialist.rule_id}</code></dd>{/if}
+            {#if specialist.evidence_id}<dt>Доказательство</dt><dd><code>{specialist.evidence_id}</code></dd>{/if}
+          {/snippet}
+          <AgentReviewCard name={specialist.name === 'policy' ? 'Policy Agent' : 'Risk Agent'}
+            result={labels[specialist.verdict ?? specialist.status] ?? 'Заключение не получено'}
+            complete={specialist.status === 'COMPLETE'} score={specialist.score} scoreLabel="Сила доказательств"
+            duration={specialist.duration_ms} summary={specialist.summary}
+            facts={specialist.rule_id || specialist.evidence_id ? agentFacts : undefined}
+            calls={specialist.events.map((event) => ({ tool: event.tool, evidence: event.evidence_id }))} />
         {/each}
       </div>
     {:else if run.semantic?.selected_version_id}
@@ -193,6 +188,5 @@
   .trace-list li:first-child { border-top: 0; }
   .trace-list p { margin: 3px 0; }
   .trace-list .badge { flex-shrink: 0; }
-  .agent { min-width: 0; }
   @media (max-width: 440px) { .trace-list li { flex-wrap: wrap; } }
 </style>
