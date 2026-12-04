@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Проверка отчётов — Мобильная версия</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="max-w-md mx-auto min-h-[884px] bg-light-surface flex flex-col border-x border-light-outline-variant" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile Header -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+        </div>
+        <div class="min-w-0">
+          <p class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">АНО «Чистая Казань»</p>
+          <h1 class="font-title text-title-md text-light-on-surface leading-tight truncate" data-design-text-token="title-md">Проверка отчётов</h1>
+        </div>
+      </div>
+      <a href="../demo-account-selector/DemoAccountSelector.html" class="min-h-11 inline-flex items-center px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface shrink-0">
+        Организатор
+      </a>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="flex-1 p-gutter-md pb-24 flex flex-col gap-gutter-md">
+
+      <!-- Compact Mobile Filters -->
+      <section aria-label="Фильтры отчётов" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Поиск</span>
+          <div class="relative flex items-center">
+            <span class="absolute left-gutter-md text-light-outline pointer-events-none" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            </span>
+            <input id="filter-search" type="search" placeholder="Участник или задание..." class="w-full min-h-11 pl-9 pr-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+        </label>
+
+        <div class="grid grid-cols-1 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Статус</span>
+            <select id="filter-status" class="w-full min-h-11 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="all" selected>Все статусы</option>
+              <option value="manual">Требуется ручная проверка</option>
+              <option value="pending">Ожидает проверки</option>
+              <option value="checking">Автоматическая проверка</option>
+              <option value="auto-accepted">Принят автоматически</option>
+              <option value="auto-rejected">Отклонён автоматически</option>
+              <option value="unavailable">Проверка недоступна</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Способ проверки</span>
+            <select id="filter-method" class="w-full min-h-11 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="all" selected>Все способы проверки</option>
+              <option value="auto-checked">Проверены автоматически</option>
+              <option value="no-auto">Без автопроверки</option>
+              <option value="handed-off">Переданы агентами организатору</option>
+              <option value="auto-accepted">Приняты автоматически</option>
+              <option value="auto-rejected">Отклонены автоматически</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- List Header -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Отчёты участников</h2>
+        <span id="reports-count" class="font-label text-label-md text-light-on-surface-variant tabular-nums">6 отчётов</span>
+      </div>
+
+      <!-- Compact Clickable Report Cards -->
+      <div id="reports-list" class="flex flex-col gap-gutter-sm">
+
+        <!-- Card 1 -->
+        <a href="../organizer-report-detail-mobile/OrganizerReportDetailMobile.html" data-status="manual" data-method="auto-checked handed-off" data-search="айгуль хайруллина уборка берега казанки" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Айгуль Хайруллина</span>
+                <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+                  <span>Автопроверка</span>
+                </span>
+              </div>
+              <span class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0 text-right">Ручная проверка</span>
+            </div>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Уборка берега Казанки · <span class="font-mono text-mono-sm tabular-nums">7 дек, 11:49</span></p>
+            <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2">Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.</p>
+            <p class="font-label text-label-sm text-warning">Итог: на втором фото не просматривается опора №4</p>
+          </div>
+          <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+
+        <!-- Card 2 -->
+        <a href="../organizer-report-detail-mobile/OrganizerReportDetailMobile.html" data-status="auto-rejected" data-method="auto-checked auto-rejected" data-search="тимур галимов уборка берега казанки" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Тимур Галимов</span>
+                <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+                  <span>Автопроверка</span>
+                </span>
+              </div>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0 text-right">Отклонён авто</span>
+            </div>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Уборка берега Казанки · <span class="font-mono text-mono-sm tabular-nums">7 дек, 11:18</span></p>
+            <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2">Помогал с сортировкой пластиковых бутылок и выносом мешков к контейнерам.</p>
+            <p class="font-label text-label-sm text-light-error">Итог: на фото не обнаружен результат уборки</p>
+          </div>
+          <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+
+        <!-- Card 3 -->
+        <a href="../organizer-report-detail-mobile/OrganizerReportDetailMobile.html" data-status="auto-accepted" data-method="auto-checked auto-accepted" data-search="елена смирнова субботник в парке горького" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs min-w-0">
+                <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Елена Смирнова</span>
+                <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+                  <span>Автопроверка</span>
+                </span>
+              </div>
+              <span class="px-gutter-xs py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0 text-right">Принят авто</span>
+            </div>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Субботник в парке Горького · <span class="font-mono text-mono-sm tabular-nums">6 дек, 12:05</span></p>
+            <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2">Убрана центральная аллея и высажены кустарники согласно плану мероприятия.</p>
+            <p class="font-label text-label-sm text-success">Итог: критерии подтверждены, баллы начислены</p>
+          </div>
+          <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+
+        <!-- Card 4: Without automatic verification -->
+        <a href="../organizer-report-detail-mobile/OrganizerReportDetailMobile.html" data-status="pending" data-method="no-auto" data-search="динара сабирова субботник в парке горького" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Динара Сабирова</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm shrink-0 text-right">Ожидает проверки</span>
+            </div>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Субботник в парке Горького · <span class="font-mono text-mono-sm tabular-nums">6 дек, 11:32</span></p>
+            <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2">Помогала с выдачей перчаток и сбором листвы на северной аллее парка.</p>
+          </div>
+          <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+
+        <!-- Card 5: Analyzing -->
+        <a href="../organizer-report-detail-mobile/OrganizerReportDetailMobile.html" data-status="checking" data-method="no-auto" data-search="рустам мингазов уборка берега казанки" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Рустам Мингазов</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-info-container text-on-info-container font-label text-label-sm shrink-0 text-right">Автопроверка</span>
+            </div>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Уборка берега Казанки · <span class="font-mono text-mono-sm tabular-nums">7 дек, 12:10</span></p>
+            <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2">Собрано 4 мешка пластика вдоль набережной, фото загружены с точки сбора.</p>
+          </div>
+          <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+
+        <!-- Card 6: Unavailable -->
+        <a href="../organizer-report-detail-mobile/OrganizerReportDetailMobile.html" data-status="unavailable" data-method="no-auto" data-search="камиль нуриев уборка берега казанки" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Камиль Нуриев</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm shrink-0 text-right">Недоступна</span>
+            </div>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Уборка берега Казанки · <span class="font-mono text-mono-sm tabular-nums">7 дек, 10:55</span></p>
+            <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2">Участвовал в уборке территории около опоры №3, сдал инвентарь.</p>
+          </div>
+          <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+
+      </div>
+    </main>
+
+    <!-- Bottom Mobile Navigation -->
+    <nav aria-label="Мобильная навигация" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm py-gutter-xs grid grid-cols-4 gap-gutter-xs z-20">
+      <a href="../organizer-overview/OrganizerOverview.html" class="min-h-11 flex flex-col items-center justify-center gap-0.5 rounded text-light-on-surface-variant font-label text-label-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+        <span>Обзор</span>
+      </a>
+      <a href="../organizer-create-task/OrganizerCreateTask.html" class="min-h-11 flex flex-col items-center justify-center gap-0.5 rounded text-light-on-surface-variant font-label text-label-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+        <span>Создать</span>
+      </a>
+      <a href="./OrganizerReportsMobile.html" aria-current="page" class="min-h-11 flex flex-col items-center justify-center gap-0.5 rounded bg-light-surface-container-low text-light-primary font-label text-label-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        <span>Проверка</span>
+      </a>
+      <a href="../organizer-qr/OrganizerQR.html" class="min-h-11 flex flex-col items-center justify-center gap-0.5 rounded text-light-on-surface-variant font-label text-label-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path></svg>
+        <span>QR</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchEl = document.getElementById('filter-search');
+      const statusEl = document.getElementById('filter-status');
+      const methodEl = document.getElementById('filter-method');
+      const countEl = document.getElementById('reports-count');
+      const cards = Array.from(document.querySelectorAll('.report-link'));
+
+      function applyFilters() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const st = statusEl.value;
+        const mt = methodEl.value;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const matchQ = !q || (card.dataset.search || '').includes(q);
+          const matchSt = st === 'all' || card.dataset.status === st;
+          const methods = (card.dataset.method || '').split(' ');
+          const matchMt = mt === 'all' || methods.includes(mt);
+          const show = matchQ && matchSt && matchMt;
+          card.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+
+        if (countEl) {
+          countEl.textContent = visible + ' отчёт' + (visible === 1 ? '' : visible >= 2 && visible <= 4 ? 'а' : 'ов');
+        }
+      }
+
+      if (searchEl) searchEl.addEventListener('input', applyFilters);
+      if (statusEl) statusEl.addEventListener('change', applyFilters);
+      if (methodEl) methodEl.addEventListener('change', applyFilters);
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Проверка отчёта — Кабинет организатора</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#641B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8B2900',
+        'light-on-tertiary-container': '#FFA588',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#8B2900',
+        'dark-on-tertiary-container': '#FFA588',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Onest"', 'sans-serif'],
+        'body': ['"Onest"', 'sans-serif'],
+        'label': ['"Onest"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Compact Desktop Sidebar (Shell parity, no new nav item) -->
+    <aside class="min-h-[1024px] w-60 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Моя Казань</p>
+            <p class="font-title text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Организатор</p>
+          </div>
+        </div>
+
+        <nav aria-label="Навигация организатора">
+          <ul class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../organizer-overview/OrganizerOverview.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+                <span data-design-text-token="label-lg">Обзор</span>
+              </a>
+            </li>
+            <li>
+              <a href="../organizer-overview/OrganizerOverview.html#my-tasks" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>
+                <span data-design-text-token="label-lg">Мои задания</span>
+              </a>
+            </li>
+            <li>
+              <a href="../organizer-create-task/OrganizerCreateTask.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                <span data-design-text-token="label-lg">Создать задание</span>
+              </a>
+            </li>
+            <li>
+              <a href="../organizer-reports/OrganizerReports.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary font-label text-label-lg">
+                <span class="flex items-center gap-gutter-sm">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                  <span data-design-text-token="label-lg">Проверка отчётов</span>
+                </span>
+                <span class="px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">7</span>
+              </a>
+            </li>
+            <li>
+              <a href="../organizer-qr/OrganizerQR.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path></svg>
+                <span data-design-text-token="label-lg">QR-регистрация</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Организация</span>
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">АНО «Чистая Казань»</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Проверка отчётов</span>
+          <span class="text-light-outline">/</span>
+          <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">#REP-4092</span>
+        </div>
+        <a href="../demo-account-selector/DemoAccountSelector.html" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface shrink-0 whitespace-nowrap">
+          Организатор: АНО «Чистая Казань»
+        </a>
+      </header>
+
+      <main class="flex-1 p-gutter-xl max-w-[1120px] w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Universal Back Navigation + State Switcher for Prototype Inspection -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <a href="../organizer-reports/OrganizerReports.html" class="inline-flex items-center gap-2 min-h-11 px-3 py-2 -ml-3 rounded-md border border-transparent text-[15px] font-medium text-light-on-surface hover:bg-light-surface-container-low hover:border-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+            <svg class="w-5 h-5 shrink-0 text-light-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+            <span>Назад</span>
+          </a>
+
+          <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Состояние отчёта">
+            <button type="button" data-dstate="manual" class="dstate-chip px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm">Требуется ручная проверка</button>
+            <button type="button" data-dstate="auto-accepted" class="dstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Принят автоматически</button>
+            <button type="button" data-dstate="auto-rejected" class="dstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Отклонён автоматически</button>
+            <button type="button" data-dstate="no-auto" class="dstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Без автопроверки</button>
+            <button type="button" data-dstate="checking" class="dstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Автоматическая проверка</button>
+            <button type="button" data-dstate="unavailable" class="dstate-chip px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface-variant hover:border-light-primary">Проверка недоступна</button>
+          </div>
+        </div>
+
+        <!-- Page Heading & Status -->
+        <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Проверка отчёта</h1>
+              <span id="detail-status-badge" class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Требуется ручная проверка</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Уборка берега Казанки · +300 баллов · Отправлено <span class="font-mono text-mono-sm tabular-nums">7 декабря 2026, 11:49</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Participant & Task Info -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+          <dl class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md bg-light-surface-container-low rounded p-gutter-md">
+            <div>
+              <dt class="font-label text-label-sm text-light-on-surface-variant">Участник</dt>
+              <dd class="font-title text-title-md text-light-on-surface">Айгуль Хайруллина</dd>
+              <dd class="font-label text-label-sm text-light-on-surface-variant">Уровень 4 · 12 заданий</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-light-on-surface-variant">Задание</dt>
+              <dd class="font-label text-label-lg text-light-on-surface">Уборка берега Казанки</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-light-on-surface-variant">Дата отправки</dt>
+              <dd class="font-mono text-mono-md text-light-on-surface tabular-nums">07.12.2026, 11:49</dd>
+            </div>
+          </dl>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-md text-light-on-surface">Текст отчёта</h2>
+            <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
+              Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md border-t border-light-surface-container-high pt-gutter-md">
+            <div>
+              <h3 class="font-label text-label-md text-light-on-surface mb-gutter-xs">Требования задания</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Текстовый отчёт и от 1 до 5 фотографий результата уборки.</p>
+            </div>
+            <div>
+              <h3 class="font-label text-label-md text-light-on-surface mb-gutter-xs">Критерии проверки</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">На фото должны быть видны собранные мешки или убранный участок у опоры №4.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Attached Photographs with Alongside Photo Analysis -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface">Приложенные фотографии и анализ</h2>
+
+          <div class="flex flex-col gap-gutter-md">
+            <!-- Photo 1 + Analysis -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-start bg-light-surface-container-low rounded-md p-gutter-md border border-light-outline-variant">
+              <figure class="md:col-span-4 rounded overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlmE9eIZVAlMBrC4YrJZhJ7PbKH6le_xU1-rTu8M_jjZFsRRZ2FH-eSQskPqYk5cL4A0nZmGPfeBq1ii04-DgQ-risvoUPrCBdSqBmmDX7VSXCixzjwl8Ry6S9kEXOcjszKeUJMVC4ujCy3XeHVGTXiXjjYAL_2lfZ0CijCfhBODAYkuPtEKv1WZ3aXAqpm7GuW8LtX35zrAeWAZ0Xl-S6KXTkpRuj7GZ-7tuUk9_jy7Ohx0Z0rPrxYA3O" alt="Фото 1 — До и после уборки" class="w-full h-40 object-cover">
+                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Фото 1 · До и после · 11:42</figcaption>
+              </figure>
+              <div class="md:col-span-8 flex flex-col gap-gutter-xs font-body text-body-md photo-analysis-box">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface">Анализ фотографии 1</span>
+                  <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Критерии подтверждены</span>
+                </div>
+                <p class="text-light-on-surface-variant"><strong>Что обнаружено:</strong> Береговая линия, участники в перчатках с мешками раздельного сбора.</p>
+                <p class="text-light-on-surface-variant"><strong>Совпавшие критерии:</strong> Наличие мешков с отходами, участие на берегу.</p>
+                <p class="text-light-on-surface-variant"><strong>Несоответствия:</strong> Не выявлены. <strong>Рекомендация агента:</strong> Фото подтверждает уборку.</p>
+              </div>
+            </div>
+
+            <!-- Photo 2 + Analysis -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-start bg-light-surface-container-low rounded-md p-gutter-md border border-light-outline-variant">
+              <figure class="md:col-span-4 rounded overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAH22b6JnY7xkTgmcr9eX6jqeYi5d8OLQaLUGQO3k3-ei80U1P9s96nGWR9iv0o_zV4T1Ilp1C_DBRqZN03HzXcaC_XbWqHqGaC24eLTSbYlpr8zi7Z1PpqN9kaUBSLC6iYRDdQBpU5eN_d5ELTO9p8qt-DBfZJQtU_RPNMlMuicmqpsxhXuXu_6SR5GwSNmWZh2m7oqW7zP5jC_4YF7jDL7ssyasVLmMaNiEfWqpVxcaQuWBz6824drbRtPmw" alt="Фото 2 — Раздельный сбор" class="w-full h-40 object-cover">
+                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Фото 2 · Раздельный сбор · 11:46</figcaption>
+              </figure>
+              <div class="md:col-span-8 flex flex-col gap-gutter-xs font-body text-body-md photo-analysis-box">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface">Анализ фотографии 2</span>
+                  <span class="px-gutter-sm py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Недостаточно доказательств</span>
+                </div>
+                <p class="text-light-on-surface-variant"><strong>Что обнаружено:</strong> Группа волонтёров с инвентарём в зелёной парковой зоне.</p>
+                <p class="text-light-on-surface-variant"><strong>Неподтверждённые критерии:</strong> Не видна точка приёма у опоры №4. <strong>Нельзя проверить:</strong> Привязку к набережной.</p>
+                <p class="text-light-on-surface-variant"><strong>Рекомендация агента:</strong> Требуется ручная проверка организатором.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Automatic Verification Details -->
+        <section id="auto-verification-section" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface">Результаты автопроверки</h2>
+            <span id="auto-state-pill" class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm">Требуется ручная проверка</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded p-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Рекомендация агентов</span>
+              <p id="agent-recommendation-text" class="font-title text-title-md text-warning">Передать на ручную проверку</p>
+            </div>
+            <div>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Итоговое решение</span>
+              <p id="final-decision-text" class="font-title text-title-md text-light-on-surface">Ожидает решения организатора</p>
+            </div>
+          </div>
+
+          <p id="auto-explanation-text" class="font-body text-body-md text-light-on-surface-variant">
+            Текстовый отчёт и первое фото подтверждают уборку, но на втором снимке не просматривается опора №4 (оценка модели 0.86 ниже порога автопринятия 0.90).
+          </p>
+
+          <!-- Expandable Agent Result Cards -->
+          <div id="agent-cards-wrap" class="flex flex-col gap-gutter-sm">
+            <details open class="border border-light-outline-variant rounded-md bg-light-surface-container-low">
+              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-md text-light-on-surface">
+                <span>Анализ отчёта</span>
+                <span class="font-mono text-mono-sm text-success tabular-nums">Оценка: 0.91 · 120 мс</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                Проверенные критерии: указаны объём (3 мешка), фракции и точка сдачи. Противоречий в тексте нет.
+              </div>
+            </details>
+
+            <details class="border border-light-outline-variant rounded-md bg-light-surface-container-low">
+              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-md text-light-on-surface">
+                <span>Анализ фотографий</span>
+                <span class="font-mono text-mono-sm text-warning tabular-nums">Оценка: 0.82 · 480 мс</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                Недостающая информация: на фото 2 не подтверждена привязка к опоре №4. Несоответствие: парковый ландшафт.
+              </div>
+            </details>
+
+            <details class="border border-light-outline-variant rounded-md bg-light-surface-container-low">
+              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-md text-light-on-surface">
+                <span>Анализ рисков</span>
+                <span class="font-mono text-mono-sm text-success tabular-nums">Риск: 0.12 · 240 мс</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                Дубликаты фотографий и следы манипуляции изображениями не обнаружены.
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- Manual Decision Area (Shown for pending / manual / rejected / unavailable) -->
+        <section id="manual-decision-section" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Комментарий</span>
+            <textarea id="detail-comment" rows="3" placeholder="Добавьте комментарий при необходимости" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+          </label>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" id="btn-detail-accept" class="px-gutter-lg py-gutter-sm rounded bg-success text-on-success hover:opacity-90 font-label text-label-lg">Принять</button>
+              <button type="button" id="btn-detail-reject" class="px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-lg">Отклонить</button>
+            </div>
+            <div class="pl-gutter-md border-l border-light-outline-variant">
+              <button type="button" id="btn-detail-exclude" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-md">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 19h-6"></path></svg>
+                <span>Исключить участника</span>
+              </button>
+            </div>
+          </div>
+          <p id="detail-decision-feedback" class="hidden font-label text-label-md text-success" role="status"></p>
+        </section>
+
+        <!-- Read-only History & Saved Comment (Shown when Accepted) -->
+        <section id="accepted-readonly-section" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface">История проверки и комментарий</h2>
+          <div class="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Сохранённый комментарий</span>
+            <p class="font-body text-body-md text-light-on-surface">Отчёт полностью соответствует критериям. Баллы начислены.</p>
+          </div>
+          <ol class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <li class="flex justify-between"><span>Принят автоматически (оценка 0.94 ≥ 0.90)</span><span class="font-mono text-mono-sm tabular-nums">07.12.2026, 11:50</span></li>
+            <li class="flex justify-between"><span>Отчёт отправлен участником</span><span class="font-mono text-mono-sm tabular-nums">07.12.2026, 11:49</span></li>
+          </ol>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const states = {
+        manual: {
+          badge: 'Требуется ручная проверка',
+          badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap',
+          rec: 'Передать на ручную проверку',
+          recCls: 'font-title text-title-md text-warning',
+          fin: 'Ожидает решения организатора',
+          exp: 'Текстовый отчёт и первое фото подтверждают уборку, но на втором снимке не просматривается опора №4 (оценка модели 0.86 ниже порога автопринятия 0.90).',
+          showAuto: true, showAgents: true, accepted: false
+        },
+        'auto-accepted': {
+          badge: 'Принят автоматически',
+          badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap',
+          rec: 'Принять отчёт',
+          recCls: 'font-title text-title-md text-success',
+          fin: 'Принят автоматически (+300 баллов)',
+          exp: 'Все критерии текста и фотографий подтверждены (оценка модели 0.94 ≥ порога 0.90).',
+          showAuto: true, showAgents: true, accepted: true
+        },
+        'auto-rejected': {
+          badge: 'Отклонён автоматически',
+          badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap',
+          rec: 'Отклонить отчёт',
+          recCls: 'font-title text-title-md text-light-error',
+          fin: 'Отклонён автоматически',
+          exp: 'На приложенных фото не обнаружен результат уборки (оценка несоответствия 0.96 ≥ порога 0.95).',
+          showAuto: true, showAgents: true, accepted: false
+        },
+        'no-auto': {
+          badge: 'Ожидает проверки',
+          badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm whitespace-nowrap',
+          rec: '—',
+          recCls: 'font-title text-title-md text-light-on-surface-variant',
+          fin: 'Требуется проверка организатором',
+          exp: 'Для этого задания автоматическая проверка отчётов отключена.',
+          showAuto: false, showAgents: false, accepted: false
+        },
+        checking: {
+          badge: 'Автоматическая проверка',
+          badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap',
+          rec: 'Выполняется анализ…',
+          recCls: 'font-title text-title-md text-info',
+          fin: 'Ожидает завершения анализа',
+          exp: 'Система анализирует текст отчёта и приложенные фотографии.',
+          showAuto: true, showAgents: false, accepted: false
+        },
+        unavailable: {
+          badge: 'Проверка недоступна',
+          badgeCls: 'px-gutter-sm py-gutter-xs rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm whitespace-nowrap',
+          rec: 'Недоступно',
+          recCls: 'font-title text-title-md text-light-on-surface-variant',
+          fin: 'Передано организатору',
+          exp: 'Сервис автоматической проверки временно недоступен. Пожалуйста, проверьте отчёт вручную.',
+          showAuto: true, showAgents: false, accepted: false
+        }
+      };
+
+      const badge = document.getElementById('detail-status-badge');
+      const pill = document.getElementById('auto-state-pill');
+      const rec = document.getElementById('agent-recommendation-text');
+      const fin = document.getElementById('final-decision-text');
+      const exp = document.getElementById('auto-explanation-text');
+      const autoSec = document.getElementById('auto-verification-section');
+      const agentsWrap = document.getElementById('agent-cards-wrap');
+      const manualSec = document.getElementById('manual-decision-section');
+      const acceptedSec = document.getElementById('accepted-readonly-section');
+
+      document.querySelectorAll('.dstate-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const s = states[chip.dataset.dstate];
+          if (!s) return;
+          document.querySelectorAll('.dstate-chip').forEach((c) => {
+            const act = c === chip;
+            c.classList.toggle('border-light-primary', act);
+            c.classList.toggle('bg-light-primary', act);
+            c.classList.toggle('text-light-on-primary', act);
+            c.classList.toggle('border-light-outline-variant', !act);
+            c.classList.toggle('bg-light-surface-container-lowest', !act);
+            c.classList.toggle('text-light-on-surface-variant', !act);
+          });
+          badge.textContent = s.badge;
+          badge.className = s.badgeCls;
+          pill.textContent = s.badge;
+          pill.className = s.badgeCls;
+          rec.textContent = s.rec;
+          rec.className = s.recCls;
+          fin.textContent = s.fin;
+          exp.textContent = s.exp;
+          autoSec.classList.toggle('hidden', !s.showAuto);
+          agentsWrap.classList.toggle('hidden', !s.showAgents);
+          manualSec.classList.toggle('hidden', s.accepted);
+          acceptedSec.classList.toggle('hidden', !s.accepted);
+        });
+      });
+
+      const fb = document.getElementById('detail-decision-feedback');
+      document.getElementById('btn-detail-accept').addEventListener('click', () => {
+        fb.textContent = 'Отчёт принят, участнику начислено +300 баллов.';
+        fb.className = 'font-label text-label-md text-success';
+        fb.classList.remove('hidden');
+      });
+      document.getElementById('btn-detail-reject').addEventListener('click', () => {
+        fb.textContent = 'Отчёт отклонён, участник сможет отправить его повторно.';
+        fb.className = 'font-label text-label-md text-light-error';
+        fb.classList.remove('hidden');
+      });
+      document.getElementById('btn-detail-exclude').addEventListener('click', () => {
+        fb.textContent = 'Участник исключён из мероприятия.';
+        fb.className = 'font-label text-label-md text-light-error';
+        fb.classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -239,477 +239,195 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </header>
 
-      <main class="flex-1 p-gutter-xl max-w-[1360px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <main class="flex-1 p-gutter-xl max-w-[1360px] w-full mx-auto flex flex-col gap-gutter-lg">
 
-        <!-- Left Column: Reports Queue (5 cols) -->
-        <section aria-label="Список отчётов" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-sm">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Входящие отчёты</h2>
-              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">6 из 7</span>
-            </div>
-            <div class="flex flex-wrap gap-gutter-xs" aria-label="Статусы проверки">
-              <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">Ожидает проверки</span>
-              <span class="px-gutter-xs py-0.5 rounded bg-info-container text-on-info-container font-label text-label-sm">Автоматическая проверка</span>
-              <span class="px-gutter-xs py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Принят автоматически</span>
-              <span class="px-gutter-xs py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm">Отклонён автоматически</span>
-              <span class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Требуется ручная проверка</span>
-              <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm">Проверка недоступна</span>
-            </div>
-          </div>
+        <!-- Compact Search, Status & Automatic Verification Filter Bar -->
+        <section aria-label="Фильтры отчётов" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md">
+            <label class="md:col-span-5 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Поиск</span>
+              <div class="relative flex items-center">
+                <span class="absolute left-gutter-md text-light-outline pointer-events-none" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                </span>
+                <input id="filter-search" type="search" placeholder="Участник или задание..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+            </label>
 
-          <div class="divide-y divide-light-surface-container-high">
-            <button type="button" data-report-id="0" class="report-row w-full text-left px-gutter-lg py-gutter-md bg-light-surface-container-low border-l-4 border-light-primary flex flex-col gap-gutter-xs hover:bg-light-surface-container transition-colors duration-state-change">
-              <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-lg text-light-on-surface">Айгуль Хайруллина</span>
-                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Требуется ручная проверка</span>
-              </div>
-              <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
-              <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                <span class="text-warning font-label text-label-sm">Пограничная оценка (0.86)</span>
-                <span>7 дек, 11:49</span>
-              </div>
-            </button>
+            <label class="md:col-span-3 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Статус</span>
+              <select id="filter-status" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value="all" selected>Все статусы</option>
+                <option value="manual">Требуется ручная проверка</option>
+                <option value="pending">Ожидает проверки</option>
+                <option value="checking">Автоматическая проверка</option>
+                <option value="auto-accepted">Принят автоматически</option>
+                <option value="auto-rejected">Отклонён автоматически</option>
+                <option value="unavailable">Проверка недоступна</option>
+              </select>
+            </label>
 
-            <button type="button" data-report-id="1" class="report-row w-full text-left px-gutter-lg py-gutter-md border-l-4 border-transparent flex flex-col gap-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
-              <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-lg text-light-on-surface">Тимур Галимов</span>
-                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap">Отклонён автоматически</span>
-              </div>
-              <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
-              <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                <span class="text-light-error font-label text-label-sm">Несоответствие фото · 0.96</span>
-                <span>7 дек, 11:18</span>
-              </div>
-            </button>
-
-            <button type="button" data-report-id="2" class="report-row w-full text-left px-gutter-lg py-gutter-md border-l-4 border-transparent flex flex-col gap-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
-              <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-lg text-light-on-surface">Елена Смирнова</span>
-                <span class="row-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Принят автоматически</span>
-              </div>
-              <p class="font-body text-body-md text-light-on-surface-variant">Субботник в парке Горького</p>
-              <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                <span class="text-success font-label text-label-sm">Все критерии · 0.94</span>
-                <span>6 дек, 12:05</span>
-              </div>
-            </button>
-
-            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
-              <div class="min-w-0">
-                <p class="font-label text-label-lg text-light-on-surface truncate">Рустам Мингазов</p>
-                <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
-              </div>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap">Автоматическая проверка</span>
-            </div>
-
-            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
-              <div class="min-w-0">
-                <p class="font-label text-label-lg text-light-on-surface truncate">Динара Сабирова</p>
-                <p class="font-body text-body-md text-light-on-surface-variant">Субботник в парке Горького</p>
-              </div>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">Ожидает проверки</span>
-            </div>
-
-            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
-              <div class="min-w-0">
-                <p class="font-label text-label-lg text-light-on-surface truncate">Камиль Нуриев</p>
-                <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки</p>
-              </div>
-              <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">Проверка недоступна</span>
-            </div>
+            <label class="md:col-span-4 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Способ проверки</span>
+              <select id="filter-method" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value="all" selected>Все способы проверки</option>
+                <option value="auto-checked">Проверены автоматически</option>
+                <option value="no-auto">Без автопроверки</option>
+                <option value="handed-off">Переданы агентами организатору</option>
+                <option value="auto-accepted">Приняты автоматически</option>
+                <option value="auto-rejected">Отклонены автоматически</option>
+              </select>
+            </label>
           </div>
         </section>
 
-        <!-- Right Column: Individual Report Cards (7 cols) -->
-        <section aria-label="Карточки отчётов участников" class="lg:col-span-7 flex flex-col gap-gutter-lg">
+        <!-- Clickable Compact Report Cards List -->
+        <section aria-label="Список отчётов" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Отчёты участников</h2>
+            <span id="reports-count" class="font-label text-label-md text-light-on-surface-variant tabular-nums">6 отчётов</span>
+          </div>
 
-          <!-- Report Card 1: Требуется ручная проверка (Expanded Verification Results) -->
-          <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="manual">
-            <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
-              <div class="flex flex-col gap-gutter-xs">
-                <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Айгуль Хайруллина</h2>
-                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Требуется ручная проверка</span>
+          <div id="reports-list" class="flex flex-col gap-gutter-sm">
+
+            <!-- Card 1: Completed agent verification, handed off to organizer -->
+            <a href="../organizer-report-detail/OrganizerReportDetail.html" data-status="manual" data-method="auto-checked handed-off" data-search="айгуль хайруллина уборка берега казанки" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-wrap items-center gap-gutter-xs min-w-0">
+                    <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Айгуль Хайруллина</span>
+                    <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+                      <span>Автопроверка</span>
+                    </span>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0 whitespace-nowrap">Требуется ручная проверка</span>
                 </div>
-                <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки · +300 баллов</p>
+                <p class="font-label text-label-md text-light-on-surface-variant">Уборка берега Казанки · <span class="font-mono text-mono-sm tabular-nums">7 дек 2026, 11:49</span></p>
+                <p class="font-body text-body-md text-light-on-surface-variant truncate">Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.</p>
+                <p class="font-label text-label-sm text-warning">Итог автопроверки: на втором фото не просматривается точка приёма у опоры №4</p>
               </div>
-              <div class="text-right">
-                <span class="font-label text-label-sm text-light-on-surface-variant">Дата отправки</span>
-                <p class="font-mono text-mono-md text-light-on-surface tabular-nums">7 декабря 2026, 11:49</p>
-              </div>
-            </div>
+              <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
 
-            <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
-              Собрано 3 мешка пластика и стекла у опоры №4. Весь инвентарь сдан волонтёру на точке сбора.
-            </p>
-
-            <div class="grid grid-cols-2 gap-gutter-md">
-              <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDKdQRvC1n543oo027HIkHGX-qEvi8-oO5k2wO10uPCDhakgceq4WGzN9-O-JAvcAjJGLaeCKbvLn1TZMtELefOEU0vzQeXc2UdXwdmbLQMk046L3yvHY6Nos6RQmhsLK3WZrosDaULpoWwxsRy7oKUcf9L2AFS2tgvnarerKZCAp6ZEusJBsJUWEj67wnQzUynm5Wi5zACdMtB63Awxh8_EU-Z4NRBfGs96Fb3ZbSFM0DZwPCfvpiU4jLN" alt="Фотография результата уборки берега Казанки" class="w-full h-32 object-cover">
-                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">До и после · 11:42</figcaption>
-              </figure>
-              <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOBDLJAotkTCRYNs6iv_Wsd2SXIWAg7SfX9J6VJY4-ifAau0lM0eh79HbkqoYJPt7mcIygXbrGvPaDKcE244Eva50YRk4cMjOzLXelGZ1_8xoVtrtkhwH-cjPbFayihvvZGHJPFwMY2c7gGow1-hxm2PcyljCw-82fYyizpAERiwl77IedY4bAoBKlAsVy4HgxVyX_Hko60yzFcXwz5ohWBz_qW2s9MiSCUYhQuhqg3gfPqIMeRIoXAYT8AtE" alt="Собранные мешки раздельного сбора" class="w-full h-32 object-cover">
-                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Раздельный сбор · 11:46</figcaption>
-              </figure>
-            </div>
-
-            <!-- Compact Verification Summary -->
-            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
-              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-md text-light-on-surface">Сводка интеллектуальной проверки</span>
-                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0.84 с</span>
-              </div>
-              <p class="font-body text-body-md text-light-on-surface-variant">
-                Текстовый отчёт и фотографии подтверждают уборку, но на втором фото не просматривается точка приёма у опоры №4 — оценка модели (0.86) ниже порога автопринятия (0.90).
-              </p>
-            </div>
-
-            <!-- Expandable Verification Results -->
-            <details open class="border border-light-outline-variant rounded-md bg-light-surface-container-lowest">
-              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-lg text-light-primary hover:bg-light-surface-container-low rounded-md">
-                <span>Результаты верификации</span>
-                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3 агента · 0.84 с</span>
-              </summary>
-              <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-md">
-                <!-- Used Agents Analysis (Only agents used for this report) -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
-                  <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
-                    <div class="flex items-center justify-between gap-gutter-xs">
-                      <span class="font-label text-label-sm text-light-on-surface">Анализ текстового отчёта</span>
-                      <span class="font-mono text-mono-sm text-success tabular-nums">0.91</span>
-                    </div>
-                    <p class="font-body text-body-md text-light-on-surface-variant">Указаны объём (3 мешка), фракции и место сдачи.</p>
+            <!-- Card 2: Completed agent verification, auto-rejected -->
+            <a href="../organizer-report-detail/OrganizerReportDetail.html" data-status="auto-rejected" data-method="auto-checked auto-rejected" data-search="тимур галимов уборка берега казанки" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-wrap items-center gap-gutter-xs min-w-0">
+                    <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Тимур Галимов</span>
+                    <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+                      <span>Автопроверка</span>
+                    </span>
                   </div>
-                  <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
-                    <div class="flex items-center justify-between gap-gutter-xs">
-                      <span class="font-label text-label-sm text-light-on-surface">Анализ доказательств</span>
-                      <span class="font-mono text-mono-sm text-warning tabular-nums">0.82</span>
-                    </div>
-                    <p class="font-body text-body-md text-light-on-surface-variant">На фото видны мешки, но опора №4 вне кадра.</p>
-                  </div>
-                  <div class="bg-light-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
-                    <div class="flex items-center justify-between gap-gutter-xs">
-                      <span class="font-label text-label-sm text-light-on-surface">Анализ рисков</span>
-                      <span class="font-mono text-mono-sm text-success tabular-nums">0.12</span>
-                    </div>
-                    <p class="font-body text-body-md text-light-on-surface-variant">Дубликаты и следы редактирования не выявлены.</p>
-                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0 whitespace-nowrap">Отклонён автоматически</span>
                 </div>
-
-                <!-- Criteria, Missing Info, Inconsistencies, Evidence Refs -->
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm font-body text-body-md">
-                  <div class="bg-light-surface-container-low rounded p-gutter-sm">
-                    <dt class="font-label text-label-sm text-light-on-surface-variant">Проверенные критерии</dt>
-                    <dd class="text-light-on-surface">Минимум 1 фото (2/1), описание работ, отсутствие дубликатов.</dd>
-                  </div>
-                  <div class="bg-light-surface-container-low rounded p-gutter-sm">
-                    <dt class="font-label text-label-sm text-light-on-surface-variant">Недостающая информация</dt>
-                    <dd class="text-light-on-surface">Не подтверждена привязка второго фото к опоре №4.</dd>
-                  </div>
-                  <div class="bg-light-surface-container-low rounded p-gutter-sm">
-                    <dt class="font-label text-label-sm text-light-on-surface-variant">Обнаруженные несоответствия</dt>
-                    <dd class="text-light-on-surface">Второе фото снято в парковой зоне, а не у берега.</dd>
-                  </div>
-                  <div class="bg-light-surface-container-low rounded p-gutter-sm">
-                    <dt class="font-label text-label-sm text-light-on-surface-variant">Ссылки на доказательства</dt>
-                    <dd class="font-mono text-mono-sm text-light-on-surface">img#1 (kazanka_riverbank), img#2 (park_gorkogo)</dd>
-                  </div>
-                </dl>
-
-                <!-- Photo Analysis Subsection -->
-                <div class="border-t border-light-surface-container-high pt-gutter-md flex flex-col gap-gutter-sm">
-                  <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
-                    <span class="font-title text-title-md text-light-on-surface">Анализ фотографий</span>
-                    <div class="flex flex-wrap gap-gutter-xs" aria-label="Статусы анализа фотографий">
-                      <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">Ожидает анализа</span>
-                      <span class="px-gutter-xs py-0.5 rounded bg-info-container text-on-info-container font-label text-label-sm">Фотография анализируется</span>
-                      <span class="px-gutter-xs py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Критерии подтверждены</span>
-                      <span class="px-gutter-xs py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm">Критерии не подтверждены</span>
-                      <span class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Недостаточно доказательств</span>
-                      <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm">Не удалось проанализировать</span>
-                    </div>
-                  </div>
-
-                  <!-- Photo 1 Analysis -->
-                  <div class="bg-light-surface-container-low rounded-md p-gutter-md border border-light-outline-variant flex flex-col sm:flex-row gap-gutter-md">
-                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDKdQRvC1n543oo027HIkHGX-qEvi8-oO5k2wO10uPCDhakgceq4WGzN9-O-JAvcAjJGLaeCKbvLn1TZMtELefOEU0vzQeXc2UdXwdmbLQMk046L3yvHY6Nos6RQmhsLK3WZrosDaULpoWwxsRy7oKUcf9L2AFS2tgvnarerKZCAp6ZEusJBsJUWEj67wnQzUynm5Wi5zACdMtB63Awxh8_EU-Z4NRBfGs96Fb3ZbSFM0DZwPCfvpiU4jLN" alt="Анализируемое фото 1" class="w-full sm:w-28 h-24 object-cover rounded border border-light-outline-variant shrink-0">
-                    <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs font-body text-body-md">
-                      <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
-                        <span class="font-label text-label-md text-light-on-surface">Фото 1 · До и после</span>
-                        <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Критерии подтверждены</span>
-                      </div>
-                      <p class="text-light-on-surface-variant"><strong>Что видно:</strong> Береговая линия, участники в перчатках с мешками раздельного сбора.</p>
-                      <p class="text-light-on-surface-variant"><strong>Совпало:</strong> Наличие мешков с отходами, участие людей на берегу. <strong>Не совпало:</strong> —. <strong>Нельзя проверить:</strong> Точный вес собранного.</p>
-                      <p class="text-light-on-surface-variant"><strong>Несоответствия:</strong> Не выявлены. <strong>Рекомендация:</strong> Фото 1 подтверждает факт уборки.</p>
-                    </div>
-                  </div>
-
-                  <!-- Photo 2 Analysis -->
-                  <div class="bg-light-surface-container-low rounded-md p-gutter-md border border-light-outline-variant flex flex-col sm:flex-row gap-gutter-md">
-                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOBDLJAotkTCRYNs6iv_Wsd2SXIWAg7SfX9J6VJY4-ifAau0lM0eh79HbkqoYJPt7mcIygXbrGvPaDKcE244Eva50YRk4cMjOzLXelGZ1_8xoVtrtkhwH-cjPbFayihvvZGHJPFwMY2c7gGow1-hxm2PcyljCw-82fYyizpAERiwl77IedY4bAoBKlAsVy4HgxVyX_Hko60yzFcXwz5ohWBz_qW2s9MiSCUYhQuhqg3gfPqIMeRIoXAYT8AtE" alt="Анализируемое фото 2" class="w-full sm:w-28 h-24 object-cover rounded border border-light-outline-variant shrink-0">
-                    <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs font-body text-body-md">
-                      <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
-                        <span class="font-label text-label-md text-light-on-surface">Фото 2 · Раздельный сбор</span>
-                        <span class="px-gutter-sm py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Недостаточно доказательств</span>
-                      </div>
-                      <p class="text-light-on-surface-variant"><strong>Что видно:</strong> Группа волонтёров с инвентарём в зелёной парковой зоне.</p>
-                      <p class="text-light-on-surface-variant"><strong>Совпало:</strong> Волонтёрская активность. <strong>Не совпало:</strong> Не видна точка приёма у опоры №4. <strong>Нельзя проверить:</strong> Привязка к набережной.</p>
-                      <p class="text-light-on-surface-variant"><strong>Несоответствия:</strong> Ландшафт похож на парк, а не на берег Казанки. <strong>Рекомендация:</strong> Требуется ручная проверка организатором.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Scores, Thresholds, Tools, Duration, Final Decision -->
-                <div class="border-t border-light-surface-container-high pt-gutter-sm grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-                  <div>
-                    <span class="font-label text-label-sm text-light-on-surface-variant">Оценки агентов (не являются вероятностью) и пороги</span>
-                    <p class="font-mono text-mono-sm text-light-on-surface tabular-nums">Текст 0.91 · Фото 0.82 · Риск 0.12 | Пороги: принятие ≥ 0.90, откл. ≥ 0.95</p>
-                  </div>
-                  <div>
-                    <span class="font-label text-label-sm text-light-on-surface-variant">История вызовов инструментов</span>
-                    <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">text_criteria_check (120 мс) → photo_evidence_check (480 мс) → risk_duplication_check (240 мс)</p>
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-t border-light-surface-container-high pt-gutter-sm">
-                  <span class="font-label text-label-sm text-light-on-surface-variant">Время обработки: <strong class="font-mono text-mono-sm text-light-on-surface tabular-nums">0.84 с</strong></span>
-                  <span class="font-label text-label-md text-warning">Итоговое решение: Требуется ручная проверка</span>
-                </div>
+                <p class="font-label text-label-md text-light-on-surface-variant">Уборка берега Казанки · <span class="font-mono text-mono-sm tabular-nums">7 дек 2026, 11:18</span></p>
+                <p class="font-body text-body-md text-light-on-surface-variant truncate">Помогал с сортировкой пластиковых бутылок и выносом мешков к контейнерам.</p>
+                <p class="font-label text-label-sm text-light-error">Итог автопроверки: на приложенном фото не обнаружен результат уборки</p>
               </div>
-            </details>
+              <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
 
-            <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
-              <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface">Комментарий</span>
-                <textarea rows="2" placeholder="Добавьте комментарий при необходимости" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
-              </label>
-
-              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-                <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <button type="button" class="btn-accept inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-success text-on-success hover:opacity-90 font-label text-label-lg">Принять</button>
-                  <button type="button" class="btn-reject inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-lg">Отклонить</button>
+            <!-- Card 3: Completed agent verification, auto-accepted -->
+            <a href="../organizer-report-detail/OrganizerReportDetail.html" data-status="auto-accepted" data-method="auto-checked auto-accepted" data-search="елена смирнова субботник в парке горького" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-wrap items-center gap-gutter-xs min-w-0">
+                    <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Елена Смирнова</span>
+                    <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+                      <span>Автопроверка</span>
+                    </span>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm shrink-0 whitespace-nowrap">Принят автоматически</span>
                 </div>
-                <div class="pl-gutter-md border-l border-light-outline-variant">
-                  <button type="button" class="btn-exclude inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-md">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 19h-6"></path></svg>
-                    <span>Исключить участника</span>
-                  </button>
+                <p class="font-label text-label-md text-light-on-surface-variant">Субботник в парке Горького · <span class="font-mono text-mono-sm tabular-nums">6 дек 2026, 12:05</span></p>
+                <p class="font-body text-body-md text-light-on-surface-variant truncate">Убрана центральная аллея и высажены кустарники согласно плану мероприятия.</p>
+                <p class="font-label text-label-sm text-success">Итог автопроверки: все критерии подтверждены, баллы начислены</p>
+              </div>
+              <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
+
+            <!-- Card 4: Without automatic verification (no negative badge, no Автопроверка badge) -->
+            <a href="../organizer-report-detail/OrganizerReportDetail.html" data-status="pending" data-method="no-auto" data-search="динара сабирова субботник в парке горького" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Динара Сабирова</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm shrink-0 whitespace-nowrap">Ожидает проверки</span>
                 </div>
+                <p class="font-label text-label-md text-light-on-surface-variant">Субботник в парке Горького · <span class="font-mono text-mono-sm tabular-nums">6 дек 2026, 11:32</span></p>
+                <p class="font-body text-body-md text-light-on-surface-variant truncate">Помогала с выдачей перчаток и сбором листвы на северной аллее парка.</p>
               </div>
-              <span class="card-feedback hidden font-label text-label-md text-success" role="status"></span>
-            </div>
-          </article>
+              <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
 
-          <!-- Report Card 2: Отклонён автоматически -->
-          <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="rejected">
-            <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
-              <div class="flex flex-col gap-gutter-xs">
-                <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <h2 class="font-headline text-headline-md text-light-on-surface">Тимур Галимов</h2>
-                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap">Отклонён автоматически</span>
+            <!-- Card 5: Currently analyzing (no completed Автопроверка badge yet) -->
+            <a href="../organizer-report-detail/OrganizerReportDetail.html" data-status="checking" data-method="no-auto" data-search="рустам мингазов уборка берега казанки" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Рустам Мингазов</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-info-container text-on-info-container font-label text-label-sm shrink-0 whitespace-nowrap">Автоматическая проверка</span>
                 </div>
-                <p class="font-body text-body-md text-light-on-surface-variant">Уборка берега Казанки · +300 баллов</p>
+                <p class="font-label text-label-md text-light-on-surface-variant">Уборка берега Казанки · <span class="font-mono text-mono-sm tabular-nums">7 дек 2026, 12:10</span></p>
+                <p class="font-body text-body-md text-light-on-surface-variant truncate">Собрано 4 мешка пластика вдоль набережной, фото загружены с точки сбора.</p>
               </div>
-              <div class="text-right">
-                <span class="font-label text-label-sm text-light-on-surface-variant">Дата отправки</span>
-                <p class="font-mono text-mono-md text-light-on-surface tabular-nums">7 декабря 2026, 11:18</p>
-              </div>
-            </div>
+              <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
 
-            <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
-              Помогал с сортировкой пластиковых бутылок и выносом мешков к контейнерам.
-            </p>
-
-            <div class="grid grid-cols-2 gap-gutter-md">
-              <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDKdQRvC1n543oo027HIkHGX-qEvi8-oO5k2wO10uPCDhakgceq4WGzN9-O-JAvcAjJGLaeCKbvLn1TZMtELefOEU0vzQeXc2UdXwdmbLQMk046L3yvHY6Nos6RQmhsLK3WZrosDaULpoWwxsRy7oKUcf9L2AFS2tgvnarerKZCAp6ZEusJBsJUWEj67wnQzUynm5Wi5zACdMtB63Awxh8_EU-Z4NRBfGs96Fb3ZbSFM0DZwPCfvpiU4jLN" alt="Фотография участка берега" class="w-full h-32 object-cover">
-                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Участок у дамбы · 11:10</figcaption>
-              </figure>
-            </div>
-
-            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-md text-light-on-surface">Сводка интеллектуальной проверки</span>
-              <p class="font-body text-body-md text-light-on-surface-variant">
-                Приложенное фото не содержит результата уборки (мешков или очищенной зоны). Превышен порог автоматического отклонения (0.96 ≥ 0.95).
-              </p>
-            </div>
-
-            <details class="border border-light-outline-variant rounded-md bg-light-surface-container-lowest">
-              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-lg text-light-primary hover:bg-light-surface-container-low rounded-md">
-                <span>Результаты верификации</span>
-                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 агента · 0.52 с</span>
-              </summary>
-              <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm font-body text-body-md">
-                <p class="text-light-on-surface-variant">Использованные агенты: Анализ текста (0.85), Анализ доказательств (0.96 несоответствие). Порог автоотклонения: 0.95. Инструменты: text_criteria_check (110 мс) → photo_evidence_check (410 мс).</p>
-                <p class="font-label text-label-md text-light-error">Итоговое решение: Отклонён автоматически</p>
-              </div>
-            </details>
-
-            <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-col gap-gutter-md">
-              <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface">Комментарий</span>
-                <textarea rows="2" placeholder="Добавьте комментарий при необходимости" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">Пожалуйста, добавьте фото собранных мешков на точке сбора.</textarea>
-              </label>
-
-              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-                <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <button type="button" class="btn-accept inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-success text-on-success hover:opacity-90 font-label text-label-lg">Принять</button>
-                  <button type="button" class="btn-reject inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-lg">Отклонить</button>
+            <!-- Card 6: Verification unavailable -->
+            <a href="../organizer-report-detail/OrganizerReportDetail.html" data-status="unavailable" data-method="no-auto" data-search="камиль нуриев уборка берега казанки" class="report-link group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">Камиль Нуриев</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-sm shrink-0 whitespace-nowrap">Проверка недоступна</span>
                 </div>
-                <div class="pl-gutter-md border-l border-light-outline-variant">
-                  <button type="button" class="btn-exclude inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-label text-label-md">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 19h-6"></path></svg>
-                    <span>Исключить участника</span>
-                  </button>
-                </div>
+                <p class="font-label text-label-md text-light-on-surface-variant">Уборка берега Казанки · <span class="font-mono text-mono-sm tabular-nums">7 дек 2026, 10:55</span></p>
+                <p class="font-body text-body-md text-light-on-surface-variant truncate">Участвовал в уборке территории около опоры №3, сдал инвентарь.</p>
               </div>
-              <span class="card-feedback hidden font-label text-label-md text-success" role="status"></span>
-            </div>
-          </article>
+              <svg class="w-4 h-4 text-light-outline group-hover:text-light-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
 
-          <!-- Report Card 3: Принят автоматически -->
-          <article class="report-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md" data-status="accepted">
-            <div class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-surface-container-high pb-gutter-md">
-              <div class="flex flex-col gap-gutter-xs">
-                <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <h2 class="font-headline text-headline-md text-light-on-surface">Елена Смирнова</h2>
-                  <span class="card-status px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Принят автоматически</span>
-                </div>
-                <p class="font-body text-body-md text-light-on-surface-variant">Субботник в парке Горького · +250 баллов</p>
-              </div>
-              <div class="text-right">
-                <span class="font-label text-label-sm text-light-on-surface-variant">Дата отправки</span>
-                <p class="font-mono text-mono-md text-light-on-surface tabular-nums">6 декабря 2026, 12:05</p>
-              </div>
-            </div>
-
-            <p class="font-body text-body-md text-light-on-surface bg-light-surface-container-low rounded p-gutter-md text-pretty">
-              Убрана центральная аллея и высажены кустарники согласно плану.
-            </p>
-
-            <div class="grid grid-cols-2 gap-gutter-md">
-              <figure class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOBDLJAotkTCRYNs6iv_Wsd2SXIWAg7SfX9J6VJY4-ifAau0lM0eh79HbkqoYJPt7mcIygXbrGvPaDKcE244Eva50YRk4cMjOzLXelGZ1_8xoVtrtkhwH-cjPbFayihvvZGHJPFwMY2c7gGow1-hxm2PcyljCw-82fYyizpAERiwl77IedY4bAoBKlAsVy4HgxVyX_Hko60yzFcXwz5ohWBz_qW2s9MiSCUYhQuhqg3gfPqIMeRIoXAYT8AtE" alt="Высадка кустарников в парке Горького" class="w-full h-32 object-cover">
-                <figcaption class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Центральная аллея · 11:58</figcaption>
-              </figure>
-            </div>
-
-            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-md text-light-on-surface">Сводка интеллектуальной проверки</span>
-              <p class="font-body text-body-md text-light-on-surface-variant">
-                Отчёт соответствует всем критериям задания (оценка модели 0.94 ≥ 0.90). Баллы начислены автоматически.
-              </p>
-            </div>
-
-            <details class="border border-light-outline-variant rounded-md bg-light-surface-container-lowest">
-              <summary class="px-gutter-md py-gutter-sm cursor-pointer flex items-center justify-between gap-gutter-sm font-label text-label-lg text-light-primary hover:bg-light-surface-container-low rounded-md">
-                <span>Результаты верификации</span>
-                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 агента · 0.61 с</span>
-              </summary>
-              <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm font-body text-body-md">
-                <p class="text-light-on-surface-variant">Использованные агенты: Анализ текста (0.95), Анализ доказательств (0.93). Порог автопринятия: 0.90. Инструменты: text_criteria_check (140 мс) → photo_evidence_check (470 мс).</p>
-                <p class="font-label text-label-md text-success">Итоговое решение: Принят автоматически</p>
-              </div>
-            </details>
-          </article>
-
+          </div>
         </section>
 
       </main>
     </div>
   </div>
 
-  <!-- Participant Exclusion Confirmation Dialog -->
-  <div id="exclude-dialog" role="dialog" aria-modal="true" aria-labelledby="exclude-dialog-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/50 p-gutter-lg">
-    <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
-      <h2 id="exclude-dialog-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
-        Исключить участника?
-      </h2>
-      <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
-        Участие пользователя в мероприятии будет прекращено. Новые баллы за это задание не будут начислены.
-      </p>
-      <div class="pt-gutter-sm flex items-center justify-end gap-gutter-sm">
-        <button type="button" id="btn-exclude-cancel" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">
-          Отмена
-        </button>
-        <button type="button" id="btn-exclude-confirm" class="px-gutter-lg py-gutter-sm rounded bg-light-error text-light-on-error hover:opacity-90 font-label text-label-lg">
-          Исключить
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
     (function () {
-      const excludeDialog = document.getElementById('exclude-dialog');
-      const cards = document.querySelectorAll('.report-card');
-      const rows = document.querySelectorAll('.report-row');
-      let pendingExcludeCard = null;
+      const searchEl = document.getElementById('filter-search');
+      const statusEl = document.getElementById('filter-status');
+      const methodEl = document.getElementById('filter-method');
+      const countEl = document.getElementById('reports-count');
+      const cards = Array.from(document.querySelectorAll('.report-link'));
 
-      cards.forEach((card, idx) => {
-        const statusEl = card.querySelector('.card-status');
-        const feedbackEl = card.querySelector('.card-feedback');
-        const acceptBtn = card.querySelector('.btn-accept');
-        const rejectBtn = card.querySelector('.btn-reject');
-        const excludeBtn = card.querySelector('.btn-exclude');
+      function applyFilters() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const st = statusEl.value;
+        const mt = methodEl.value;
+        let visible = 0;
 
-        function setCardStatus(text, cls, msg) {
-          statusEl.textContent = text;
-          statusEl.className = 'card-status px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + cls;
-          if (rows[idx]) {
-            const rowBadge = rows[idx].querySelector('.row-status');
-            rowBadge.textContent = text;
-            rowBadge.className = 'row-status px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ' + cls;
-          }
-          if (feedbackEl) {
-            feedbackEl.textContent = msg;
-            feedbackEl.classList.remove('hidden');
-          }
-        }
-
-        if (acceptBtn) {
-          acceptBtn.addEventListener('click', () => {
-            setCardStatus('Принято', 'bg-success-container text-on-success-container', 'Отчёт принят, баллы начислены');
-          });
-        }
-        if (rejectBtn) {
-          rejectBtn.addEventListener('click', () => {
-            setCardStatus('Отклонено', 'bg-light-error-container text-light-on-error-container', 'Отчёт отклонён, житель сможет отправить его повторно');
-          });
-        }
-        if (excludeBtn) {
-          excludeBtn.addEventListener('click', () => {
-            pendingExcludeCard = { setCardStatus };
-            excludeDialog.classList.remove('hidden');
-          });
-        }
-      });
-
-      rows.forEach((row, idx) => {
-        row.addEventListener('click', () => {
-          rows.forEach((r, i) => {
-            r.classList.toggle('bg-light-surface-container-low', i === idx);
-            r.classList.toggle('border-light-primary', i === idx);
-            r.classList.toggle('border-transparent', i !== idx);
-          });
-          if (cards[idx]) cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        cards.forEach((card) => {
+          const matchQ = !q || (card.dataset.search || '').includes(q);
+          const matchSt = st === 'all' || card.dataset.status === st;
+          const methods = (card.dataset.method || '').split(' ');
+          const matchMt = mt === 'all' || methods.includes(mt);
+          const show = matchQ && matchSt && matchMt;
+          card.classList.toggle('hidden', !show);
+          if (show) visible++;
         });
-      });
 
-      document.getElementById('btn-exclude-cancel').addEventListener('click', () => {
-        excludeDialog.classList.add('hidden');
-        pendingExcludeCard = null;
-      });
-
-      document.getElementById('btn-exclude-confirm').addEventListener('click', () => {
-        excludeDialog.classList.add('hidden');
-        if (pendingExcludeCard) {
-          pendingExcludeCard.setCardStatus('Исключён', 'bg-light-error-container text-light-on-error-container', 'Участник исключён из мероприятия');
-          pendingExcludeCard = null;
+        if (countEl) {
+          countEl.textContent = visible + ' отчёт' + (visible === 1 ? '' : visible >= 2 && visible <= 4 ? 'а' : 'ов');
         }
-      });
+      }
+
+      if (searchEl) searchEl.addEventListener('input', applyFilters);
+      if (statusEl) statusEl.addEventListener('change', applyFilters);
+      if (methodEl) methodEl.addEventListener('change', applyFilters);
     })();
   </script>
 
